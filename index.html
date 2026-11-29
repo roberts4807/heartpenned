@@ -337,6 +337,24 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
     <div class="chips" id="exit-use" style="margin-bottom:1.5rem;">
       <div class="chip" data-val="definitely" onclick="pickStudyChip(this)">Definitely</div><div class="chip" data-val="probably" onclick="pickStudyChip(this)">Probably</div><div class="chip" data-val="probablynot" onclick="pickStudyChip(this)">Probably not</div><div class="chip" data-val="definitelynot" onclick="pickStudyChip(this)">Definitely not</div>
     </div>
+    <div class="question" style="font-size:16px;margin-bottom:0.6rem;">What's the main reason for your answer?</div>
+    <input type="text" class="text-input" id="exit-why" maxlength="300" oninput="checkExitReady()" style="margin-bottom:1.5rem;">
+    <div class="question" style="font-size:16px;margin-bottom:0.6rem;">If HeartPenned cost money, how would you want to pay?</div>
+    <div class="chips" id="exit-pay" style="margin-bottom:1.5rem;">
+      <div class="chip" data-val="card" onclick="pickStudyChip(this)">Per card</div><div class="chip" data-val="monthly" onclick="pickStudyChip(this)">Monthly subscription</div><div class="chip" data-val="free" onclick="pickStudyChip(this)">I'd only use it if it's free</div>
+    </div>
+    <div id="exit-price-card-wrap" style="display:none;">
+      <div class="question" style="font-size:16px;margin-bottom:0.6rem;">What would feel fair per card?</div>
+      <div class="chips" id="exit-price-card" style="margin-bottom:1.5rem;">
+        <div class="chip" data-val="under1" onclick="pickStudyChip(this)">Under $1</div><div class="chip" data-val="1to2" onclick="pickStudyChip(this)">$1–$2</div><div class="chip" data-val="3to5" onclick="pickStudyChip(this)">$3–$5</div><div class="chip" data-val="over5" onclick="pickStudyChip(this)">More than $5</div>
+      </div>
+    </div>
+    <div id="exit-price-monthly-wrap" style="display:none;">
+      <div class="question" style="font-size:16px;margin-bottom:0.6rem;">What would feel fair per month?</div>
+      <div class="chips" id="exit-price-monthly" style="margin-bottom:1.5rem;">
+        <div class="chip" data-val="under3" onclick="pickStudyChip(this)">Under $3</div><div class="chip" data-val="3to5" onclick="pickStudyChip(this)">$3–$5</div><div class="chip" data-val="6to10" onclick="pickStudyChip(this)">$6–$10</div><div class="chip" data-val="over10" onclick="pickStudyChip(this)">More than $10</div>
+      </div>
+    </div>
     <div class="question" style="font-size:16px;margin-bottom:0.6rem;">What did you use today?</div>
     <div class="chips" id="exit-device" style="margin-bottom:1.5rem;">
       <div class="chip" data-val="phone" onclick="pickStudyChip(this)">Phone</div><div class="chip" data-val="tablet" onclick="pickStudyChip(this)">Tablet</div><div class="chip" data-val="computer" onclick="pickStudyChip(this)">Computer</div>
@@ -2124,9 +2142,23 @@ function chipVal(id){ const c = document.querySelector('#' + id + ' .chip.select
 function pickStudyChip(el){
   el.parentNode.querySelectorAll('.chip').forEach(function(c){ c.classList.toggle('selected', c === el); });
   if (el.parentNode.id === 'study-send') document.getElementById('study-next').disabled = false;
-  if (['exit-store', 'exit-use', 'exit-device'].includes(el.parentNode.id))
-    document.getElementById('btn-exit').disabled = !(chipVal('exit-store') && chipVal('exit-use') && chipVal('exit-device'));
+  if (el.parentNode.id === 'exit-pay') {
+    document.getElementById('exit-price-card-wrap').style.display = el.dataset.val === 'card' ? 'block' : 'none';
+    document.getElementById('exit-price-monthly-wrap').style.display = el.dataset.val === 'monthly' ? 'block' : 'none';
+  }
+  if (el.parentNode.id.indexOf('exit-') === 0) checkExitReady();
 }
+// The price follow-up only applies to the payment choice that shows it.
+function exitPrice(){
+  const pay = chipVal('exit-pay');
+  return pay === 'card' ? chipVal('exit-price-card') : pay === 'monthly' ? chipVal('exit-price-monthly') : '';
+}
+function exitReady(){
+  const pay = chipVal('exit-pay');
+  return !!(chipVal('exit-store') && chipVal('exit-use') && document.getElementById('exit-why').value.trim() &&
+    pay && (pay === 'free' || exitPrice()) && chipVal('exit-device'));
+}
+function checkExitReady(){ document.getElementById('btn-exit').disabled = !exitReady(); }
 function showStudyBar(){
   const bar = document.getElementById('study-bar');
   if (bar) bar.style.display = PROLIFIC ? 'block' : 'none';
@@ -2160,10 +2192,11 @@ function studyNext(){
 function submitExit(){
   const btn = document.getElementById('btn-exit'), status = document.getElementById('exit-status');
   const store = chipVal('exit-store'), use = chipVal('exit-use'), device = chipVal('exit-device');
-  if (!store || !use || !device) return;
+  if (!exitReady()) return;
   btn.disabled = true; status.textContent = '';
   fetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
     type: 'exit', prolific: PROLIFIC, cards: studyCards(), vsStore: store, useNext: use, device: device,
+    why: document.getElementById('exit-why').value.trim(), pay: chipVal('exit-pay'), price: exitPrice(),
     comment: document.getElementById('exit-comment').value.trim()
   }) })
     .then(function(r){ if (!r.ok) throw new Error('save failed'); finishStudy(); })

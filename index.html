@@ -110,6 +110,11 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 
 .card-mark{position:absolute;bottom:12px;right:16px;font-size:11px;color:#7A9CC0;letter-spacing:0.06em;font-family:'Playfair Display',serif;font-style:italic;}
 .action-row{display:flex;gap:8px;margin-bottom:1.25rem;}
+.shape-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));}
+.action-btn.shape-btn{background:#EAF2FD;border:2px solid #F2D545;color:#1A3A6A;font-size:13px;line-height:1.3;padding:11px 6px;}
+.action-btn.shape-btn:hover{background:#DCE9FB;border-color:#E8C72E;color:#1A3A6A;}
+.shape-sub{display:block;font-size:11px;font-weight:400;color:#3C5A86;margin-top:3px;}
+@media (max-width:380px){.shape-row{grid-template-columns:1fr;}}
 .action-btn{flex:1;padding:11px 6px;border-radius:8px;font-size:12px;cursor:pointer;font-family:'Inter',sans-serif;transition:all 0.15s;text-align:center;border:0.5px solid #C0CCE0;background:white;color:#3A4A5A;line-height:1.5;font-weight:600;}
 .action-btn:hover{border-color:#2A4A80;color:#1A3060;background:#EEF2FA;}
 .action-btn.primary{background:#1A3A6A !important;border-color:#1A3A6A !important;color:#fff !important;font-weight:700;}
@@ -238,7 +243,7 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 .edit-bar{margin-top:0.75rem;}
 .btn-edit-myself{width:100%;padding:0.85rem;background:white;border:1px solid #D0D8E8;border-radius:8px;color:#1A3A6A;font-size:15px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;text-align:center;transition:background 0.15s;}
 .btn-edit-myself:hover{background:#F4F6FA;}
-.card-text-edit{width:100%;box-sizing:border-box;font-family:'Georgia',serif;font-size:15px;line-height:1.8;color:#1A3A6A;border:1.5px solid #2A4A80;border-radius:8px;padding:1rem;resize:vertical;min-height:120px;outline:none;background:#FAFCFF;}
+.card-text-edit{width:100%;box-sizing:border-box;font-family:'Georgia',serif;font-size:15px;line-height:1.8;color:#1A3A6A;border:2px solid #F2D545;border-radius:8px;padding:1rem;resize:vertical;min-height:120px;outline:none;background:#FAFCFF;}
 .edit-done-row{display:flex;gap:8px;margin-top:0.5rem;justify-content:flex-end;}
 .btn-edit-done{padding:8px 18px;background:#1A3A6A;color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;}
 .btn-edit-cancel{padding:8px 14px;background:none;border:1px solid #C0CCE0;border-radius:8px;font-size:13px;color:#5A7A9A;cursor:pointer;font-family:'Inter',sans-serif;}
@@ -665,7 +670,7 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
     </div>
     <div id="rate-required" style="display:none;text-align:center;font-size:13px;color:#9A3A2A;margin:-0.25rem 0 0.75rem;">Please rate each version with 👍 or 👎 before moving on.</div>
     <div id="reason-required" style="display:none;text-align:center;font-size:13px;color:#9A3A2A;margin:-0.25rem 0 0.75rem;">Please pick at least one reason for your 👎 first.</div>
-    <div id="rate-nudge" style="display:none;text-align:center;font-size:13px;color:#3A4A5A;margin:-0.25rem 0 0.75rem;">Want to fix it? Tap <strong>Something doesn't feel right</strong> or <strong>Try a different version</strong> below.</div>
+    <div id="rate-nudge" style="display:none;text-align:center;font-size:13px;color:#3A4A5A;margin:-0.25rem 0 0.75rem;">Want to fix it? Tap <strong>Something not right?</strong> or <strong>Try new version</strong> below.</div>
     <div class="rev-box" id="rate-up-box">
       <div class="rev-label">What worked? (optional)</div>
       <div class="ex-chips" id="rate-up-chips">
@@ -690,17 +695,15 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
       </div>
     </div>
     <div id="version-warn" style="display:none;text-align:center;font-size:12px;color:#9A6A20;background:#FFF8EC;border:0.5px solid #E8C97A;border-radius:6px;padding:8px 12px;margin-bottom:0.75rem;">One more version available. Generating another will remove your oldest saved version.</div>
-    <div class="action-row">
-      <button class="action-btn" onclick="toggleRev()">Something doesn't<br>feel right</button>
-      <button class="action-btn" onclick="tryAnother()">Try a different<br>version</button>
-      <button class="action-btn" onclick="shortenCard()">Shorten</button>
+    <!-- The three ways to shape the card. Shorten is still in the code (shortenCard) but has no button; "Something not right?" offers Too long / Too short. -->
+    <div class="action-row shape-row">
+      <button class="action-btn shape-btn" onclick="toggleRev()">Something not right?<span class="shape-sub">We'll fix just that</span></button>
+      <button class="action-btn shape-btn" onclick="tryAnother()">Try new version<span class="shape-sub">A fresh take</span></button>
+      <button class="action-btn shape-btn" id="edit-bar" onclick="startEditing()">Edit myself<span class="shape-sub">It's your card</span></button>
     </div>
     <div style="margin-top:0.75rem;margin-bottom:0.25rem;display:flex;align-items:center;justify-content:center;gap:1.5rem;">
       <button class="action-btn primary" onclick="showDelivery()" style="font-size:14px;line-height:1.35;">Love it!<span class="m-br"></span> Pick a design →</button>
       <button class="btn-back" onclick="showScreen('q');qGo(13)" style="font-size:13px;">← Back to questions</button>
-    </div>
-    <div class="edit-bar" id="edit-bar">
-      <button class="btn-edit-myself" onclick="startEditing()">✏ Edit myself</button>
     </div>
     <div class="rev-box" id="rev-box">
       <div class="rev-label">What's not landing?</div>
@@ -2602,7 +2605,13 @@ function startEditing(){if(reasonBlocked())return;
   editField.value = currentCardText;
   editMode.style.display = 'block';
   editBar.style.display = 'none';
-  editField.focus();
+  // Show the whole card with no inner scrolling, cursor at the start.
+  editField.style.height = 'auto';
+  editField.style.height = (editField.scrollHeight + 4) + 'px';
+  editField.scrollTop = 0;
+  try { editField.setSelectionRange(0, 0); } catch (e) {}
+  try { editField.focus({ preventScroll: true }); } catch (e) { editField.focus(); }
+  try { editField.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
 }
 
 function cancelEditing(){

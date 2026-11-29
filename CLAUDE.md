@@ -41,6 +41,11 @@ HeartPenned (heartpenned.com) is an AI greeting-card web app owned by Robert. Th
 - Relationship chips are the 7 in `#rel-chips`, always in this order: Loving, Easy and comfortable, Complicated, Rebuilding, Long distance, Friendly, Casual acquaintance. A mode's `rel` list may only hide chips, never reorder them. Sympathy, Get well and hard time show Loving, Complicated, Long distance, Friendly, Casual acquaintance (`MODE_REL_CHIPS`); Apology shows all 7. Complicated shows on every occasion.
 - The plan and exact prompt text are in Robert's Claude Doc "HeartPenned: Harder Occasions Strategy".
 
+## Card screen
+
+- Under the card, one row of three "shape it" buttons (`.shape-row`, light blue with a yellow outline and a short promise): Something not right? ("We'll fix just that"), Try new version ("A fresh take"), Edit myself ("It's your card", `id="edit-bar"`, hidden while editing; the edit box has the same yellow outline, grows to fit the whole card and starts with the cursor at the top). Then Love it! Pick a design and Back to questions. The row stacks on screens under 380px.
+- There is no Shorten button; `shortenCard()` is still in the code. "Something not right?" offers Too long and Too short.
+
 ## Card ratings (testers and Prolific)
 
 - Thumbs up/down show under each card version only for testers (`?tester=1`, remembered for the browser tab) and Prolific participants (`PROLIFIC_PID`, `STUDY_ID`, `SESSION_ID` in the link). Thumbs down opens reason chips and a note. Thumbs up shows optional "What worked?" chips (saved as `liked`; must match `LIKED` in `feedback.js`) and an optional "Anything else?" note.

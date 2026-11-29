@@ -1976,8 +1976,11 @@ function switchDeliveryStyle(cat) {
     // Occasions in SINGLE_HEADER_LIST show one unlabeled list instead (classic first), with no fallbacks.
     const single = SINGLE_HEADER_LIST.includes((A.occasion || '').toLowerCase()) && !A.isOtherOccasion;
     (single ? ['all'] : ['classic', 'fun']).forEach(subcat => {
+      // In a single list, only headers actually tagged for this occasion (no "Other" fill-ins).
+      const occLc = (A.occasion || '').toLowerCase();
+      const tagged = h => h.occasions.some(o => o.toLowerCase() === occLc);
       let headers = subcat === 'all'
-        ? getHeadersForOccasion(A.occasion, 'classic').concat(getHeadersForOccasion(A.occasion, 'fun'))
+        ? getHeadersForOccasion(A.occasion, 'classic').concat(getHeadersForOccasion(A.occasion, 'fun')).filter(tagged)
         : getHeadersForOccasion(A.occasion, subcat);
       if (!headers.length && subcat !== 'all') headers = getFallbackHeaders(subcat);
       if (!headers.length) return;

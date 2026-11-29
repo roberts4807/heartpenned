@@ -243,7 +243,7 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 .edit-bar{margin-top:0.75rem;}
 .btn-edit-myself{width:100%;padding:0.85rem;background:white;border:1px solid #D0D8E8;border-radius:8px;color:#1A3A6A;font-size:15px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;text-align:center;transition:background 0.15s;}
 .btn-edit-myself:hover{background:#F4F6FA;}
-.card-text-edit{width:100%;box-sizing:border-box;font-family:'Georgia',serif;font-size:15px;line-height:1.8;color:#1A3A6A;border:1.5px solid #2A4A80;border-radius:8px;padding:1rem;resize:vertical;min-height:120px;outline:none;background:#FAFCFF;}
+.card-text-edit{width:100%;box-sizing:border-box;font-family:'Georgia',serif;font-size:15px;line-height:1.8;color:#1A3A6A;border:2px solid #F2D545;border-radius:8px;padding:1rem;resize:vertical;min-height:120px;outline:none;background:#FAFCFF;}
 .edit-done-row{display:flex;gap:8px;margin-top:0.5rem;justify-content:flex-end;}
 .btn-edit-done{padding:8px 18px;background:#1A3A6A;color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;}
 .btn-edit-cancel{padding:8px 14px;background:none;border:1px solid #C0CCE0;border-radius:8px;font-size:13px;color:#5A7A9A;cursor:pointer;font-family:'Inter',sans-serif;}
@@ -2585,7 +2585,13 @@ function startEditing(){if(reasonBlocked())return;
   editField.value = currentCardText;
   editMode.style.display = 'block';
   editBar.style.display = 'none';
-  editField.focus();
+  // Show the whole card with no inner scrolling, cursor at the start.
+  editField.style.height = 'auto';
+  editField.style.height = (editField.scrollHeight + 4) + 'px';
+  editField.scrollTop = 0;
+  try { editField.setSelectionRange(0, 0); } catch (e) {}
+  try { editField.focus({ preventScroll: true }); } catch (e) { editField.focus(); }
+  try { editField.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
 }
 
 function cancelEditing(){

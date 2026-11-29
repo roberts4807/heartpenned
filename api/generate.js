@@ -116,9 +116,11 @@ const CLASSIC_FIRST_OPENING = 'Open with one or two sentences in the warm, famil
 const OCCASION_OPENING = 'Open with the occasion: a fresh line about what this day or moment means for them, not a stock greeting. Find your own way in rather than reaching for the most familiar phrase for this occasion.';
 // Thin-detail cards pick one of these, so they do not all open the same way.
 const THIN_OPENINGS = [
-  'Open warmly and simply. It may open with a wish or a warm line about the occasion. Find your own way in rather than reaching for the most familiar phrase for this occasion.',
+  'Open warmly, in two or three sentences. It may begin with a wish or a warm line about the occasion. Find your own way in rather than reaching for the most familiar phrase for this occasion.',
   'Open with what the sender shared, in your own words.',
 ];
+// Shorten keeps the original wording: short is the point there.
+const THIN_OPENING_SHORT = 'Open warmly and simply. It may open with a wish or a warm line about the occasion. Find your own way in rather than reaching for the most familiar phrase for this occasion.';
 
 // Details are "rich" when 2+ of the four detail questions were answered, or when
 // one was answered with at least RICH_DETAIL_CHARS characters (labels not counted).
@@ -261,7 +263,7 @@ ${SHARED_MODE_RULES}`;
     ? 'Open simply and warmly. No quotes or sayings.'
     : isClassic
     ? 'Open warmly and simply. It may open with a wish or a warm line about the occasion.'
-    : (isThin ? pick(THIN_OPENINGS) : (isThankYou && (A.misc||'').includes('What the sender is thanking them for: ')) ? 'Open with what the sender is thanking them for, in your own words.' : (isThankYou ? pick([...OPENING_MOVES, OCCASION_OPENING]) : CLASSIC_FIRST_OPENING)) + ' Don\'t open with the occasion greeting itself (no "Happy Birthday!" as the first line; that belongs at the end).' + (isThin || isThankYou ? '' : ' Don\'t open by describing what they are like; if the card says what they are like, that comes later, and only from what the sender gave.');
+    : (isThin ? (mode === 'shorten' ? (hasSpecifics ? pick([THIN_OPENING_SHORT, THIN_OPENINGS[1]]) : THIN_OPENING_SHORT) : (hasSpecifics ? pick(THIN_OPENINGS) : THIN_OPENINGS[0])) : (isThankYou && (A.misc||'').includes('What the sender is thanking them for: ')) ? 'Open with what the sender is thanking them for, in your own words.' : (isThankYou ? pick([...OPENING_MOVES, OCCASION_OPENING]) : CLASSIC_FIRST_OPENING)) + ' Don\'t open with the occasion greeting itself (no "Happy Birthday!" as the first line; that belongs at the end).' + (isThin || isThankYou ? '' : ' Don\'t open by describing what they are like; if the card says what they are like, that comes later, and only from what the sender gave.');
   const middleText = isLoss
     ? 'Middle: classic sympathy sentiments: sorrow for their loss, comfort, and gentle wishes for peace and strength in the days ahead. Acknowledge the loss simply, without explaining or interpreting it. If the sender knew the person and shared something about them, include one line honoring them in that spirit. If an offer was given, include it plainly.'
     : isGetwell

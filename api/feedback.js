@@ -137,7 +137,7 @@ module.exports = async function handler(req, res) {
       rating: b.rating,
       reasons: b.rating === 'down' ? strList(b.reasons, 40, 5).filter(r => REASONS.includes(r)) : [],
       liked: b.rating === 'up' ? strList(b.liked, 40, 5).filter(r => LIKED.includes(r)) : [],
-      note: b.rating === 'down' ? str(b.note, 1000) : '',
+      note: str(b.note, 1000),
       cardText,
       version: Number.isInteger(b.version) ? b.version : null,
       kind: KINDS.includes(b.kind) ? b.kind : '',

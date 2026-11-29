@@ -671,6 +671,7 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
       <div class="ex-chips" id="rate-up-chips" style="justify-content:center;">
         <div class="ex-chip" data-val="Sounds like me" onclick="toggleLikeChip(this)">Sounds like me</div><div class="ex-chip" data-val="Personal" onclick="toggleLikeChip(this)">Personal</div><div class="ex-chip" data-val="Right tone" onclick="toggleLikeChip(this)">Right tone</div><div class="ex-chip" data-val="Good length" onclick="toggleLikeChip(this)">Good length</div><div class="ex-chip" data-val="Made me feel something" onclick="toggleLikeChip(this)">Made me feel something</div>
       </div>
+      <textarea class="text-input" id="rate-up-note" rows="2" onchange="saveRateNote()" placeholder="Anything else? e.g. The opening sounds just like me." style="max-width:420px;margin:0.5rem auto 0;display:block;"></textarea>
     </div>
     <div class="rev-box" id="rate-box">
       <div class="rev-label" id="rate-label">What felt off? (optional)</div>
@@ -2322,7 +2323,8 @@ function refreshRating(){
   document.querySelectorAll('#rate-chips .ex-chip').forEach(function(c){ c.classList.toggle('on', !!st.reasons && st.reasons.includes(c.dataset.val)); });
   upBox.style.display = st.rating === 'up' ? 'block' : 'none';
   document.querySelectorAll('#rate-up-chips .ex-chip').forEach(function(c){ c.classList.toggle('on', !!st.liked && st.liked.includes(c.dataset.val)); });
-  document.getElementById('rate-note').value = st.note || '';
+  document.getElementById('rate-note').value = st.rating === 'down' ? (st.note || '') : '';
+  document.getElementById('rate-up-note').value = st.rating === 'up' ? (st.note || '') : '';
   if (st.rating !== 'down' || st.open) document.getElementById('rate-nudge').style.display = 'none';
   if (allVersionsRated()) document.getElementById('rate-required').style.display = 'none';
   if (!needsReason()) document.getElementById('reason-required').style.display = 'none';
@@ -2334,7 +2336,9 @@ function rateCard(rating){
   const st = rateState[text] || (rateState[text] = { id: Math.random().toString(36).slice(2, 10) + Date.now().toString(36), reasons: [], liked: [], note: '' });
   st.rating = rating;
   st.open = rating === 'down';
-  if (rating === 'up') { st.reasons = []; st.note = ''; } else { st.liked = []; }
+  if (rating !== st.lastRating) st.note = ''; // a note belongs to the rating it was written for
+  st.lastRating = rating;
+  if (rating === 'up') st.reasons = []; else st.liked = [];
   postRating(text, st);
   refreshRating();
   if (window.gtag) gtag('event', 'card_rating', { event_category: 'feedback', event_label: rating, occasion: A.occasion || '' });
@@ -2357,10 +2361,12 @@ function toggleRateChip(el){
   postRating(currentCardText, st); // saved right away, so nothing is lost if they skip Send feedback
   if (!needsReason()) document.getElementById('reason-required').style.display = 'none';
 }
-// Saves the thumbs-down note if it changed (box loses focus, or a revision button is tapped).
+// Saves the thumbs-down or thumbs-up note if it changed (box loses focus, or a revision button is tapped).
 function saveRateNote(){
-  const st = rateState[currentCardText], el = document.getElementById('rate-note');
-  if (!st || st.rating !== 'down' || !el) return;
+  const st = rateState[currentCardText];
+  if (!st || !st.rating) return;
+  const el = document.getElementById(st.rating === 'down' ? 'rate-note' : 'rate-up-note');
+  if (!el) return;
   const note = el.value.trim();
   if (note === (st.note || '')) return;
   st.note = note;

@@ -2246,7 +2246,7 @@ function showStudyBar(){
   const n = Math.min(studyCards().length + 1, STUDY_CARDS);
   const last = n >= STUDY_CARDS;
   document.getElementById('study-progress').textContent = last ? "That's both cards." : "That's card " + n + ' of ' + STUDY_CARDS + '.';
-  document.getElementById('study-next').textContent = last ? 'Answer 2 quick questions →' : 'Write your second card →';
+  document.getElementById('study-next').textContent = last ? 'Answer a few quick questions →' : 'Write your second card →';
   document.querySelectorAll('#study-send .chip, #study-fix .chip').forEach(function(c){ c.classList.remove('selected'); });
   document.getElementById('study-fix-wrap').style.display = 'none';
   document.getElementById('study-fix-other-wrap').style.display = 'none';

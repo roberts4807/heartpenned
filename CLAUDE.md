@@ -43,7 +43,7 @@ HeartPenned (heartpenned.com) is an AI greeting-card web app owned by Robert. Th
 
 ## Card ratings (testers and Prolific)
 
-- Thumbs up/down show under each card version only for testers (`?tester=1`, remembered for the browser tab) and Prolific participants (`PROLIFIC_PID`, `STUDY_ID`, `SESSION_ID` in the link). Thumbs down opens reason chips and a note.
+- Thumbs up/down show under each card version only for testers (`?tester=1`, remembered for the browser tab) and Prolific participants (`PROLIFIC_PID`, `STUDY_ID`, `SESSION_ID` in the link). Thumbs down opens reason chips and a note. Thumbs up shows optional "What worked?" chips (saved as `liked`; must match `LIKED` in `feedback.js`).
 - `api/feedback.js`: POST saves one rating in the Redis hash `fb:all`; GET lists them and needs `?key=` matching the `FEEDBACK_KEY` environment variable. The reason chips in `index.html` must match `REASONS` in `feedback.js`.
 - A rating saves the card text and the sender's choices only. Private free-text answers are never saved. Keep it that way.
 - Robert reviews ratings at `/feedback.html` (asks for the key once per site).

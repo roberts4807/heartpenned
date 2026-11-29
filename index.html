@@ -665,6 +665,12 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
     <div id="rate-required" style="display:none;text-align:center;font-size:13px;color:#9A3A2A;margin:-0.25rem 0 0.75rem;">Please rate each version with 👍 or 👎 before moving on.</div>
     <div id="reason-required" style="display:none;text-align:center;font-size:13px;color:#9A3A2A;margin:-0.25rem 0 0.75rem;">Please pick at least one reason for your 👎 first.</div>
     <div id="rate-nudge" style="display:none;text-align:center;font-size:13px;color:#3A4A5A;margin:-0.25rem 0 0.75rem;">Want to fix it? Tap <strong>Something doesn't feel right</strong> or <strong>Try a different version</strong> below.</div>
+    <div id="rate-up-box" style="display:none;text-align:center;margin:-0.25rem 0 0.9rem;">
+      <div style="font-size:13px;color:#3A4A5A;margin-bottom:0.45rem;">What worked? <span class="opt-tag">optional</span></div>
+      <div class="ex-chips" id="rate-up-chips" style="justify-content:center;">
+        <div class="ex-chip" data-val="Sounds like me" onclick="toggleLikeChip(this)">Sounds like me</div><div class="ex-chip" data-val="Personal" onclick="toggleLikeChip(this)">Personal</div><div class="ex-chip" data-val="Right tone" onclick="toggleLikeChip(this)">Right tone</div><div class="ex-chip" data-val="Good length" onclick="toggleLikeChip(this)">Good length</div><div class="ex-chip" data-val="Made me feel something" onclick="toggleLikeChip(this)">Made me feel something</div>
+      </div>
+    </div>
     <div class="rev-box" id="rate-box">
       <div class="rev-label" id="rate-label">What felt off? (optional)</div>
       <div class="ex-chips" id="rate-chips">
@@ -2274,7 +2280,7 @@ function rateChoices(){
 }
 function postRating(text, st){
   fetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-    id: st.id, rating: st.rating, reasons: st.reasons, note: st.note, cardText: text,
+    id: st.id, rating: st.rating, reasons: st.reasons, liked: st.liked || [], note: st.note, cardText: text,
     version: activeVersionIdx + 1, kind: versionKind[text] || '', choices: rateChoices(),
     source: PROLIFIC ? 'prolific' : 'tester', prolific: PROLIFIC
   }) }).catch(function(){});
@@ -2282,7 +2288,8 @@ function postRating(text, st){
 function refreshRating(){
   const row = document.getElementById('rate-row'), box = document.getElementById('rate-box');
   if (!row || !box) return;
-  if (!RATINGS_ON) { row.style.display = 'none'; box.classList.remove('open'); return; }
+  const upBox = document.getElementById('rate-up-box');
+  if (!RATINGS_ON) { row.style.display = 'none'; box.classList.remove('open'); upBox.style.display = 'none'; return; }
   row.style.display = 'flex';
   const st = rateState[currentCardText] || {};
   document.getElementById('rate-up').classList.toggle('on', st.rating === 'up');
@@ -2290,6 +2297,8 @@ function refreshRating(){
   document.getElementById('rate-thanks').textContent = st.rating ? 'Thanks, noted.' : '';
   box.classList.toggle('open', st.rating === 'down' && !!st.open);
   document.querySelectorAll('#rate-chips .ex-chip').forEach(function(c){ c.classList.toggle('on', !!st.reasons && st.reasons.includes(c.dataset.val)); });
+  upBox.style.display = st.rating === 'up' ? 'block' : 'none';
+  document.querySelectorAll('#rate-up-chips .ex-chip').forEach(function(c){ c.classList.toggle('on', !!st.liked && st.liked.includes(c.dataset.val)); });
   document.getElementById('rate-note').value = st.note || '';
   if (st.rating !== 'down' || st.open) document.getElementById('rate-nudge').style.display = 'none';
   if (allVersionsRated()) document.getElementById('rate-required').style.display = 'none';
@@ -2299,13 +2308,22 @@ function refreshRating(){
 function rateCard(rating){
   const text = currentCardText;
   if (!text) return;
-  const st = rateState[text] || (rateState[text] = { id: Math.random().toString(36).slice(2, 10) + Date.now().toString(36), reasons: [], note: '' });
+  const st = rateState[text] || (rateState[text] = { id: Math.random().toString(36).slice(2, 10) + Date.now().toString(36), reasons: [], liked: [], note: '' });
   st.rating = rating;
   st.open = rating === 'down';
-  if (rating === 'up') { st.reasons = []; st.note = ''; }
+  if (rating === 'up') { st.reasons = []; st.note = ''; } else { st.liked = []; }
   postRating(text, st);
   refreshRating();
   if (window.gtag) gtag('event', 'card_rating', { event_category: 'feedback', event_label: rating, occasion: A.occasion || '' });
+}
+// "What worked?" chips under a thumbs up: optional, saved right away.
+function toggleLikeChip(el){
+  const st = rateState[currentCardText];
+  if (!st || st.rating !== 'up') return;
+  const v = el.dataset.val, liked = st.liked || [];
+  st.liked = liked.includes(v) ? liked.filter(function(x){ return x !== v; }) : liked.concat(v);
+  el.classList.toggle('on');
+  postRating(currentCardText, st);
 }
 function toggleRateChip(el){
   const st = rateState[currentCardText];

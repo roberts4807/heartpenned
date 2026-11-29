@@ -13,6 +13,7 @@ const CONSENT_HASH = 'fb:consent';
 const EXIT_HASH = 'fb:exit';
 const KEEP_MS = 365 * 24 * 60 * 60 * 1000; // ratings, consents and exit answers are deleted after 12 months
 const REASONS = ['Assumed something', "Doesn't sound like me", 'Too generic', 'Wrong tone', 'Sounds like AI'];
+const LIKED = ['Sounds like me', 'Personal', 'Right tone', 'Good length', 'Made me feel something'];
 const KINDS = ['new', 'another', 'shorten', 'revise', 'edit'];
 
 async function redis(cmd) {
@@ -135,6 +136,7 @@ module.exports = async function handler(req, res) {
       ts: Date.now(),
       rating: b.rating,
       reasons: b.rating === 'down' ? strList(b.reasons, 40, 5).filter(r => REASONS.includes(r)) : [],
+      liked: b.rating === 'up' ? strList(b.liked, 40, 5).filter(r => LIKED.includes(r)) : [],
       note: b.rating === 'down' ? str(b.note, 1000) : '',
       cardText,
       version: Number.isInteger(b.version) ? b.version : null,

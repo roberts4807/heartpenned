@@ -92,14 +92,16 @@ function render(){
   const list=items.filter(i=>(!fo||(i.choices&&i.choices.occasion)===fo)&&(!fr||i.rating===fr)&&(!fs||i.source===fs)&&(!fx||(i.reasons||[]).includes(fx)));
   const up=list.filter(i=>i.rating==='up').length,down=list.length-up;
   const counts={};list.forEach(i=>(i.reasons||[]).forEach(r=>counts[r]=(counts[r]||0)+1));
+  const likedCounts={};list.forEach(i=>(i.liked||[]).forEach(r=>likedCounts[r]=(likedCounts[r]||0)+1));
+  const topLiked=Object.entries(likedCounts).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([r,n])=>esc(r)+' ('+n+')').join(', ');
   const top=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([r,n])=>esc(r)+' ('+n+')').join(', ');
-  document.getElementById('stats').innerHTML='<div class="stat"><b>'+list.length+'</b>ratings</div><div class="stat"><b>'+up+'</b>thumbs up</div><div class="stat"><b>'+down+'</b>thumbs down</div>'+(top?'<div class="stat"><b>Top reasons</b>'+top+'</div>':'');
+  document.getElementById('stats').innerHTML='<div class="stat"><b>'+list.length+'</b>ratings</div><div class="stat"><b>'+up+'</b>thumbs up</div><div class="stat"><b>'+down+'</b>thumbs down</div>'+(top?'<div class="stat"><b>Top reasons</b>'+top+'</div>':'')+(topLiked?'<div class="stat"><b>What worked</b>'+topLiked+'</div>':'');
   document.getElementById('msg').textContent=list.length?'':'No ratings match.';
   document.getElementById('tbl').style.display=list.length?'table':'none';
   document.getElementById('rows').innerHTML=list.map(i=>{
     const c=i.choices||{};const when=new Date(i.ts).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
     const tone=(c.tones||[]).join(', ')||c.toneOther||'';
-    const fb=[(i.reasons||[]).join(' · '),i.note?'"'+i.note+'"':''].filter(Boolean).join(' — ')||'<span class="muted">—</span>';
+    const fb=[(i.liked&&i.liked.length?'Liked: '+i.liked.join(' · '):''),(i.reasons||[]).join(' · '),i.note?'"'+i.note+'"':''].filter(Boolean).join(' — ')||'<span class="muted">—</span>';
     const who=i.source==='prolific'?'Prolific '+esc(((i.prolific||{}).pid||'').slice(0,6)):'Tester link';
     let row='<tr class="item" onclick="toggle(\''+esc(i.id)+'\')"><td>'+esc(when)+'</td><td>'+esc(c.occasion)+'</td><td>'+esc(tone)+'</td><td class="'+i.rating+'">'+(i.rating==='up'?'👍':'👎')+'</td><td>'+(fb.startsWith('<span')?fb:esc(fb))+'</td><td>'+who+'</td></tr>';
     if(openId===i.id){

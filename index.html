@@ -465,7 +465,7 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
     <div class="qstep" id="q4t">
       <div class="question">What's behind it? <span class="opt-tag">optional</span></div>
       <div class="chips" id="qc-ty-reason" style="margin-top:1rem;">
-        <div class="chip" data-val="hard time">Going through a hard time</div><div class="chip" data-val="just because">Just because</div><div class="chip" data-val="missing them">Missing them</div><div class="chip" data-val="big change">A big change</div>
+        <div class="chip" data-val="hard time">Going through a hard time</div><div class="chip" data-val="just because">Just because</div><div class="chip" data-val="missing them">Missing them</div><div class="chip" data-val="big change">Life change</div>
       </div>
       <div class="qnav"><button class="btn-back" onclick="qGo(4)">← Back</button><button class="btn-next" onclick="tyReasonNext()">Next →</button></div>
     </div>
@@ -526,7 +526,7 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 
     <div class="qstep" id="q9">
       <div class="question" id="q10-text">Tell us about them</div>
-      <div class="subtext" id="q10-sub" style="margin-bottom:0.75rem;">A few quick questions to get the message right.</div>
+      <div class="subtext" id="q10-sub" style="margin-bottom:0.75rem;">Anything you share here may go into the card. Skip whatever you'd rather leave out.</div>
       <div class="gq open" id="gq1">
         <div class="gq-sum" onclick="gqOpen(1)"><div><div class="gq-sum-q">1. What's a memory with them that stuck with you?</div><div class="gq-sum-a" id="gq1-a"></div></div><div class="gq-edit">Edit</div></div>
         <div class="gq-title" onclick="gqOpen(1)">1. What's a memory with them that stuck with you?</div>
@@ -552,8 +552,8 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
         </div>
       </div>
       <div class="gq todo gq-last" id="gq4">
-        <div class="gq-sum" onclick="gqOpen(4)"><div><div class="gq-sum-q">4. Anything going on in their life right now to include?</div><div class="gq-sum-a" id="gq4-a"></div></div><div class="gq-edit">Edit</div></div>
-        <div class="gq-title" onclick="gqOpen(4)">4. Anything going on in their life right now to include? <span class="opt-tag">optional</span></div>
+        <div class="gq-sum" onclick="gqOpen(4)"><div><div class="gq-sum-q" id="gq4-q">4. Anything going on in their life right now to include?</div><div class="gq-sum-a" id="gq4-a"></div></div><div class="gq-edit">Edit</div></div>
+        <div class="gq-title" onclick="gqOpen(4)"><span id="gq4-title">4. Anything going on in their life right now to include?</span> <span class="opt-tag">optional</span></div>
         <div class="gq-body">
           <textarea class="text-input" id="t-news" rows="2" placeholder="e.g. They just started a new job." oninput="updateDetails()"></textarea>
           <div class="gq-row"><div></div><div class="gq-btns"><span class="skip-link" onclick="gqAdvance(4)">Skip</span><button class="btn-next gq-next" onclick="gqAdvance(4)">Next</button></div></div>
@@ -1059,20 +1059,29 @@ function goDetails(){
 const GQ_TEXT={
   regular:{1:["1. What's a memory with them that stuck with you?",'e.g. The night they drove four hours to help me move.'],2:["2. What's a quality you appreciate in them?",'e.g. Their patience. Nothing ever seems to rattle them.']},
   thanks:{1:['1. What are you thanking them for?','e.g. Watching the kids all weekend while we moved.'],2:['2. What difference did it make?','e.g. We finally got unpacked, and I got some sleep.']},
-  thanksgiving:{1:['1. What are you thankful for about them?','e.g. How they always make room at the table for everyone.'],2:['2. What difference have they made in your life?','e.g. They made this town feel like home.']}
+  thanksgiving:{1:['1. What are you thankful for about them?','e.g. How they always make room at the table for everyone.'],2:['2. What difference have they made in your life?','e.g. They made this town feel like home.']},
+  // Thinking of you: the first two questions follow "What's behind it?" (hard time has its own page).
+  'just because':{1:['1. What made you think of them?','e.g. I drove past our old coffee shop.'],2:['2. What do you want them to know?',"e.g. I'm always in your corner."]},
+  'missing them':{1:['1. What do you miss most about them?','e.g. Our Sunday phone calls.'],2:['2. A memory with them you think about?','e.g. Late nights on the porch talking about everything.']},
+  'big change':{1:["1. What's changing for them?","e.g. They're moving to Denver for a new job."],2:['2. What do you hope for them?','e.g. That it starts to feel like home quickly.']}
 };
-const GQ_SUB={regular:'A few quick questions to get the message right.',thanksgiving:'Share as much or as little as you like. Skip them all and we\'ll write a warm, general Thanksgiving card.'};
+// Thinking of you reasons that get their own first two questions.
+function tyQuestionsKey(){ return A.occasion==='Thinking of you' && ['just because','missing them','big change'].includes(A.tyReason) ? A.tyReason : ''; }
+const GQ_SUB={regular:'Anything you share here may go into the card. Skip whatever you\'d rather leave out.',thanksgiving:'Share as much or as little as you like. Skip them all and we\'ll write a warm, general Thanksgiving card.'};
 function setDetailQuestions(){
-  const ty=A.occasion==='Thank you', tg=A.occasion==='Thanksgiving';
-  const t=GQ_TEXT[ty?'thanks':(tg?'thanksgiving':'regular')];
+  const ty=A.occasion==='Thank you', tg=A.occasion==='Thanksgiving', tk=tyQuestionsKey();
+  const t=GQ_TEXT[ty?'thanks':(tg?'thanksgiving':(tk||'regular'))];
   const sub=document.getElementById('q10-sub');if(sub)sub.textContent=GQ_SUB[tg?'thanksgiving':'regular'];
+  // Life change asks "What's changing for them?" first, so question 4 becomes a general catch-all.
+  const q4=tk==='big change'?'4. Anything else to include?':'4. Anything going on in their life right now to include?';
+  ['gq4-q','gq4-title'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=q4;});
   [1,2].forEach(i=>{
     const box=document.getElementById('gq'+i);if(!box)return;
     box.querySelector('.gq-sum-q').textContent=t[i][0];
     box.querySelector('.gq-title').textContent=t[i][0];
     const ids=GQ_IDS[i];
     // Thank you takes one answer for each question; Thanksgiving takes up to three things it is thankful for, then one answer.
-    const single=ty||(tg&&i===2);
+    const single=ty||!!tk||(tg&&i===2);
     document.getElementById(ids[0]).placeholder=t[i][1];
     ids.slice(1).forEach(id=>{const el=document.getElementById(id);if(single)el.style.display='none';else if(el.value.trim())el.style.display='block';});
     const add=document.getElementById('gq-add-'+i);
@@ -1500,6 +1509,17 @@ function updateDetails(){
     A.memory='';
     A.misc=[th?'What the sender is thankful for about them: '+th:'',d?'What difference they have made in the sender\'s life: '+d:'',m?'What they mean to the sender: '+m:'',n?'What is going on in their life right now: '+n:''].filter(Boolean).join('. ');
     if(A.misc)A.classic=false;
+    return;
+  }
+  const tk=tyQuestionsKey();
+  if(tk){
+    const a1=_val('t10a'),a2=_val('t-quality'),m=_val('t-meaning'),n=_val('t-news');
+    const L={'just because':['What made the sender think of them: ','What the sender wants them to know: '],'missing them':['What the sender misses most about them: ',''],'big change':['What is changing for them: ','What the sender hopes for them: ']}[tk];
+    // "Missing them" question 2 is a memory, so it goes where memories go.
+    A.memory=(tk==='missing them')?a2:'';
+    const nLabel=tk==='big change'?'Something else the sender wants to include: ':'What is going on in their life right now: ';
+    A.misc=[a1?L[0]+a1:'',(a2&&L[1])?L[1]+a2:'',m?'What they mean to the sender: '+m:'',n?nLabel+n:''].filter(Boolean).join('. ');
+    if(A.memory||A.misc)A.classic=false;
     return;
   }
   A.memory=_vals(1).join(' / ');

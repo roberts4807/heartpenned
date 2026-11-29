@@ -2092,7 +2092,7 @@ const RATINGS_ON = IS_TESTER || !!PROLIFIC;
 
 // ── Prolific study: consent at the start, Done step at the end ──
 // Set this to the study's completion code from Prolific before publishing the study.
-const PROLIFIC_COMPLETION_CODE = '';
+const PROLIFIC_COMPLETION_CODE = 'C1MOWZBJ';
 function hasConsent(){ try { return sessionStorage.getItem('hp_consent') === '1'; } catch (e) { return false; } }
 function needsConsent(){ return !!PROLIFIC && !hasConsent(); }
 function giveConsent(){

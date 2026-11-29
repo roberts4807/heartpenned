@@ -110,6 +110,10 @@ module.exports = async function handler(req, res) {
         vsStore: pick(b.vsStore, ['better', 'same', 'worse']),
         useNext: pick(b.useNext, ['definitely', 'probably', 'probablynot', 'definitelynot']),
         device: pick(b.device, ['phone', 'tablet', 'computer']),
+        why: str(b.why, 300),
+        pay: pick(b.pay, ['card', 'monthly', 'free']),
+        price: b.pay === 'card' ? pick(b.price, ['under1', '1to2', '3to5', 'over5'])
+          : b.pay === 'monthly' ? pick(b.price, ['under3', '3to5', '6to10', 'over10']) : '',
         comment: str(b.comment, 1000),
         code: (process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7),
       };

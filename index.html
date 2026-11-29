@@ -543,10 +543,10 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
     <div class="qstep" id="q9">
       <div class="question">How personal should it be?</div>
       <div class="pick-row">
-        <div class="pick pick-rec selected" id="pick-personal" onclick="pickDetail('personal')"><div class="pick-t">Make it personal</div><div class="pick-s">Answer a few quick questions.</div></div>
+        <div class="pick pick-rec selected" id="pick-personal" onclick="pickDetail('personal')"><div class="pick-t">Make it personal</div><div class="pick-s">Even one detail makes it yours.</div></div>
         <div class="pick" id="pick-classic" onclick="pickDetail('classic')"><div class="pick-t">Keep it classic</div><div class="pick-s">Traditional, no personal details.</div></div>
       </div>
-      <div class="classic-note" id="classic-note" style="display:none;"><span id="classic-note-text">We'll write a warm, traditional card for them, using the tone and feelings you picked.</span></div>
+      <div class="classic-note" id="classic-note" style="display:none;"><span id="classic-note-text">We'll write a warm, traditional card for them, using the tone and feelings you picked, which may be just right.</span></div>
       <div id="gq-personal">
       <div class="question" id="q10-text" style="font-size:17px;">Tell us about them</div>
       <div class="subtext" id="q10-sub" style="margin-bottom:0.75rem;">Anything you share here may go into the card. Skip whatever you'd rather leave out.</div>
@@ -1529,7 +1529,7 @@ function pickDetail(c,quiet){
   document.getElementById('gq-personal').style.display=classic?'none':'';
   document.getElementById('classic-note').style.display=classic?'':'none';
   const nt=document.getElementById('classic-note-text');
-  if(nt)nt.textContent='We\'ll write a warm, traditional card for '+(A.name||'them')+', using the tone and feelings you picked.';
+  if(nt)nt.textContent='We\'ll write a warm, traditional card for '+(A.name||'them')+', using the tone and feelings you picked, which may be just right.';
   const nb=document.getElementById('qn10');
   if(classic){A.classicVia='choice';updateDetails();if(nb)nb.disabled=false;}
   else{A.classic=false;A.classicVia='';updateDetails();if(nb)nb.disabled=!gqCompleted.has(GQ_N);}
@@ -1610,8 +1610,9 @@ function resetDetailsPage(){
 }
 function detailsNext(){
   updateDetails();
-  // Classic chosen up front, or nothing answered: offer one small detail before going on.
-  if(detailChoice==='classic'||(!A.memory&&!A.misc)){
+  // Classic chosen up front: go straight on. Personal with nothing answered: offer one small detail.
+  if(detailChoice==='classic'){if(window.gtag)gtag('event','details_classic_chosen',{event_category:'details'});qGo(13);return;}
+  if(!A.memory&&!A.misc){
     const tg=A.occasion==='Thanksgiving',set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
     set('classic-modal-title',tg?'Want to add one thing you\'re thankful for?':'Want to add one small detail?');
     set('classic-modal-body',tg?'Naming one thing makes the card feel like it could only be from you. Without it, we\'ll write a warm, general Thanksgiving card instead.':'The details are what make a card feel like it could only be from you. Without them, we\'ll write a warm, classic card, which may be just right too.');

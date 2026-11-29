@@ -43,7 +43,7 @@ HeartPenned (heartpenned.com) is an AI greeting-card web app owned by Robert. Th
 
 ## Card screen
 
-- Under the card, one row of three "shape it" buttons (`.shape-row`, light blue with a yellow outline and a short promise): Something not right? ("We'll fix just that"), Try new version ("Fresh take, same details"), Edit myself ("It's your card", `id="edit-bar"`, hidden while editing; the edit box has the same yellow outline, grows to fit the whole card and starts with the cursor at the top). Then Love it! Pick a design and Back to questions. The row stacks on screens under 380px.
+- Under the card, one row of three "shape it" buttons (`.shape-row`, light blue with a yellow outline and a short promise): Something not right? ("We'll fix just that"), Try new version ("A fresh take"), Edit myself ("It's your card", `id="edit-bar"`, hidden while editing; the edit box has the same yellow outline, grows to fit the whole card and starts with the cursor at the top). Then Love it! Pick a design and Back to questions. The row stacks on screens under 380px.
 - There is no Shorten button; `shortenCard()` is still in the code. "Something not right?" offers Too long and Too short.
 
 ## Card ratings (testers and Prolific)

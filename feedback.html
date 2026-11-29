@@ -134,6 +134,9 @@ function renderExits(){
   const yes=cards.filter(c=>c.send==='yes').length, maybe=cards.filter(c=>c.send==='maybe').length;
   const definitely=exits.filter(e=>e.useNext==='definitely').length, probably=exits.filter(e=>e.useNext==='probably').length;
   const better=exits.filter(e=>e.vsStore==='better').length, same=exits.filter(e=>e.vsStore==='same').length;
+  const fixCount={};cards.forEach(c=>(c.fix||[]).forEach(f=>{fixCount[f]=(fixCount[f]||0)+1;}));
+  const fixNames={personal:'More personal',shorter:'Shorter',tone:'Different tone',lessai:'Less like AI',edit:"I'd edit it",other:'Other'};
+  const fixTop=Object.entries(fixCount).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([f,n])=>(fixNames[f]||f)+' ('+n+')').join(', ');
   const payCard=exits.filter(e=>e.pay==='card').length, payMonthly=exits.filter(e=>e.pay==='monthly').length, payFree=exits.filter(e=>e.pay==='free').length;
   document.getElementById('exitstats').innerHTML='<div class="stat"><b>'+exits.length+'</b>participants finished</div>'+
     '<div class="stat"><b>'+pct(yes,cards.length)+'</b>cards they would send (yes)</div>'+
@@ -144,15 +147,17 @@ function renderExits(){
     '<div class="stat"><b>'+pct(probably,exits.length)+'</b>probably</div>'+
     '<div class="stat"><b>'+pct(payCard,exits.length)+'</b>would pay per card</div>'+
     '<div class="stat"><b>'+pct(payMonthly,exits.length)+'</b>monthly</div>'+
-    '<div class="stat"><b>'+pct(payFree,exits.length)+'</b>only if free</div>';
+    '<div class="stat"><b>'+pct(payFree,exits.length)+'</b>only if free</div>'+
+    (fixTop?'<div class="stat"><b>Would send if</b>'+esc(fixTop)+'</div>':'');
   const lbl={yes:'Yes',maybe:'Maybe',no:'No',better:'Better',same:'Same',worse:'Worse',definitely:'Definitely',probably:'Probably',probablynot:'Probably not',definitelynot:'Definitely not'};
   const payLbl={card:'Per card',monthly:'Monthly',free:'Only if free'};
   const priceLbl={under1:'under $1','1to2':'$1–$2','3to5':'$3–$5',over5:'over $5',under3:'under $3','6to10':'$6–$10',over10:'over $10'};
   const payText=e=>e.pay?esc(payLbl[e.pay]||e.pay)+(e.price?', '+esc(priceLbl[e.price]||e.price)+(e.pay==='monthly'?'/mo':''):''):'<span class="muted">—</span>';
   const triedLbl={text:'Text it',copy:'Copy',pdf:'PDF',mail:'Mail it'};
+  const fixLbl={personal:'More personal',shorter:'Shorter',tone:'Different tone',lessai:'Sounds less like AI',edit:"I'd edit it first",other:'Other'};
   document.getElementById('exitrows').innerHTML=exits.map(e=>{
     const when=new Date(e.ts).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-    const sends=(e.cards||[]).map(c=>esc(c.occasion||'?')+': '+esc(lbl[c.send]||'—')+((c.tried&&c.tried.length)?' <span class="muted">(tried: '+esc(c.tried.map(t=>triedLbl[t]||t).join(', '))+')</span>':'')).join('<br>');
+    const sends=(e.cards||[]).map(c=>esc(c.occasion||'?')+': '+esc(lbl[c.send]||'—')+((c.fix&&c.fix.length)?' <span class="muted">(would send if: '+esc(c.fix.map(f=>fixLbl[f]||f).join(', '))+')</span>':'')+((c.tried&&c.tried.length)?' <span class="muted">(tried: '+esc(c.tried.map(t=>triedLbl[t]||t).join(', '))+')</span>':'')).join('<br>');
     return '<tr><td>'+esc(when)+'</td><td>'+esc(e.pid)+'</td><td>'+sends+'</td><td>'+esc(lbl[e.vsStore]||'')+'</td><td>'+esc(lbl[e.useNext]||'')+'</td><td>'+(e.why?esc(e.why):'<span class="muted">—</span>')+'</td><td>'+payText(e)+'</td><td>'+esc(e.device)+'</td><td>'+(e.comment?esc(e.comment):'<span class="muted">—</span>')+'</td></tr>';
   }).join('');
 }

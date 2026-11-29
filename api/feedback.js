@@ -99,6 +99,7 @@ module.exports = async function handler(req, res) {
       const cards = (Array.isArray(b.cards) ? b.cards : []).slice(0, 4).map(c => ({
         occasion: str(c && c.occasion, 80),
         send: pick(c && c.send, ['yes', 'maybe', 'no']),
+        fix: [...new Set((c && Array.isArray(c.fix) ? c.fix : []).filter(f => ['personal', 'shorter', 'tone', 'lessai', 'edit', 'other'].includes(f)))],
         tried: [...new Set((c && Array.isArray(c.tried) ? c.tried : []).filter(t => ['text', 'copy', 'pdf', 'mail'].includes(t)))],
       }));
       const record = {

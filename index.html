@@ -663,9 +663,10 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
       <span class="rate-thanks" id="rate-thanks"></span>
     </div>
     <div id="rate-required" style="display:none;text-align:center;font-size:13px;color:#9A3A2A;margin:-0.25rem 0 0.75rem;">Please rate each version with 👍 or 👎 before moving on.</div>
+    <div id="reason-required" style="display:none;text-align:center;font-size:13px;color:#9A3A2A;margin:-0.25rem 0 0.75rem;">Please pick at least one reason for your 👎 first.</div>
     <div id="rate-nudge" style="display:none;text-align:center;font-size:13px;color:#3A4A5A;margin:-0.25rem 0 0.75rem;">Want to fix it? Tap <strong>Something doesn't feel right</strong> or <strong>Try a different version</strong> below.</div>
     <div class="rev-box" id="rate-box">
-      <div class="rev-label">What felt off? (optional)</div>
+      <div class="rev-label" id="rate-label">What felt off? (optional)</div>
       <div class="ex-chips" id="rate-chips">
         <div class="ex-chip" data-val="Assumed something" onclick="toggleRateChip(this)">Assumed something</div><div class="ex-chip" data-val="Doesn't sound like me" onclick="toggleRateChip(this)">Doesn't sound like me</div><div class="ex-chip" data-val="Too generic" onclick="toggleRateChip(this)">Too generic</div><div class="ex-chip" data-val="Wrong tone" onclick="toggleRateChip(this)">Wrong tone</div><div class="ex-chip" data-val="Sounds like AI" onclick="toggleRateChip(this)">Sounds like AI</div>
       </div>
@@ -819,6 +820,12 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
       <div style="font-size:14px;color:#3A4A5A;margin-bottom:0.6rem;font-family:'Inter',sans-serif;">Would you send this card?</div>
       <div class="chips" id="study-send" style="justify-content:center;margin-bottom:0.9rem;">
         <div class="chip" data-val="yes" onclick="pickStudyChip(this)">Yes</div><div class="chip" data-val="maybe" onclick="pickStudyChip(this)">Maybe</div><div class="chip" data-val="no" onclick="pickStudyChip(this)">No</div>
+      </div>
+      <div id="study-fix-wrap" style="display:none;">
+        <div style="font-size:14px;color:#3A4A5A;margin-bottom:0.6rem;font-family:'Inter',sans-serif;">What would make you send it?</div>
+        <div class="chips" id="study-fix" style="justify-content:center;margin-bottom:0.9rem;">
+          <div class="chip" data-val="personal" onclick="toggleStudyFix(this)">More personal</div><div class="chip" data-val="shorter" onclick="toggleStudyFix(this)">Shorter</div><div class="chip" data-val="tone" onclick="toggleStudyFix(this)">Different tone</div><div class="chip" data-val="lessai" onclick="toggleStudyFix(this)">Sounds less like AI</div><div class="chip" data-val="edit" onclick="toggleStudyFix(this)">I'd edit it first</div><div class="chip" data-val="other" onclick="toggleStudyFix(this)">Other</div>
+        </div>
       </div>
       <button id="study-next" disabled onclick="studyNext()" style="padding:0.7rem 1.4rem;background:#1A3A6A;color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;"></button>
     </div>
@@ -1863,11 +1870,12 @@ async function submitCard(){
   }catch(e){alert(e.message);showScreen('q');}
 }
 
-function toggleRev(){const rb=document.getElementById('rev-box');rb.classList.toggle('open');if(rb.classList.contains('open')){setTimeout(()=>rb.scrollIntoView({behavior:'smooth',block:'nearest'}),50);}}
+function toggleRev(){if(reasonBlocked())return;const rb=document.getElementById('rev-box');rb.classList.toggle('open');if(rb.classList.contains('open')){setTimeout(()=>rb.scrollIntoView({behavior:'smooth',block:'nearest'}),50);}}
 function setEx(t){document.getElementById('rev-input').value=t;document.getElementById('rev-btn').disabled=false;}
 function checkRev(){document.getElementById('rev-btn').disabled=document.getElementById('rev-input').value.trim().length<3;}
 
 async function submitRev(){
+  if(reasonBlocked())return;
   saveRateNote();
   const note=document.getElementById('rev-input').value.trim();
   document.getElementById('rev-box').classList.remove('open');
@@ -1880,6 +1888,7 @@ async function submitRev(){
 }
 
 async function tryAnother(){
+  if(reasonBlocked())return;
   saveRateNote();
   document.getElementById('rev-box').classList.remove('open');
   showScreen('gen');document.getElementById('gen-label').textContent='Writing a fresh version...';
@@ -1894,6 +1903,7 @@ async function tryAnother(){
 let isShortened = false;
 
 async function shortenCard(){
+  if(reasonBlocked())return;
   saveRateNote();
   document.getElementById('rev-box').classList.remove('open');
   const shortenBtn = document.querySelector('.action-btn[onclick="shortenCard()"]');
@@ -2052,6 +2062,7 @@ function selectDeliveryHeader(h, wrap, fromCat) {
 }
 
 function showDelivery(){
+  if (reasonBlocked()) return;
   if (!allVersionsRated()) {
     document.getElementById('rate-required').style.display = 'block';
     try { document.getElementById('rate-row').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
@@ -2141,7 +2152,12 @@ function saveStudyCards(list){ try { sessionStorage.setItem('hp_study', JSON.str
 function chipVal(id){ const c = document.querySelector('#' + id + ' .chip.selected'); return c ? c.dataset.val : ''; }
 function pickStudyChip(el){
   el.parentNode.querySelectorAll('.chip').forEach(function(c){ c.classList.toggle('selected', c === el); });
-  if (el.parentNode.id === 'study-send') document.getElementById('study-next').disabled = false;
+  if (el.parentNode.id === 'study-send') {
+    const needFix = el.dataset.val !== 'yes';
+    document.getElementById('study-fix-wrap').style.display = needFix ? 'block' : 'none';
+    if (!needFix) document.querySelectorAll('#study-fix .chip').forEach(function(c){ c.classList.remove('selected'); });
+    checkStudyNext();
+  }
   if (el.parentNode.id === 'exit-pay') {
     document.getElementById('exit-price-card-wrap').style.display = el.dataset.val === 'card' ? 'block' : 'none';
     document.getElementById('exit-price-monthly-wrap').style.display = el.dataset.val === 'monthly' ? 'block' : 'none';
@@ -2159,6 +2175,13 @@ function exitReady(){
     pay && (pay === 'free' || exitPrice()) && chipVal('exit-device'));
 }
 function checkExitReady(){ document.getElementById('btn-exit').disabled = !exitReady(); }
+// "What would make you send it?" shows for Maybe or No; choose any, at least one.
+function studyFixes(){ return Array.from(document.querySelectorAll('#study-fix .chip.selected')).map(function(c){ return c.dataset.val; }); }
+function toggleStudyFix(el){ el.classList.toggle('selected'); checkStudyNext(); }
+function checkStudyNext(){
+  const send = chipVal('study-send');
+  document.getElementById('study-next').disabled = !(send && (send === 'yes' || studyFixes().length));
+}
 function showStudyBar(){
   const bar = document.getElementById('study-bar');
   if (bar) bar.style.display = PROLIFIC ? 'block' : 'none';
@@ -2176,15 +2199,16 @@ function showStudyBar(){
   const last = n >= STUDY_CARDS;
   document.getElementById('study-progress').textContent = last ? "That's both cards." : "That's card " + n + ' of ' + STUDY_CARDS + '.';
   document.getElementById('study-next').textContent = last ? 'Answer 2 quick questions →' : 'Write your second card →';
-  document.querySelectorAll('#study-send .chip').forEach(function(c){ c.classList.remove('selected'); });
+  document.querySelectorAll('#study-send .chip, #study-fix .chip').forEach(function(c){ c.classList.remove('selected'); });
+  document.getElementById('study-fix-wrap').style.display = 'none';
   studyTried = [];
   document.getElementById('study-next').disabled = true;
 }
 function studyNext(){
   const send = chipVal('study-send');
-  if (!send) return;
+  if (!send || (send !== 'yes' && !studyFixes().length)) return;
   const list = studyCards();
-  list.push({ occasion: A.occasion || '', send: send, tried: studyTried.slice() });
+  list.push({ occasion: A.occasion || '', send: send, fix: send === 'yes' ? [] : studyFixes(), tried: studyTried.slice() });
   saveStudyCards(list);
   if (list.length >= STUDY_CARDS) { showScreen('exit'); window.scrollTo(0, 0); }
   else { startOver(); startQ(); window.scrollTo(0, 0); }
@@ -2206,7 +2230,19 @@ function submitExit(){
 function allVersionsRated(){
   if (!PROLIFIC) return true;
   const list = savedVersions.length ? savedVersions : [currentCardText];
-  return list.every(function(t){ return !t || (rateState[t] && rateState[t].rating); });
+  return list.every(function(t){ return !t || (rateState[t] && rateState[t].rating && (rateState[t].rating === 'up' || rateState[t].reasons.length)); });
+}
+// Prolific: a thumbs down needs at least one reason chip before revising or moving on.
+function needsReason(){
+  const st = rateState[currentCardText];
+  return !!(PROLIFIC && st && st.rating === 'down' && !st.reasons.length);
+}
+function reasonBlocked(){
+  if (!needsReason()) return false;
+  const st = rateState[currentCardText]; st.open = true; refreshRating();
+  document.getElementById('reason-required').style.display = 'block';
+  try { document.getElementById('rate-box').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+  return true;
 }
 const rateState = {};    // card text -> { id, rating, reasons, note, open }
 const versionKind = {};  // card text -> new / another / shorten / revise / edit
@@ -2241,6 +2277,8 @@ function refreshRating(){
   document.getElementById('rate-note').value = st.note || '';
   if (st.rating !== 'down' || st.open) document.getElementById('rate-nudge').style.display = 'none';
   if (allVersionsRated()) document.getElementById('rate-required').style.display = 'none';
+  if (!needsReason()) document.getElementById('reason-required').style.display = 'none';
+  if (PROLIFIC) document.getElementById('rate-label').textContent = 'What felt off? Pick at least one.';
 }
 function rateCard(rating){
   const text = currentCardText;
@@ -2260,6 +2298,7 @@ function toggleRateChip(el){
   st.reasons = st.reasons.includes(v) ? st.reasons.filter(function(x){ return x !== v; }) : st.reasons.concat(v);
   el.classList.toggle('on');
   postRating(currentCardText, st); // saved right away, so nothing is lost if they skip Send feedback
+  if (!needsReason()) document.getElementById('reason-required').style.display = 'none';
 }
 // Saves the thumbs-down note if it changed (box loses focus, or a revision button is tapped).
 function saveRateNote(){
@@ -2272,7 +2311,7 @@ function saveRateNote(){
 }
 function sendRateDetail(){
   const st = rateState[currentCardText];
-  if (!st) return;
+  if (!st || reasonBlocked()) return;
   st.note = document.getElementById('rate-note').value.trim();
   st.open = false;
   postRating(currentCardText, st);
@@ -2469,7 +2508,7 @@ function switchVersion(idx){
   updateVersionTabs();
 }
 
-function startEditing(){
+function startEditing(){if(reasonBlocked())return;
   const editMode = document.getElementById('edit-mode');
   const editBar = document.getElementById('edit-bar');
   const editField = document.getElementById('card-text-edit');

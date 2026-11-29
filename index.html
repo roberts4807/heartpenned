@@ -149,7 +149,10 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 @media (max-width:370px){.pick{padding:10px 10px;}.pick.selected{padding:9px 9px;}.pick.pick-rec{padding:8.5px 8.5px;}.pick-t{font-size:14px;}}
 .pick-s{font-size:12.5px;color:#3A4A5A;line-height:1.45;}
 .classic-note{background:#F7F9FC;border:0.5px solid #E0E6F0;border-radius:10px;padding:14px 16px;font-size:14px;color:#3A4A5A;line-height:1.6;}
-.classic-add{display:block;margin-top:8px;color:#2A4A80;font-weight:600;cursor:pointer;}
+.classic-add-row{display:flex;align-items:center;gap:12px;margin-top:14px;}
+.classic-add{background:#EAF2FD;border:2px solid #F2D545;color:#1A3A6A;font-weight:600;border-radius:8px;font-family:'Inter',sans-serif;cursor:pointer;padding:10px 16px;font-size:14px;white-space:nowrap;}
+.classic-add:hover{background:#DCE9FB;border-color:#E8C72E;}
+.classic-or{font-size:13px;color:#5A6A7A;}
 .m-only{display:none;}
 @media (max-width:600px){.m-only{display:block;}}
 .rev-box{display:none;background:#F4F6FA;border-radius:12px;padding:1.25rem;margin-bottom:1.25rem;border:0.5px solid #D0D8E8;}
@@ -547,7 +550,7 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
         <div class="pick pick-rec selected" id="pick-personal" onclick="pickDetail('personal')"><div class="pick-t">Make it personal</div><div class="pick-s">Answer a few quick questions.</div></div>
         <div class="pick" id="pick-classic" onclick="pickDetail('classic')"><div class="pick-t">Keep it classic</div><div class="pick-s">Traditional, no personal details.</div></div>
       </div>
-      <div class="classic-note" id="classic-note" style="display:none;"><span id="classic-note-text">We'll write a warm, traditional card for them, using the tone and feelings you picked.</span> Even one small detail makes it feel like it could only be from you.<div class="classic-add" onclick="addOneDetail()">Add one detail →</div></div>
+      <div class="classic-note" id="classic-note" style="display:none;"><span id="classic-note-text">We'll write a warm, traditional card for them, using the tone and feelings you picked.</span> Even one small detail makes it feel like it could only be from you.<div class="classic-add-row"><button type="button" class="classic-add" onclick="addOneDetail()">Add one detail</button><span class="classic-or">(or tap Next)</span></div></div>
       <div id="gq-personal">
       <div class="question" id="q10-text" style="font-size:17px;">Tell us about them</div>
       <div class="subtext" id="q10-sub" style="margin-bottom:0.75rem;">Anything you share here may go into the card. Skip whatever you'd rather leave out.</div>

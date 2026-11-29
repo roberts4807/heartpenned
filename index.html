@@ -666,12 +666,13 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
     <div id="rate-required" style="display:none;text-align:center;font-size:13px;color:#9A3A2A;margin:-0.25rem 0 0.75rem;">Please rate each version with 👍 or 👎 before moving on.</div>
     <div id="reason-required" style="display:none;text-align:center;font-size:13px;color:#9A3A2A;margin:-0.25rem 0 0.75rem;">Please pick at least one reason for your 👎 first.</div>
     <div id="rate-nudge" style="display:none;text-align:center;font-size:13px;color:#3A4A5A;margin:-0.25rem 0 0.75rem;">Want to fix it? Tap <strong>Something doesn't feel right</strong> or <strong>Try a different version</strong> below.</div>
-    <div id="rate-up-box" style="display:none;text-align:center;margin:-0.25rem 0 0.9rem;">
-      <div style="font-size:13px;color:#3A4A5A;margin-bottom:0.45rem;">What worked? <span class="opt-tag">optional</span></div>
-      <div class="ex-chips" id="rate-up-chips" style="justify-content:center;">
+    <div class="rev-box" id="rate-up-box">
+      <div class="rev-label">What worked? (optional)</div>
+      <div class="ex-chips" id="rate-up-chips">
         <div class="ex-chip" data-val="Sounds like me" onclick="toggleLikeChip(this)">Sounds like me</div><div class="ex-chip" data-val="Personal" onclick="toggleLikeChip(this)">Personal</div><div class="ex-chip" data-val="Right tone" onclick="toggleLikeChip(this)">Right tone</div><div class="ex-chip" data-val="Good length" onclick="toggleLikeChip(this)">Good length</div><div class="ex-chip" data-val="Made me feel something" onclick="toggleLikeChip(this)">Made me feel something</div>
       </div>
-      <textarea class="text-input" id="rate-up-note" rows="2" onchange="saveRateNote()" placeholder="Anything else? e.g. The opening sounds just like me." style="max-width:420px;margin:0.5rem auto 0;display:block;"></textarea>
+      <textarea class="text-input" id="rate-up-note" rows="2" onchange="saveRateNote()" placeholder="Anything else? e.g. The opening sounds just like me."></textarea>
+      <button class="rev-btn" onclick="sendRateDetail()">Send feedback</button>
     </div>
     <div class="rev-box" id="rate-box">
       <div class="rev-label" id="rate-label">What felt off? (optional)</div>
@@ -2313,7 +2314,7 @@ function refreshRating(){
   const row = document.getElementById('rate-row'), box = document.getElementById('rate-box');
   if (!row || !box) return;
   const upBox = document.getElementById('rate-up-box');
-  if (!RATINGS_ON) { row.style.display = 'none'; box.classList.remove('open'); upBox.style.display = 'none'; return; }
+  if (!RATINGS_ON) { row.style.display = 'none'; box.classList.remove('open'); upBox.classList.remove('open'); return; }
   row.style.display = 'flex';
   const st = rateState[currentCardText] || {};
   document.getElementById('rate-up').classList.toggle('on', st.rating === 'up');
@@ -2321,7 +2322,7 @@ function refreshRating(){
   document.getElementById('rate-thanks').textContent = st.rating ? 'Thanks, noted.' : '';
   box.classList.toggle('open', st.rating === 'down' && !!st.open);
   document.querySelectorAll('#rate-chips .ex-chip').forEach(function(c){ c.classList.toggle('on', !!st.reasons && st.reasons.includes(c.dataset.val)); });
-  upBox.style.display = st.rating === 'up' ? 'block' : 'none';
+  upBox.classList.toggle('open', st.rating === 'up' && !!st.open);
   document.querySelectorAll('#rate-up-chips .ex-chip').forEach(function(c){ c.classList.toggle('on', !!st.liked && st.liked.includes(c.dataset.val)); });
   document.getElementById('rate-note').value = st.rating === 'down' ? (st.note || '') : '';
   document.getElementById('rate-up-note').value = st.rating === 'up' ? (st.note || '') : '';
@@ -2335,7 +2336,7 @@ function rateCard(rating){
   if (!text) return;
   const st = rateState[text] || (rateState[text] = { id: Math.random().toString(36).slice(2, 10) + Date.now().toString(36), reasons: [], liked: [], note: '' });
   st.rating = rating;
-  st.open = rating === 'down';
+  st.open = true; // the thumbs-down or thumbs-up box opens; Send feedback closes it
   if (rating !== st.lastRating) st.note = ''; // a note belongs to the rating it was written for
   st.lastRating = rating;
   if (rating === 'up') st.reasons = []; else st.liked = [];
@@ -2375,12 +2376,12 @@ function saveRateNote(){
 function sendRateDetail(){
   const st = rateState[currentCardText];
   if (!st || reasonBlocked()) return;
-  st.note = document.getElementById('rate-note').value.trim();
+  st.note = document.getElementById(st.rating === 'down' ? 'rate-note' : 'rate-up-note').value.trim();
   st.open = false;
   postRating(currentCardText, st);
   refreshRating();
   document.getElementById('rate-thanks').textContent = 'Thanks, that helps.';
-  if (PROLIFIC) document.getElementById('rate-nudge').style.display = 'block';
+  if (PROLIFIC && st.rating === 'down') document.getElementById('rate-nudge').style.display = 'block';
 }
 function showFeedbackPrompt(source){
   if (PROLIFIC) return; // Prolific participants finish through the study bar instead

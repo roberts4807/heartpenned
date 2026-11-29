@@ -526,7 +526,7 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 
     <div class="qstep" id="q9">
       <div class="question" id="q10-text">Tell us about them</div>
-      <div class="subtext" id="q10-sub" style="margin-bottom:0.75rem;">A few quick questions to get the message right.</div>
+      <div class="subtext" id="q10-sub" style="margin-bottom:0.75rem;">Anything you share here may go into the card. Skip whatever you'd rather leave out.</div>
       <div class="gq open" id="gq1">
         <div class="gq-sum" onclick="gqOpen(1)"><div><div class="gq-sum-q">1. What's a memory with them that stuck with you?</div><div class="gq-sum-a" id="gq1-a"></div></div><div class="gq-edit">Edit</div></div>
         <div class="gq-title" onclick="gqOpen(1)">1. What's a memory with them that stuck with you?</div>
@@ -552,8 +552,8 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
         </div>
       </div>
       <div class="gq todo gq-last" id="gq4">
-        <div class="gq-sum" onclick="gqOpen(4)"><div><div class="gq-sum-q">4. Anything going on in their life right now to include?</div><div class="gq-sum-a" id="gq4-a"></div></div><div class="gq-edit">Edit</div></div>
-        <div class="gq-title" onclick="gqOpen(4)">4. Anything going on in their life right now to include? <span class="opt-tag">optional</span></div>
+        <div class="gq-sum" onclick="gqOpen(4)"><div><div class="gq-sum-q" id="gq4-q">4. Anything going on in their life right now to include?</div><div class="gq-sum-a" id="gq4-a"></div></div><div class="gq-edit">Edit</div></div>
+        <div class="gq-title" onclick="gqOpen(4)"><span id="gq4-title">4. Anything going on in their life right now to include?</span> <span class="opt-tag">optional</span></div>
         <div class="gq-body">
           <textarea class="text-input" id="t-news" rows="2" placeholder="e.g. They just started a new job." oninput="updateDetails()"></textarea>
           <div class="gq-row"><div></div><div class="gq-btns"><span class="skip-link" onclick="gqAdvance(4)">Skip</span><button class="btn-next gq-next" onclick="gqAdvance(4)">Next</button></div></div>
@@ -1067,11 +1067,14 @@ const GQ_TEXT={
 };
 // Thinking of you reasons that get their own first two questions.
 function tyQuestionsKey(){ return A.occasion==='Thinking of you' && ['just because','missing them','big change'].includes(A.tyReason) ? A.tyReason : ''; }
-const GQ_SUB={regular:'A few quick questions to get the message right.',thanksgiving:'Share as much or as little as you like. Skip them all and we\'ll write a warm, general Thanksgiving card.'};
+const GQ_SUB={regular:'Anything you share here may go into the card. Skip whatever you\'d rather leave out.',thanksgiving:'Share as much or as little as you like. Skip them all and we\'ll write a warm, general Thanksgiving card.'};
 function setDetailQuestions(){
   const ty=A.occasion==='Thank you', tg=A.occasion==='Thanksgiving', tk=tyQuestionsKey();
   const t=GQ_TEXT[ty?'thanks':(tg?'thanksgiving':(tk||'regular'))];
   const sub=document.getElementById('q10-sub');if(sub)sub.textContent=GQ_SUB[tg?'thanksgiving':'regular'];
+  // Life change asks "What's changing for them?" first, so question 4 becomes a general catch-all.
+  const q4=tk==='big change'?'4. Anything else to include?':'4. Anything going on in their life right now to include?';
+  ['gq4-q','gq4-title'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=q4;});
   [1,2].forEach(i=>{
     const box=document.getElementById('gq'+i);if(!box)return;
     box.querySelector('.gq-sum-q').textContent=t[i][0];
@@ -1514,7 +1517,8 @@ function updateDetails(){
     const L={'just because':['What made the sender think of them: ','What the sender wants them to know: '],'missing them':['What the sender misses most about them: ',''],'big change':['What is changing for them: ','What the sender hopes for them: ']}[tk];
     // "Missing them" question 2 is a memory, so it goes where memories go.
     A.memory=(tk==='missing them')?a2:'';
-    A.misc=[a1?L[0]+a1:'',(a2&&L[1])?L[1]+a2:'',m?'What they mean to the sender: '+m:'',n?'What is going on in their life right now: '+n:''].filter(Boolean).join('. ');
+    const nLabel=tk==='big change'?'Something else the sender wants to include: ':'What is going on in their life right now: ';
+    A.misc=[a1?L[0]+a1:'',(a2&&L[1])?L[1]+a2:'',m?'What they mean to the sender: '+m:'',n?nLabel+n:''].filter(Boolean).join('. ');
     if(A.memory||A.misc)A.classic=false;
     return;
   }

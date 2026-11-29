@@ -28,7 +28,7 @@ HeartPenned (heartpenned.com) is an AI greeting-card web app owned by Robert. Th
 - When the sender gives little, lean classic (store-card style), not invented detail.
 - Any prompt change for one occasion must leave every other occasion's prompt unchanged. Check by building the prompt with old and new `api/generate.js` for the same inputs and diffing.
 - Show Robert new screen wording and prompt text before building.
-- Occasions that aren't holidays (`HOLIDAY_OCCASIONS` in `api/generate.js`) are told not to mention a season, the holidays or the time of year unless the sender did. A Thank you with no "What are you thanking them for?" answer is told to keep the thanks simple and general.
+- Occasions that aren't holidays (`HOLIDAY_OCCASIONS` in `api/generate.js`) are told not to mention a season, the holidays or the time of year unless the sender did. A Thank you with no "What are you thanking them for?" answer is told to keep the thanks simple and general. Cards without the classic close (thin, classic, and the four modes) get "two or three paragraphs; the first is two or three sentences, never a single line".
 
 ## Occasion modes
 

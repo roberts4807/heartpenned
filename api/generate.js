@@ -437,7 +437,7 @@ SHAPE:
 - ${openText}
 - ${middleText}${wishLine}
 - Ending: ${classicClose ? 'the CLASSIC CLOSE below.' : 'as the TONE section says for this tone.'}${isClassic ? classicLine : angleLine}
-- ${classicClose ? 'Paragraphs (follow exactly): Three paragraphs before the final line, each two to four sentences and no more than about 45 words. 1) The opening leads straight into the memory or what the sender shared, in the same paragraph. 2) What it means to the sender, ending with the line about what this day means if the card has one. 3) The CLASSIC CLOSE. The whole card stays within the word range.' : 'Paragraphs: two or three short paragraphs. Never one long unbroken block.'}
+- ${classicClose ? 'Paragraphs (follow exactly): Three paragraphs before the final line, each two to four sentences and no more than about 45 words. 1) The opening leads straight into the memory or what the sender shared, in the same paragraph. 2) What it means to the sender, ending with the line about what this day means if the card has one. 3) The CLASSIC CLOSE. The whole card stays within the word range.' : 'Paragraphs: two or three paragraphs. The first is two or three sentences; never a single line on its own. Never one long unbroken block.'}
 
 LENGTH: ${lengthRule}
 FROM GUIDANCE: ${fromGuide}

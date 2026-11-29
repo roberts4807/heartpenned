@@ -138,6 +138,17 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 .gq-last .gq-btns{display:none;}
 .gq-last .gq-row{display:none;}
 .gq-note{font-size:12px;color:#888;margin:-4px 0 8px;}
+/* "How personal should it be?" choice at the top of "Tell us about them". Make it personal keeps the yellow outline as a nudge; the check marks the selected one. */
+.pick-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0.25rem 0 1.25rem;}
+.pick{position:relative;border:0.5px solid #C0CCE0;border-radius:10px;padding:12px 14px;background:#fff;cursor:pointer;user-select:none;transition:background 0.15s;}
+.pick.selected{background:#EEF2FA;border:1.5px solid #2A4A80;padding:11px 13px;}
+.pick.pick-rec{border:2px solid #F2D545;padding:10.5px 12.5px;}
+.pick.pick-rec.selected{background:#EAF2FD;}
+.pick.selected::after{content:"✓";position:absolute;top:-9px;right:-9px;width:20px;height:20px;border-radius:50%;background:#1A3A6A;color:#fff;font-size:11px;line-height:20px;text-align:center;font-weight:700;border:2px solid #fff;}
+.pick-t{font-size:15px;font-weight:600;color:#0A1A2A;margin-bottom:3px;}
+@media (max-width:370px){.pick{padding:10px 10px;}.pick.selected{padding:9px 9px;}.pick.pick-rec{padding:8.5px 8.5px;}.pick-t{font-size:14px;}}
+.pick-s{font-size:12.5px;color:#3A4A5A;line-height:1.45;}
+.classic-note{background:#F7F9FC;border:0.5px solid #E0E6F0;border-radius:10px;padding:14px 16px;font-size:14px;color:#3A4A5A;line-height:1.6;}
 .m-only{display:none;}
 @media (max-width:600px){.m-only{display:block;}}
 .rev-box{display:none;background:#F4F6FA;border-radius:12px;padding:1.25rem;margin-bottom:1.25rem;border:0.5px solid #D0D8E8;}
@@ -530,7 +541,14 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
     </div>
 
     <div class="qstep" id="q9">
-      <div class="question" id="q10-text">Tell us about them</div>
+      <div class="question">How personal should it be?</div>
+      <div class="pick-row">
+        <div class="pick pick-rec selected" id="pick-personal" onclick="pickDetail('personal')"><div class="pick-t">Make it personal</div><div class="pick-s">Even one detail makes a difference.</div></div>
+        <div class="pick" id="pick-classic" onclick="pickDetail('classic')"><div class="pick-t">Keep it classic</div><div class="pick-s">Traditional, no personal details.</div></div>
+      </div>
+      <div class="classic-note" id="classic-note" style="display:none;"><span id="classic-note-text">We'll write a warm, traditional card for them, using the tone and feelings you picked, which may be just what you're looking for.</span></div>
+      <div id="gq-personal">
+      <div class="question" id="q10-text" style="font-size:17px;">Tell us about them</div>
       <div class="subtext" id="q10-sub" style="margin-bottom:0.75rem;">Anything you share here may go into the card. Skip whatever you'd rather leave out.</div>
       <div class="gq open" id="gq1">
         <div class="gq-sum" onclick="gqOpen(1)"><div><div class="gq-sum-q">1. What's a memory with them that stuck with you?</div><div class="gq-sum-a" id="gq1-a"></div></div><div class="gq-edit">Edit</div></div>
@@ -563,6 +581,7 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
           <textarea class="text-input" id="t-news" rows="2" placeholder="e.g. They just started a new job." oninput="updateDetails()"></textarea>
           <div class="gq-row"><div></div><div class="gq-btns"><span class="skip-link" onclick="gqAdvance(4)">Skip</span><button class="btn-next gq-next" onclick="gqAdvance(4)">Next</button></div></div>
         </div>
+      </div>
       </div>
       <div class="qnav" style="border-top:0.5px solid #E0E6F0;padding-top:1rem;"><button class="btn-back" onclick="qGo(8)">← Back</button><button class="btn-next" id="qn10" disabled onclick="detailsNext()">Next →</button></div>
     </div>
@@ -1056,7 +1075,7 @@ function applyRelOptional(){
 function goDetails(){
   const m=occMode();
   if(m&&m.page){A.classic=false;qGo(m.page);}
-  else{setDetailQuestions();updateDetails();qGo(9);}
+  else{setDetailQuestions();pickDetail(detailChoice,true);qGo(9);}
 }
 // Thank you swaps the first two "Tell us about them" questions; other occasions use the regular ones.
 const GQ_TEXT={
@@ -1499,7 +1518,25 @@ const GQ_IDS={1:['t10a','t10b','t10c'],2:['t-quality','t-quality2','t-quality3']
 const GQ_N=4;
 function _val(id){const el=document.getElementById(id);return el?el.value.trim():'';}
 function _vals(i){return GQ_IDS[i].filter(id=>{const el=document.getElementById(id);return el&&el.style.display!=='none';}).map(_val).filter(Boolean);}
+// "How personal should it be?" at the top of "Tell us about them" (regular flow only; modes have their own pages).
+// Classic keeps any typed answers on the page but sends none of them, so switching back loses nothing.
+var detailChoice='personal';
+function pickDetail(c,quiet){
+  detailChoice=c;
+  const classic=c==='classic';
+  document.getElementById('pick-personal').classList.toggle('selected',!classic);
+  document.getElementById('pick-classic').classList.toggle('selected',classic);
+  document.getElementById('gq-personal').style.display=classic?'none':'';
+  document.getElementById('classic-note').style.display=classic?'':'none';
+  const nt=document.getElementById('classic-note-text');
+  if(nt)nt.textContent='We\'ll write a warm, traditional card for '+(A.name||'them')+', using the tone and feelings you picked, which may be just what you\'re looking for.';
+  const nb=document.getElementById('qn10');
+  if(classic){A.classicVia='choice';updateDetails();if(nb)nb.disabled=false;}
+  else{A.classic=false;A.classicVia='';updateDetails();if(nb)nb.disabled=!gqCompleted.has(GQ_N);}
+  if(!quiet&&window.gtag)gtag('event','details_choice',{event_category:'details',event_label:c});
+}
 function updateDetails(){
+  if(detailChoice==='classic'){A.memory='';A.misc='';A.classic=true;return;}
   if(A.occasion==='Thank you'){
     const t=_val('t10a'),d=_val('t-quality'),m=_val('t-meaning'),n=_val('t-news');
     A.memory='';
@@ -1568,14 +1605,17 @@ function resetDetailsPage(){
   gqSet(1,'open');for(let k=2;k<=GQ_N;k++)gqSet(k,'todo');
   const nb=document.getElementById('qn10');if(nb)nb.disabled=true;
   const t=document.getElementById('q10-text');if(t)t.textContent='Tell us about them';
+  pickDetail('personal',true);
   
 }
 function detailsNext(){
   updateDetails();
+  // Classic chosen up front: go straight on. Personal with nothing answered: offer one small detail.
+  if(detailChoice==='classic'){if(window.gtag)gtag('event','details_classic_chosen',{event_category:'details'});qGo(13);return;}
   if(!A.memory&&!A.misc){
     const tg=A.occasion==='Thanksgiving',set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
     set('classic-modal-title',tg?'Want to add one thing you\'re thankful for?':'Want to add one small detail?');
-    set('classic-modal-body',tg?'Naming one thing makes the card feel like it could only be from you. Without it, we\'ll write a warm, general Thanksgiving card instead.':'The details are what make a card feel like it could only be from you. Without them, we\'ll write a warm, classic card instead.');
+    set('classic-modal-body',tg?'Naming one thing makes the card feel like it could only be from you. Without it, we\'ll write a warm, general Thanksgiving card instead.':'The details are what make a card feel like it could only be from you. Without them, we\'ll write a warm, classic card, which may be just right too.');
     set('classic-modal-add',tg?'Add something':'Add a detail');
     set('classic-modal-keep',tg?'Keep it general':'Keep it classic');
     document.getElementById('classic-modal').style.display='flex';if(window.gtag)gtag('event','details_empty_prompt_shown',{event_category:'details'});return;}
@@ -1686,8 +1726,8 @@ function finishChoice(write){
 function classicChoice(addDetail){
   document.getElementById('classic-modal').style.display='none';
   if(window.gtag) gtag('event','details_empty_choice',{event_category:'details',event_label:addDetail?'add_detail':'keep_classic'});
-  if(addDetail){gqOpen(1);return;}
-  A.classic=true;
+  if(addDetail){if(detailChoice==='classic')pickDetail('personal');gqOpen(1);return;}
+  A.classic=true;A.classicVia=detailChoice==='classic'?'choice':'pop-up';
   qGo(13);
 }
 
@@ -2326,7 +2366,7 @@ function rateChoices(){
   else if (A.occasion === 'Apology' && A.apology) detail = ['mention: ' + (A.apology.mention ? 'yes' : 'no'), A.apology.know ? 'what to know: given' : '', A.apology.change ? 'do differently: given' : ''].filter(Boolean).join(', ');
   else if (A.occasion === 'Sympathy' && A.loss) detail = 'knew them: ' + (A.loss.knew || 'not given');
   else if (A.occasion === 'Thinking of you') detail = 'behind it: ' + (A.tyReason || 'not given') + (A.tyReason === 'hard time' && A.hardtime ? ', mention: ' + (A.hardtime.mention ? 'yes' : 'no') : '');
-  else if (A.classic) detail = 'classic';
+  else if (A.classic) detail = A.classicVia === 'choice' ? 'classic (chose up front)' : 'classic (skipped all, pop-up)';
   return { occasion: A.occasion || '', relationship: A.relationship || '', relationshipChips: A.relChips || [], tones: A.tones || [], toneOther: A.toneOther || '', feels: A.feels || [], spirituality: A.spirituality || '', detail };
 }
 function postRating(text, st){
@@ -5305,7 +5345,7 @@ async function downloadPDF() {
 <div id="classic-modal" style="display:none;position:fixed;inset:0;background:rgba(10,26,42,0.45);z-index:9999;align-items:center;justify-content:center;padding:20px;">
   <div style="background:white;border-radius:14px;max-width:400px;width:100%;padding:28px 26px 22px;box-shadow:0 10px 40px rgba(0,0,0,0.2);font-family:'Inter',sans-serif;">
     <div id="classic-modal-title" style="font-size:19px;font-weight:600;color:#0A1A2A;margin-bottom:10px;">Want to add one small detail?</div>
-    <div id="classic-modal-body" style="font-size:14px;color:#3A4A5A;line-height:1.6;margin-bottom:22px;">The details are what make a card feel like it could only be from you. Without them, we'll write a warm, classic card instead.</div>
+    <div id="classic-modal-body" style="font-size:14px;color:#3A4A5A;line-height:1.6;margin-bottom:22px;">The details are what make a card feel like it could only be from you. Without them, we'll write a warm, classic card, which may be just right too.</div>
     <button class="action-btn primary" id="classic-modal-add" onclick="classicChoice(true)" style="width:100%;padding:13px;font-size:14px;margin-bottom:10px;border-radius:8px;">Add a detail</button>
     <button class="action-btn" id="classic-modal-keep" onclick="classicChoice(false)" style="width:100%;padding:12px;font-size:14px;border-radius:8px;">Keep it classic</button>
   </div>

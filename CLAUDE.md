@@ -63,6 +63,7 @@ HeartPenned (heartpenned.com) is an AI greeting-card web app owned by Robert. Th
 - Headers live in the `CARD_HEADERS` array in `index.html`. Each has `id`, `label`, `occasions: [...]`, `category` (`'classic'` or `'fun'`), `theme`, `image`, and `render(w, h)` returning an `<img src="/public/headers/NAME.png">`.
 - `image: 'NAME.png'` is required; without it the PDF silently skips the image.
 - A header shows on the Classic or Fun tab of every occasion in its `occasions` list. Each header has exactly one `category`.
+- Apology and Sympathy (`SINGLE_HEADER_LIST`) show their suggested headers as one list, classic first, with no Classic/Fun labels and no fallback headers.
 - Browse All groups headers by their **first** occasion only, so cross-listed headers don't appear under later occasions there. Robert decided to leave this as is.
 - Occasion chips are built in JavaScript from `OCC_ALWAYS`, `OCC_MORE_ALWAYS` and `OCC_SEASONAL` in `index.html` (seasonal ones show from 60 days before their date to 7 days after, otherwise under the "More occasions" chip, which is the last chip). An occasion missing from those lists can't be selected in the card flow. Typed "Other" occasions only get headers tagged `'Other'`. Occasion spelling must match the chip exactly (e.g. `'Get well'`, `'Thinking of you'`).
 - `theme` sets the card background and must be one of the `CARD_THEMES` ids: `classic`, `warm`, `blush`, `sage`, `twilight`, `gold`, `slate`, `dusk`. Pick the one closest to the image's colors.

@@ -1970,16 +1970,22 @@ function switchDeliveryStyle(cat) {
     const dz = document.getElementById('del-card-header-zone');
     if (dz) dz.style.display = '';
 
-    // Show Classic section then Fun section, each with a label
-    ['classic', 'fun'].forEach(subcat => {
-      let headers = getHeadersForOccasion(A.occasion, subcat);
-      if (!headers.length) headers = getFallbackHeaders(subcat);
+    // Show Classic section then Fun section, each with a label.
+    // Occasions in SINGLE_HEADER_LIST show one unlabeled list instead (classic first), with no fallbacks.
+    const single = SINGLE_HEADER_LIST.includes((A.occasion || '').toLowerCase()) && !A.isOtherOccasion;
+    (single ? ['all'] : ['classic', 'fun']).forEach(subcat => {
+      let headers = subcat === 'all'
+        ? getHeadersForOccasion(A.occasion, 'classic').concat(getHeadersForOccasion(A.occasion, 'fun'))
+        : getHeadersForOccasion(A.occasion, subcat);
+      if (!headers.length && subcat !== 'all') headers = getFallbackHeaders(subcat);
       if (!headers.length) return;
 
-      const sectionLabel = document.createElement('div');
-      sectionLabel.style.cssText = 'font-size:11px;color:#888;text-transform:uppercase;letter-spacing:0.06em;margin:0.75rem 0 0.4rem;';
-      sectionLabel.textContent = subcat === 'classic' ? 'Classic' : 'Fun';
-      thumbs.appendChild(sectionLabel);
+      if (subcat !== 'all') {
+        const sectionLabel = document.createElement('div');
+        sectionLabel.style.cssText = 'font-size:11px;color:#888;text-transform:uppercase;letter-spacing:0.06em;margin:0.75rem 0 0.4rem;';
+        sectionLabel.textContent = subcat === 'classic' ? 'Classic' : 'Fun';
+        thumbs.appendChild(sectionLabel);
+      }
 
       const row = document.createElement('div');
       row.className = 'header-thumbs';
@@ -2949,36 +2955,6 @@ const CARD_HEADERS = [
   },
 
   // ── SYMPATHY GENTLE ───────────────────────────────────────────────────────
-  {
-    id: 'sympathy-gentle-1',
-    label: 'Soft Light',
-    occasions: ['Sympathy'],
-    category: 'fun',
-    theme: 'slate',
-    render(w, h) {
-      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
-        <defs>
-          <linearGradient id="bgsg1" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#F0F4F8"/>
-            <stop offset="100%" stop-color="#E0E8F0"/>
-          </linearGradient>
-        </defs>
-        <rect width="${w}" height="${h}" fill="url(#bgsg1)"/>
-        <!-- Soft scattered dots — gentle, not sad -->
-        ${[[0.1,0.2,'#A0B8C8'],[0.2,0.65,'#B8CCD8'],[0.35,0.15,'#90A8B8'],[0.65,0.18,'#A0B8C8'],[0.8,0.62,'#B8CCD8'],[0.9,0.22,'#90A8B8'],[0.5,0.08,'#A0B8C8'],[0.42,0.72,'#B8CCD8'],[0.58,0.68,'#90A8B8']].map(([cx,cy,c])=>`<circle cx="${w*cx}" cy="${h*cy}" r="${w*0.014}" fill="${c}" opacity="0.5"/>`).join('')}
-        <!-- Gentle leaf cluster center -->
-        <g transform="translate(${w*0.5},${h*0.38})" opacity="0.4">
-          <ellipse cx="${-w*0.07}" cy="0" rx="${w*0.055}" ry="${h*0.1}" fill="#8AA0B0" transform="rotate(-20,${-w*0.07},0)"/>
-          <ellipse cx="${w*0.07}" cy="0" rx="${w*0.055}" ry="${h*0.1}" fill="#8AA0B0" transform="rotate(20,${w*0.07},0)"/>
-          <ellipse cx="0" cy="${-h*0.08}" rx="${w*0.04}" ry="${h*0.09}" fill="#7A90A0"/>
-        </g>
-        <!-- Thin divider -->
-        <line x1="${w*0.3}" y1="${h*0.8}" x2="${w*0.7}" y2="${h*0.8}" stroke="#8AA0B0" stroke-width="0.5" opacity="0.5"/>
-        <!-- Text -->
-        <text x="${w*0.5}" y="${h*0.93}" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-size="${w*0.075}" font-style="italic" fill="#4A6070" letter-spacing="1">You Are Not Alone</text>
-      </svg>`;
-    }
-  },
 
   // ── THANK YOU FUN ─────────────────────────────────────────────────────────
   // ── THANK YOU IMAGE HEADERS ───────────────────────────────────────────────
@@ -4851,6 +4827,8 @@ let activeHeaderCat = 'classic';
 // For these occasions, headers made for the occasion (listed first in their occasions) come before
 // borrowed ones, in the picker and as the starting header. Other occasions keep plain list order.
 const OWN_HEADERS_FIRST = ['hanukkah', 'apology'];
+// These occasions show their headers as one list, without Classic and Fun sections.
+const SINGLE_HEADER_LIST = ['apology', 'sympathy'];
 function ownFirst(list, occ) {
   const o = (occ || '').toLowerCase();
   if (!OWN_HEADERS_FIRST.includes(o)) return list;

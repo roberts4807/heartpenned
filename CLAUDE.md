@@ -28,6 +28,7 @@ HeartPenned (heartpenned.com) is an AI greeting-card web app owned by Robert. Th
 - When the sender gives little, lean classic (store-card style), not invented detail.
 - Any prompt change for one occasion must leave every other occasion's prompt unchanged. Check by building the prompt with old and new `api/generate.js` for the same inputs and diffing.
 - Show Robert new screen wording and prompt text before building.
+- Occasions that aren't holidays (`HOLIDAY_OCCASIONS` in `api/generate.js`) are told not to mention a season, the holidays or the time of year unless the sender did. A Thank you with no "What are you thanking them for?" answer is told to keep the thanks simple and general. Cards without the classic close (thin, classic, and the four modes) get "two or three paragraphs; the first is two or three sentences, never a single line".
 
 ## Occasion modes
 
@@ -42,7 +43,7 @@ HeartPenned (heartpenned.com) is an AI greeting-card web app owned by Robert. Th
 
 ## Card ratings (testers and Prolific)
 
-- Thumbs up/down show under each card version only for testers (`?tester=1`, remembered for the browser tab) and Prolific participants (`PROLIFIC_PID`, `STUDY_ID`, `SESSION_ID` in the link). Thumbs down opens reason chips and a note.
+- Thumbs up/down show under each card version only for testers (`?tester=1`, remembered for the browser tab) and Prolific participants (`PROLIFIC_PID`, `STUDY_ID`, `SESSION_ID` in the link). Thumbs down opens reason chips and a note. Thumbs up shows optional "What worked?" chips (saved as `liked`; must match `LIKED` in `feedback.js`) and an optional "Anything else?" note.
 - `api/feedback.js`: POST saves one rating in the Redis hash `fb:all`; GET lists them and needs `?key=` matching the `FEEDBACK_KEY` environment variable. The reason chips in `index.html` must match `REASONS` in `feedback.js`.
 - A rating saves the card text and the sender's choices only. Private free-text answers are never saved. Keep it that way.
 - Robert reviews ratings at `/feedback.html` (asks for the key once per site).
@@ -51,7 +52,7 @@ HeartPenned (heartpenned.com) is an AI greeting-card web app owned by Robert. Th
 - For Prolific links, Google Analytics and the Tally script are not loaded (the consent wording relies on this), and the Tally feedback prompt never shows.
 - The Done screen (`#screen-done`) redirects to Prolific with `PROLIFIC_COMPLETION_CODE` in `index.html`. Set that constant to the study's completion code before publishing the study.
 - Prolific participants don't see Email it or the reminder (Prolific doesn't allow asking for names or emails); Text it, Print, Copy and gift cards stay.
-- Study flow for Prolific: after each card the delivery screen shows a study bar ("That's card 1 of 2", "Would you send this card?" Yes/Maybe/No) that leads to the second card, then to the exit screen (`#screen-exit`: vs a store card, would you use it next time, a required one-line reason (`why`), how they'd pay (`pay`: per card, monthly, only if free) with a price follow-up for per card or monthly (`price`), device, optional comment), saved as `type: 'exit'` in `fb:exit` (one per Prolific ID), then Done. Each card's entry also records which send options were tapped (`tried`: text, copy, pdf, mail; button names only), shown on `/feedback.html`. Progress is kept in sessionStorage `hp_study`. "Love it! Pick a design" is blocked until every version on screen is rated, and a thumbs down with reasons shows a nudge toward the revision buttons. The "Write another card" link is hidden for participants.
+- Study flow for Prolific: after each card the delivery screen shows a study bar ("That's card 1 of 2", "Would you send this card?" Yes/Maybe/No; Maybe or No adds a required, choose-any "What would make you send it?" saved as `fix`: personal, shorter, tone, lessai, edit, other; Other opens an optional one-line box saved as `fixOther`) that leads to the second card, then to the exit screen (`#screen-exit`: vs a store card, would you use it next time, a required one-line reason (`why`), how they'd pay (`pay`: per card, monthly, only if free) with a price follow-up for per card or monthly (`price`), device, optional comment), saved as `type: 'exit'` in `fb:exit` (one per Prolific ID), then Done. Each card's entry also records which send options were tapped (`tried`: text, copy, pdf, mail; button names only), shown on `/feedback.html`. Progress is kept in sessionStorage `hp_study`. "Love it! Pick a design" is blocked until every version on screen is rated, a thumbs down needs at least one reason chip before the participant can revise, edit or move on (`reasonBlocked()`; testers keep them optional), and a thumbs down with reasons shows a nudge toward the revision buttons. The "Write another card" link is hidden for participants.
 - `/privacy.html` is the privacy page (linked from the home page and the consent screen). Update it when what the site stores or which services it uses changes.
 - Ratings (`fb:all`), consents (`fb:consent`) and exit answers (`fb:exit`) older than 12 months are deleted whenever `/feedback.html` loads. `DELETE /api/feedback?key=...&pid=...` removes everything for one Prolific ID; `/feedback.html` has a box for it.
 
@@ -62,11 +63,12 @@ HeartPenned (heartpenned.com) is an AI greeting-card web app owned by Robert. Th
 - Headers live in the `CARD_HEADERS` array in `index.html`. Each has `id`, `label`, `occasions: [...]`, `category` (`'classic'` or `'fun'`), `theme`, `image`, and `render(w, h)` returning an `<img src="/public/headers/NAME.png">`.
 - `image: 'NAME.png'` is required; without it the PDF silently skips the image.
 - A header shows on the Classic or Fun tab of every occasion in its `occasions` list. Each header has exactly one `category`.
+- Apology and Sympathy (`SINGLE_HEADER_LIST`) show their suggested headers as one list, classic first, with no Classic/Fun labels and no fallback headers.
 - Browse All groups headers by their **first** occasion only, so cross-listed headers don't appear under later occasions there. Robert decided to leave this as is.
 - Occasion chips are built in JavaScript from `OCC_ALWAYS`, `OCC_MORE_ALWAYS` and `OCC_SEASONAL` in `index.html` (seasonal ones show from 60 days before their date to 7 days after, otherwise under the "More occasions" chip, which is the last chip). An occasion missing from those lists can't be selected in the card flow. Typed "Other" occasions only get headers tagged `'Other'`. Occasion spelling must match the chip exactly (e.g. `'Get well'`, `'Thinking of you'`).
 - `theme` sets the card background and must be one of the `CARD_THEMES` ids: `classic`, `warm`, `blush`, `sage`, `twilight`, `gold`, `slate`, `dusk`. Pick the one closest to the image's colors.
 - Place new entries right after the last existing header for their first occasion. Position within an occasion = display order in the picker.
-- Exception: occasions in `OWN_HEADERS_FIRST` (currently Hanukkah) show headers whose first occasion is that occasion before borrowed ones, in the picker and as the starting header. When borrowing headers into an occasion, add it at the end of their `occasions` list.
+- Exception: occasions in `OWN_HEADERS_FIRST` (currently Hanukkah and Apology) show headers whose first occasion is that occasion before borrowed ones, in the picker and as the starting header. When borrowing headers into an occasion, add it at the end of their `occasions` list.
 
 ### Image files
 

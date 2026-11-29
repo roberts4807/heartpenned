@@ -39,6 +39,7 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 .hero-sub{font-size:16px;color:#1A2A3A;line-height:1.75;margin-bottom:2.5rem;max-width:420px;}
 .hero-btn{background:#1A3A6A !important;color:#FFFFFF !important;border:none !important;padding:14px 40px;border-radius:30px;font-size:16px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;}
 .hero-btn:disabled{opacity:0.45;cursor:default;}
+.hero-btn.exit-off{opacity:0.45;}
 #study-next:disabled{opacity:0.45;cursor:default;}
 .hero-link{font-size:13px;color:#1A3A6A;margin-top:1.25rem;cursor:pointer;text-decoration:underline;text-underline-offset:2px;font-weight:500;}
 .about-wrap{max-width:560px;margin:0 auto;padding:3rem 2rem;}
@@ -361,7 +362,7 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
     </div>
     <div class="question" style="font-size:16px;margin-bottom:0.6rem;">Anything else you'd like to tell us? <span class="opt-tag">optional</span></div>
     <textarea class="text-input" id="exit-comment" rows="3" maxlength="1000"></textarea>
-    <div style="margin-top:1.5rem;"><button class="hero-btn" id="btn-exit" disabled onclick="submitExit()">Finish</button></div>
+    <div style="margin-top:1.5rem;"><button class="hero-btn exit-off" id="btn-exit" onclick="submitExit()">Finish</button></div>
     <div id="exit-status" style="margin-top:0.75rem;font-size:13px;color:#9A3A2A;min-height:18px;"></div>
   </div>
 </div>
@@ -663,9 +664,18 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
       <span class="rate-thanks" id="rate-thanks"></span>
     </div>
     <div id="rate-required" style="display:none;text-align:center;font-size:13px;color:#9A3A2A;margin:-0.25rem 0 0.75rem;">Please rate each version with 👍 or 👎 before moving on.</div>
+    <div id="reason-required" style="display:none;text-align:center;font-size:13px;color:#9A3A2A;margin:-0.25rem 0 0.75rem;">Please pick at least one reason for your 👎 first.</div>
     <div id="rate-nudge" style="display:none;text-align:center;font-size:13px;color:#3A4A5A;margin:-0.25rem 0 0.75rem;">Want to fix it? Tap <strong>Something doesn't feel right</strong> or <strong>Try a different version</strong> below.</div>
+    <div class="rev-box" id="rate-up-box">
+      <div class="rev-label">What worked? (optional)</div>
+      <div class="ex-chips" id="rate-up-chips">
+        <div class="ex-chip" data-val="Sounds like me" onclick="toggleLikeChip(this)">Sounds like me</div><div class="ex-chip" data-val="Personal" onclick="toggleLikeChip(this)">Personal</div><div class="ex-chip" data-val="Right tone" onclick="toggleLikeChip(this)">Right tone</div><div class="ex-chip" data-val="Good length" onclick="toggleLikeChip(this)">Good length</div><div class="ex-chip" data-val="Made me feel something" onclick="toggleLikeChip(this)">Made me feel something</div>
+      </div>
+      <textarea class="text-input" id="rate-up-note" rows="2" onchange="saveRateNote()" placeholder="Anything else? e.g. The opening sounds just like me."></textarea>
+      <button class="rev-btn" onclick="sendRateDetail()">Send feedback</button>
+    </div>
     <div class="rev-box" id="rate-box">
-      <div class="rev-label">What felt off? (optional)</div>
+      <div class="rev-label" id="rate-label">What felt off? (optional)</div>
       <div class="ex-chips" id="rate-chips">
         <div class="ex-chip" data-val="Assumed something" onclick="toggleRateChip(this)">Assumed something</div><div class="ex-chip" data-val="Doesn't sound like me" onclick="toggleRateChip(this)">Doesn't sound like me</div><div class="ex-chip" data-val="Too generic" onclick="toggleRateChip(this)">Too generic</div><div class="ex-chip" data-val="Wrong tone" onclick="toggleRateChip(this)">Wrong tone</div><div class="ex-chip" data-val="Sounds like AI" onclick="toggleRateChip(this)">Sounds like AI</div>
       </div>
@@ -819,6 +829,16 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
       <div style="font-size:14px;color:#3A4A5A;margin-bottom:0.6rem;font-family:'Inter',sans-serif;">Would you send this card?</div>
       <div class="chips" id="study-send" style="justify-content:center;margin-bottom:0.9rem;">
         <div class="chip" data-val="yes" onclick="pickStudyChip(this)">Yes</div><div class="chip" data-val="maybe" onclick="pickStudyChip(this)">Maybe</div><div class="chip" data-val="no" onclick="pickStudyChip(this)">No</div>
+      </div>
+      <div id="study-fix-wrap" style="display:none;">
+        <div style="font-size:14px;color:#3A4A5A;margin-bottom:0.6rem;font-family:'Inter',sans-serif;">What would make you send it?</div>
+        <div class="chips" id="study-fix" style="justify-content:center;margin-bottom:0.9rem;">
+          <div class="chip" data-val="personal" onclick="toggleStudyFix(this)">More personal</div><div class="chip" data-val="shorter" onclick="toggleStudyFix(this)">Shorter</div><div class="chip" data-val="tone" onclick="toggleStudyFix(this)">Different tone</div><div class="chip" data-val="lessai" onclick="toggleStudyFix(this)">Sounds less like AI</div><div class="chip" data-val="edit" onclick="toggleStudyFix(this)">I'd edit it first</div><div class="chip" data-val="other" onclick="toggleStudyFix(this)">Other</div>
+        </div>
+        <div id="study-fix-other-wrap" style="display:none;max-width:360px;margin:0 auto 0.9rem;text-align:left;">
+          <div style="font-size:13px;color:#3A4A5A;margin-bottom:0.4rem;font-family:'Inter',sans-serif;">What else would help? <span class="opt-tag">optional</span></div>
+          <input type="text" class="text-input" id="study-fix-other" maxlength="200">
+        </div>
       </div>
       <button id="study-next" disabled onclick="studyNext()" style="padding:0.7rem 1.4rem;background:#1A3A6A;color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;"></button>
     </div>
@@ -1863,11 +1883,12 @@ async function submitCard(){
   }catch(e){alert(e.message);showScreen('q');}
 }
 
-function toggleRev(){const rb=document.getElementById('rev-box');rb.classList.toggle('open');if(rb.classList.contains('open')){setTimeout(()=>rb.scrollIntoView({behavior:'smooth',block:'nearest'}),50);}}
+function toggleRev(){if(reasonBlocked())return;const rb=document.getElementById('rev-box');rb.classList.toggle('open');if(rb.classList.contains('open')){setTimeout(()=>rb.scrollIntoView({behavior:'smooth',block:'nearest'}),50);}}
 function setEx(t){document.getElementById('rev-input').value=t;document.getElementById('rev-btn').disabled=false;}
 function checkRev(){document.getElementById('rev-btn').disabled=document.getElementById('rev-input').value.trim().length<3;}
 
 async function submitRev(){
+  if(reasonBlocked())return;
   saveRateNote();
   const note=document.getElementById('rev-input').value.trim();
   document.getElementById('rev-box').classList.remove('open');
@@ -1880,6 +1901,7 @@ async function submitRev(){
 }
 
 async function tryAnother(){
+  if(reasonBlocked())return;
   saveRateNote();
   document.getElementById('rev-box').classList.remove('open');
   showScreen('gen');document.getElementById('gen-label').textContent='Writing a fresh version...';
@@ -1894,6 +1916,7 @@ async function tryAnother(){
 let isShortened = false;
 
 async function shortenCard(){
+  if(reasonBlocked())return;
   saveRateNote();
   document.getElementById('rev-box').classList.remove('open');
   const shortenBtn = document.querySelector('.action-btn[onclick="shortenCard()"]');
@@ -1949,16 +1972,25 @@ function switchDeliveryStyle(cat) {
     const dz = document.getElementById('del-card-header-zone');
     if (dz) dz.style.display = '';
 
-    // Show Classic section then Fun section, each with a label
-    ['classic', 'fun'].forEach(subcat => {
-      let headers = getHeadersForOccasion(A.occasion, subcat);
-      if (!headers.length) headers = getFallbackHeaders(subcat);
+    // Show Classic section then Fun section, each with a label.
+    // Occasions in SINGLE_HEADER_LIST show one unlabeled list instead (classic first), with no fallbacks.
+    const single = SINGLE_HEADER_LIST.includes((A.occasion || '').toLowerCase()) && !A.isOtherOccasion;
+    (single ? ['all'] : ['classic', 'fun']).forEach(subcat => {
+      // In a single list, only headers actually tagged for this occasion (no "Other" fill-ins).
+      const occLc = (A.occasion || '').toLowerCase();
+      const tagged = h => h.occasions.some(o => o.toLowerCase() === occLc);
+      let headers = subcat === 'all'
+        ? getHeadersForOccasion(A.occasion, 'classic').concat(getHeadersForOccasion(A.occasion, 'fun')).filter(tagged)
+        : getHeadersForOccasion(A.occasion, subcat);
+      if (!headers.length && subcat !== 'all') headers = getFallbackHeaders(subcat);
       if (!headers.length) return;
 
-      const sectionLabel = document.createElement('div');
-      sectionLabel.style.cssText = 'font-size:11px;color:#888;text-transform:uppercase;letter-spacing:0.06em;margin:0.75rem 0 0.4rem;';
-      sectionLabel.textContent = subcat === 'classic' ? 'Classic' : 'Fun';
-      thumbs.appendChild(sectionLabel);
+      if (subcat !== 'all') {
+        const sectionLabel = document.createElement('div');
+        sectionLabel.style.cssText = 'font-size:11px;color:#888;text-transform:uppercase;letter-spacing:0.06em;margin:0.75rem 0 0.4rem;';
+        sectionLabel.textContent = subcat === 'classic' ? 'Classic' : 'Fun';
+        thumbs.appendChild(sectionLabel);
+      }
 
       const row = document.createElement('div');
       row.className = 'header-thumbs';
@@ -2052,6 +2084,7 @@ function selectDeliveryHeader(h, wrap, fromCat) {
 }
 
 function showDelivery(){
+  if (reasonBlocked()) return;
   if (!allVersionsRated()) {
     document.getElementById('rate-required').style.display = 'block';
     try { document.getElementById('rate-row').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
@@ -2141,7 +2174,16 @@ function saveStudyCards(list){ try { sessionStorage.setItem('hp_study', JSON.str
 function chipVal(id){ const c = document.querySelector('#' + id + ' .chip.selected'); return c ? c.dataset.val : ''; }
 function pickStudyChip(el){
   el.parentNode.querySelectorAll('.chip').forEach(function(c){ c.classList.toggle('selected', c === el); });
-  if (el.parentNode.id === 'study-send') document.getElementById('study-next').disabled = false;
+  if (el.parentNode.id === 'study-send') {
+    const needFix = el.dataset.val !== 'yes';
+    document.getElementById('study-fix-wrap').style.display = needFix ? 'block' : 'none';
+    if (!needFix) {
+      document.querySelectorAll('#study-fix .chip').forEach(function(c){ c.classList.remove('selected'); });
+      document.getElementById('study-fix-other-wrap').style.display = 'none';
+      document.getElementById('study-fix-other').value = '';
+    }
+    checkStudyNext();
+  }
   if (el.parentNode.id === 'exit-pay') {
     document.getElementById('exit-price-card-wrap').style.display = el.dataset.val === 'card' ? 'block' : 'none';
     document.getElementById('exit-price-monthly-wrap').style.display = el.dataset.val === 'monthly' ? 'block' : 'none';
@@ -2158,7 +2200,36 @@ function exitReady(){
   return !!(chipVal('exit-store') && chipVal('exit-use') && document.getElementById('exit-why').value.trim() &&
     pay && (pay === 'free' || exitPrice()) && chipVal('exit-device'));
 }
-function checkExitReady(){ document.getElementById('btn-exit').disabled = !exitReady(); }
+// Finish looks gray until everything required is answered; tapping it then says what's missing.
+function exitMissing(){
+  const pay = chipVal('exit-pay');
+  if (!chipVal('exit-store')) return 'Compared with a card from a store, yours were…';
+  if (!chipVal('exit-use')) return 'Would you use HeartPenned the next time you need a card?';
+  if (!document.getElementById('exit-why').value.trim()) return "What's the main reason for your answer?";
+  if (!pay) return 'If HeartPenned cost money, how would you want to pay?';
+  if (pay === 'card' && !exitPrice()) return 'What would feel fair per card?';
+  if (pay === 'monthly' && !exitPrice()) return 'What would feel fair per month?';
+  if (!chipVal('exit-device')) return 'What did you use today?';
+  return '';
+}
+function checkExitReady(){
+  const ready = exitReady();
+  document.getElementById('btn-exit').classList.toggle('exit-off', !ready);
+  if (ready) document.getElementById('exit-status').textContent = '';
+}
+// "What would make you send it?" shows for Maybe or No; choose any, at least one.
+function studyFixes(){ return Array.from(document.querySelectorAll('#study-fix .chip.selected')).map(function(c){ return c.dataset.val; }); }
+function toggleStudyFix(el){
+  el.classList.toggle('selected');
+  const other = studyFixes().includes('other');
+  document.getElementById('study-fix-other-wrap').style.display = other ? 'block' : 'none';
+  if (!other) document.getElementById('study-fix-other').value = '';
+  checkStudyNext();
+}
+function checkStudyNext(){
+  const send = chipVal('study-send');
+  document.getElementById('study-next').disabled = !(send && (send === 'yes' || studyFixes().length));
+}
 function showStudyBar(){
   const bar = document.getElementById('study-bar');
   if (bar) bar.style.display = PROLIFIC ? 'block' : 'none';
@@ -2175,16 +2246,19 @@ function showStudyBar(){
   const n = Math.min(studyCards().length + 1, STUDY_CARDS);
   const last = n >= STUDY_CARDS;
   document.getElementById('study-progress').textContent = last ? "That's both cards." : "That's card " + n + ' of ' + STUDY_CARDS + '.';
-  document.getElementById('study-next').textContent = last ? 'Answer 2 quick questions →' : 'Write your second card →';
-  document.querySelectorAll('#study-send .chip').forEach(function(c){ c.classList.remove('selected'); });
+  document.getElementById('study-next').textContent = last ? 'Answer a few quick questions →' : 'Write your second card →';
+  document.querySelectorAll('#study-send .chip, #study-fix .chip').forEach(function(c){ c.classList.remove('selected'); });
+  document.getElementById('study-fix-wrap').style.display = 'none';
+  document.getElementById('study-fix-other-wrap').style.display = 'none';
+  document.getElementById('study-fix-other').value = '';
   studyTried = [];
   document.getElementById('study-next').disabled = true;
 }
 function studyNext(){
   const send = chipVal('study-send');
-  if (!send) return;
+  if (!send || (send !== 'yes' && !studyFixes().length)) return;
   const list = studyCards();
-  list.push({ occasion: A.occasion || '', send: send, tried: studyTried.slice() });
+  list.push({ occasion: A.occasion || '', send: send, fix: send === 'yes' ? [] : studyFixes(), fixOther: (send !== 'yes' && studyFixes().includes('other')) ? document.getElementById('study-fix-other').value.trim() : '', tried: studyTried.slice() });
   saveStudyCards(list);
   if (list.length >= STUDY_CARDS) { showScreen('exit'); window.scrollTo(0, 0); }
   else { startOver(); startQ(); window.scrollTo(0, 0); }
@@ -2192,7 +2266,7 @@ function studyNext(){
 function submitExit(){
   const btn = document.getElementById('btn-exit'), status = document.getElementById('exit-status');
   const store = chipVal('exit-store'), use = chipVal('exit-use'), device = chipVal('exit-device');
-  if (!exitReady()) return;
+  if (!exitReady()) { status.textContent = 'Please answer: ' + exitMissing(); return; }
   btn.disabled = true; status.textContent = '';
   fetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
     type: 'exit', prolific: PROLIFIC, cards: studyCards(), vsStore: store, useNext: use, device: device,
@@ -2206,7 +2280,19 @@ function submitExit(){
 function allVersionsRated(){
   if (!PROLIFIC) return true;
   const list = savedVersions.length ? savedVersions : [currentCardText];
-  return list.every(function(t){ return !t || (rateState[t] && rateState[t].rating); });
+  return list.every(function(t){ return !t || (rateState[t] && rateState[t].rating && (rateState[t].rating === 'up' || rateState[t].reasons.length)); });
+}
+// Prolific: a thumbs down needs at least one reason chip before revising or moving on.
+function needsReason(){
+  const st = rateState[currentCardText];
+  return !!(PROLIFIC && st && st.rating === 'down' && !st.reasons.length);
+}
+function reasonBlocked(){
+  if (!needsReason()) return false;
+  const st = rateState[currentCardText]; st.open = true; refreshRating();
+  document.getElementById('reason-required').style.display = 'block';
+  try { document.getElementById('rate-box').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+  return true;
 }
 const rateState = {};    // card text -> { id, rating, reasons, note, open }
 const versionKind = {};  // card text -> new / another / shorten / revise / edit
@@ -2222,7 +2308,7 @@ function rateChoices(){
 }
 function postRating(text, st){
   fetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-    id: st.id, rating: st.rating, reasons: st.reasons, note: st.note, cardText: text,
+    id: st.id, rating: st.rating, reasons: st.reasons, liked: st.liked || [], note: st.note, cardText: text,
     version: activeVersionIdx + 1, kind: versionKind[text] || '', choices: rateChoices(),
     source: PROLIFIC ? 'prolific' : 'tester', prolific: PROLIFIC
   }) }).catch(function(){});
@@ -2230,7 +2316,8 @@ function postRating(text, st){
 function refreshRating(){
   const row = document.getElementById('rate-row'), box = document.getElementById('rate-box');
   if (!row || !box) return;
-  if (!RATINGS_ON) { row.style.display = 'none'; box.classList.remove('open'); return; }
+  const upBox = document.getElementById('rate-up-box');
+  if (!RATINGS_ON) { row.style.display = 'none'; box.classList.remove('open'); upBox.classList.remove('open'); return; }
   row.style.display = 'flex';
   const st = rateState[currentCardText] || {};
   document.getElementById('rate-up').classList.toggle('on', st.rating === 'up');
@@ -2238,20 +2325,36 @@ function refreshRating(){
   document.getElementById('rate-thanks').textContent = st.rating ? 'Thanks, noted.' : '';
   box.classList.toggle('open', st.rating === 'down' && !!st.open);
   document.querySelectorAll('#rate-chips .ex-chip').forEach(function(c){ c.classList.toggle('on', !!st.reasons && st.reasons.includes(c.dataset.val)); });
-  document.getElementById('rate-note').value = st.note || '';
+  upBox.classList.toggle('open', st.rating === 'up' && !!st.open);
+  document.querySelectorAll('#rate-up-chips .ex-chip').forEach(function(c){ c.classList.toggle('on', !!st.liked && st.liked.includes(c.dataset.val)); });
+  document.getElementById('rate-note').value = st.rating === 'down' ? (st.note || '') : '';
+  document.getElementById('rate-up-note').value = st.rating === 'up' ? (st.note || '') : '';
   if (st.rating !== 'down' || st.open) document.getElementById('rate-nudge').style.display = 'none';
   if (allVersionsRated()) document.getElementById('rate-required').style.display = 'none';
+  if (!needsReason()) document.getElementById('reason-required').style.display = 'none';
+  if (PROLIFIC) document.getElementById('rate-label').textContent = 'What felt off? Pick at least one.';
 }
 function rateCard(rating){
   const text = currentCardText;
   if (!text) return;
-  const st = rateState[text] || (rateState[text] = { id: Math.random().toString(36).slice(2, 10) + Date.now().toString(36), reasons: [], note: '' });
+  const st = rateState[text] || (rateState[text] = { id: Math.random().toString(36).slice(2, 10) + Date.now().toString(36), reasons: [], liked: [], note: '' });
   st.rating = rating;
-  st.open = rating === 'down';
-  if (rating === 'up') { st.reasons = []; st.note = ''; }
+  st.open = true; // the thumbs-down or thumbs-up box opens; Send feedback closes it
+  if (rating !== st.lastRating) st.note = ''; // a note belongs to the rating it was written for
+  st.lastRating = rating;
+  if (rating === 'up') st.reasons = []; else st.liked = [];
   postRating(text, st);
   refreshRating();
   if (window.gtag) gtag('event', 'card_rating', { event_category: 'feedback', event_label: rating, occasion: A.occasion || '' });
+}
+// "What worked?" chips under a thumbs up: optional, saved right away.
+function toggleLikeChip(el){
+  const st = rateState[currentCardText];
+  if (!st || st.rating !== 'up') return;
+  const v = el.dataset.val, liked = st.liked || [];
+  st.liked = liked.includes(v) ? liked.filter(function(x){ return x !== v; }) : liked.concat(v);
+  el.classList.toggle('on');
+  postRating(currentCardText, st);
 }
 function toggleRateChip(el){
   const st = rateState[currentCardText];
@@ -2260,11 +2363,14 @@ function toggleRateChip(el){
   st.reasons = st.reasons.includes(v) ? st.reasons.filter(function(x){ return x !== v; }) : st.reasons.concat(v);
   el.classList.toggle('on');
   postRating(currentCardText, st); // saved right away, so nothing is lost if they skip Send feedback
+  if (!needsReason()) document.getElementById('reason-required').style.display = 'none';
 }
-// Saves the thumbs-down note if it changed (box loses focus, or a revision button is tapped).
+// Saves the thumbs-down or thumbs-up note if it changed (box loses focus, or a revision button is tapped).
 function saveRateNote(){
-  const st = rateState[currentCardText], el = document.getElementById('rate-note');
-  if (!st || st.rating !== 'down' || !el) return;
+  const st = rateState[currentCardText];
+  if (!st || !st.rating) return;
+  const el = document.getElementById(st.rating === 'down' ? 'rate-note' : 'rate-up-note');
+  if (!el) return;
   const note = el.value.trim();
   if (note === (st.note || '')) return;
   st.note = note;
@@ -2272,13 +2378,13 @@ function saveRateNote(){
 }
 function sendRateDetail(){
   const st = rateState[currentCardText];
-  if (!st) return;
-  st.note = document.getElementById('rate-note').value.trim();
+  if (!st || reasonBlocked()) return;
+  st.note = document.getElementById(st.rating === 'down' ? 'rate-note' : 'rate-up-note').value.trim();
   st.open = false;
   postRating(currentCardText, st);
   refreshRating();
   document.getElementById('rate-thanks').textContent = 'Thanks, that helps.';
-  if (PROLIFIC) document.getElementById('rate-nudge').style.display = 'block';
+  if (PROLIFIC && st.rating === 'down') document.getElementById('rate-nudge').style.display = 'block';
 }
 function showFeedbackPrompt(source){
   if (PROLIFIC) return; // Prolific participants finish through the study bar instead
@@ -2469,7 +2575,7 @@ function switchVersion(idx){
   updateVersionTabs();
 }
 
-function startEditing(){
+function startEditing(){if(reasonBlocked())return;
   const editMode = document.getElementById('edit-mode');
   const editBar = document.getElementById('edit-bar');
   const editField = document.getElementById('card-text-edit');
@@ -2859,36 +2965,6 @@ const CARD_HEADERS = [
   },
 
   // ── SYMPATHY GENTLE ───────────────────────────────────────────────────────
-  {
-    id: 'sympathy-gentle-1',
-    label: 'Soft Light',
-    occasions: ['Sympathy'],
-    category: 'fun',
-    theme: 'slate',
-    render(w, h) {
-      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
-        <defs>
-          <linearGradient id="bgsg1" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#F0F4F8"/>
-            <stop offset="100%" stop-color="#E0E8F0"/>
-          </linearGradient>
-        </defs>
-        <rect width="${w}" height="${h}" fill="url(#bgsg1)"/>
-        <!-- Soft scattered dots — gentle, not sad -->
-        ${[[0.1,0.2,'#A0B8C8'],[0.2,0.65,'#B8CCD8'],[0.35,0.15,'#90A8B8'],[0.65,0.18,'#A0B8C8'],[0.8,0.62,'#B8CCD8'],[0.9,0.22,'#90A8B8'],[0.5,0.08,'#A0B8C8'],[0.42,0.72,'#B8CCD8'],[0.58,0.68,'#90A8B8']].map(([cx,cy,c])=>`<circle cx="${w*cx}" cy="${h*cy}" r="${w*0.014}" fill="${c}" opacity="0.5"/>`).join('')}
-        <!-- Gentle leaf cluster center -->
-        <g transform="translate(${w*0.5},${h*0.38})" opacity="0.4">
-          <ellipse cx="${-w*0.07}" cy="0" rx="${w*0.055}" ry="${h*0.1}" fill="#8AA0B0" transform="rotate(-20,${-w*0.07},0)"/>
-          <ellipse cx="${w*0.07}" cy="0" rx="${w*0.055}" ry="${h*0.1}" fill="#8AA0B0" transform="rotate(20,${w*0.07},0)"/>
-          <ellipse cx="0" cy="${-h*0.08}" rx="${w*0.04}" ry="${h*0.09}" fill="#7A90A0"/>
-        </g>
-        <!-- Thin divider -->
-        <line x1="${w*0.3}" y1="${h*0.8}" x2="${w*0.7}" y2="${h*0.8}" stroke="#8AA0B0" stroke-width="0.5" opacity="0.5"/>
-        <!-- Text -->
-        <text x="${w*0.5}" y="${h*0.93}" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-size="${w*0.075}" font-style="italic" fill="#4A6070" letter-spacing="1">You Are Not Alone</text>
-      </svg>`;
-    }
-  },
 
   // ── THANK YOU FUN ─────────────────────────────────────────────────────────
   // ── THANK YOU IMAGE HEADERS ───────────────────────────────────────────────
@@ -3172,7 +3248,7 @@ const CARD_HEADERS = [
   {
     id: 'abstract-img-rosesage',
     label: 'Rose & Sage',
-    occasions: ['Abstract', 'Thinking of you'],
+    occasions: ['Abstract', 'Thinking of you', 'Apology'],
     category: 'classic',
     theme: 'blush',
     image: 'abstract-rosesage.png',
@@ -3184,7 +3260,7 @@ const CARD_HEADERS = [
   {
     id: 'abstract-img-lavender',
     label: 'Lavender',
-    occasions: ['Abstract', 'Thank you', 'Thinking of you'],
+    occasions: ['Abstract', 'Thank you', 'Thinking of you', 'Apology'],
     category: 'classic',
     theme: 'dusk',
     image: 'abstract-lavender.png',
@@ -3328,7 +3404,7 @@ const CARD_HEADERS = [
   {
     id: 'toy-img-flowerspressed',
     label: 'Pressed Flowers',
-    occasions: ['Thinking of you', "Mother's Day", 'Easter'],
+    occasions: ['Thinking of you', "Mother's Day", 'Easter', 'Apology'],
     category: 'classic',
     theme: 'blush',
     image: 'thinkingofyou-flowerspressed.png',
@@ -3340,7 +3416,7 @@ const CARD_HEADERS = [
   {
     id: 'toy-img-teacup',
     label: 'Teacup',
-    occasions: ['Thinking of you'],
+    occasions: ['Thinking of you', 'Apology'],
     category: 'classic',
     theme: 'warm',
     image: 'thinkingofyou-teacup.png',
@@ -3589,7 +3665,7 @@ const CARD_HEADERS = [
   {
     id: 'toy-img-flowerpen',
     label: 'Flower & Pen',
-    occasions: ['Thinking of you'],
+    occasions: ['Thinking of you', 'Apology'],
     category: 'classic',
     theme: 'blush',
     image: 'thinkingofyou-flowerpen.png',
@@ -3738,7 +3814,7 @@ const CARD_HEADERS = [
   {
     id: 'getwell-img-sunset',
     label: 'Sunrise Horizon',
-    occasions: ['Get well', 'New milestone'],
+    occasions: ['Get well', 'New milestone', 'Apology'],
     category: 'classic',
     theme: 'warm',
     image: 'getwell-sunset.png',
@@ -4159,7 +4235,7 @@ const CARD_HEADERS = [
   {
     id: 'justbecause-classic-1',
     label: 'Simply Warm',
-    occasions: ["Thinking of you", "Other"],
+    occasions: ["Other"],
     category: 'classic',
     theme: 'warm',
     render(w, h) {
@@ -4192,7 +4268,7 @@ const CARD_HEADERS = [
   {
     id: 'justbecause-fun-1',
     label: 'Spontaneous',
-    occasions: ["Thinking of you", "Other"],
+    occasions: ["Other"],
     category: 'fun',
     theme: 'blush',
     render(w, h) {
@@ -4760,7 +4836,9 @@ let activeHeaderCat = 'classic';
 
 // For these occasions, headers made for the occasion (listed first in their occasions) come before
 // borrowed ones, in the picker and as the starting header. Other occasions keep plain list order.
-const OWN_HEADERS_FIRST = ['hanukkah'];
+const OWN_HEADERS_FIRST = ['hanukkah', 'apology'];
+// These occasions show their headers as one list, without Classic and Fun sections.
+const SINGLE_HEADER_LIST = ['apology', 'sympathy'];
 function ownFirst(list, occ) {
   const o = (occ || '').toLowerCase();
   if (!OWN_HEADERS_FIRST.includes(o)) return list;

@@ -13,6 +13,7 @@ const CONSENT_HASH = 'fb:consent';
 const EXIT_HASH = 'fb:exit';
 const KEEP_MS = 365 * 24 * 60 * 60 * 1000; // ratings, consents and exit answers are deleted after 12 months
 const REASONS = ['Assumed something', "Doesn't sound like me", 'Too generic', 'Wrong tone', 'Sounds like AI'];
+const LIKED = ['Sounds like me', 'Personal', 'Right tone', 'Good length', 'Made me feel something'];
 const KINDS = ['new', 'another', 'shorten', 'revise', 'edit'];
 
 async function redis(cmd) {
@@ -99,6 +100,8 @@ module.exports = async function handler(req, res) {
       const cards = (Array.isArray(b.cards) ? b.cards : []).slice(0, 4).map(c => ({
         occasion: str(c && c.occasion, 80),
         send: pick(c && c.send, ['yes', 'maybe', 'no']),
+        fix: [...new Set((c && Array.isArray(c.fix) ? c.fix : []).filter(f => ['personal', 'shorter', 'tone', 'lessai', 'edit', 'other'].includes(f)))],
+        fixOther: str(c && c.fixOther, 200),
         tried: [...new Set((c && Array.isArray(c.tried) ? c.tried : []).filter(t => ['text', 'copy', 'pdf', 'mail'].includes(t)))],
       }));
       const record = {
@@ -133,7 +136,8 @@ module.exports = async function handler(req, res) {
       ts: Date.now(),
       rating: b.rating,
       reasons: b.rating === 'down' ? strList(b.reasons, 40, 5).filter(r => REASONS.includes(r)) : [],
-      note: b.rating === 'down' ? str(b.note, 1000) : '',
+      liked: b.rating === 'up' ? strList(b.liked, 40, 5).filter(r => LIKED.includes(r)) : [],
+      note: str(b.note, 1000),
       cardText,
       version: Number.isInteger(b.version) ? b.version : null,
       kind: KINDS.includes(b.kind) ? b.kind : '',

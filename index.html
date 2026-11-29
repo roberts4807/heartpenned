@@ -826,6 +826,10 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
         <div class="chips" id="study-fix" style="justify-content:center;margin-bottom:0.9rem;">
           <div class="chip" data-val="personal" onclick="toggleStudyFix(this)">More personal</div><div class="chip" data-val="shorter" onclick="toggleStudyFix(this)">Shorter</div><div class="chip" data-val="tone" onclick="toggleStudyFix(this)">Different tone</div><div class="chip" data-val="lessai" onclick="toggleStudyFix(this)">Sounds less like AI</div><div class="chip" data-val="edit" onclick="toggleStudyFix(this)">I'd edit it first</div><div class="chip" data-val="other" onclick="toggleStudyFix(this)">Other</div>
         </div>
+        <div id="study-fix-other-wrap" style="display:none;max-width:360px;margin:0 auto 0.9rem;text-align:left;">
+          <div style="font-size:13px;color:#3A4A5A;margin-bottom:0.4rem;font-family:'Inter',sans-serif;">What else would help? <span class="opt-tag">optional</span></div>
+          <input type="text" class="text-input" id="study-fix-other" maxlength="200">
+        </div>
       </div>
       <button id="study-next" disabled onclick="studyNext()" style="padding:0.7rem 1.4rem;background:#1A3A6A;color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;"></button>
     </div>
@@ -2155,7 +2159,11 @@ function pickStudyChip(el){
   if (el.parentNode.id === 'study-send') {
     const needFix = el.dataset.val !== 'yes';
     document.getElementById('study-fix-wrap').style.display = needFix ? 'block' : 'none';
-    if (!needFix) document.querySelectorAll('#study-fix .chip').forEach(function(c){ c.classList.remove('selected'); });
+    if (!needFix) {
+      document.querySelectorAll('#study-fix .chip').forEach(function(c){ c.classList.remove('selected'); });
+      document.getElementById('study-fix-other-wrap').style.display = 'none';
+      document.getElementById('study-fix-other').value = '';
+    }
     checkStudyNext();
   }
   if (el.parentNode.id === 'exit-pay') {
@@ -2177,7 +2185,13 @@ function exitReady(){
 function checkExitReady(){ document.getElementById('btn-exit').disabled = !exitReady(); }
 // "What would make you send it?" shows for Maybe or No; choose any, at least one.
 function studyFixes(){ return Array.from(document.querySelectorAll('#study-fix .chip.selected')).map(function(c){ return c.dataset.val; }); }
-function toggleStudyFix(el){ el.classList.toggle('selected'); checkStudyNext(); }
+function toggleStudyFix(el){
+  el.classList.toggle('selected');
+  const other = studyFixes().includes('other');
+  document.getElementById('study-fix-other-wrap').style.display = other ? 'block' : 'none';
+  if (!other) document.getElementById('study-fix-other').value = '';
+  checkStudyNext();
+}
 function checkStudyNext(){
   const send = chipVal('study-send');
   document.getElementById('study-next').disabled = !(send && (send === 'yes' || studyFixes().length));
@@ -2201,6 +2215,8 @@ function showStudyBar(){
   document.getElementById('study-next').textContent = last ? 'Answer 2 quick questions →' : 'Write your second card →';
   document.querySelectorAll('#study-send .chip, #study-fix .chip').forEach(function(c){ c.classList.remove('selected'); });
   document.getElementById('study-fix-wrap').style.display = 'none';
+  document.getElementById('study-fix-other-wrap').style.display = 'none';
+  document.getElementById('study-fix-other').value = '';
   studyTried = [];
   document.getElementById('study-next').disabled = true;
 }
@@ -2208,7 +2224,7 @@ function studyNext(){
   const send = chipVal('study-send');
   if (!send || (send !== 'yes' && !studyFixes().length)) return;
   const list = studyCards();
-  list.push({ occasion: A.occasion || '', send: send, fix: send === 'yes' ? [] : studyFixes(), tried: studyTried.slice() });
+  list.push({ occasion: A.occasion || '', send: send, fix: send === 'yes' ? [] : studyFixes(), fixOther: (send !== 'yes' && studyFixes().includes('other')) ? document.getElementById('study-fix-other').value.trim() : '', tried: studyTried.slice() });
   saveStudyCards(list);
   if (list.length >= STUDY_CARDS) { showScreen('exit'); window.scrollTo(0, 0); }
   else { startOver(); startQ(); window.scrollTo(0, 0); }

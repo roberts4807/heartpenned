@@ -100,6 +100,7 @@ module.exports = async function handler(req, res) {
         occasion: str(c && c.occasion, 80),
         send: pick(c && c.send, ['yes', 'maybe', 'no']),
         fix: [...new Set((c && Array.isArray(c.fix) ? c.fix : []).filter(f => ['personal', 'shorter', 'tone', 'lessai', 'edit', 'other'].includes(f)))],
+        fixOther: str(c && c.fixOther, 200),
         tried: [...new Set((c && Array.isArray(c.tried) ? c.tried : []).filter(t => ['text', 'copy', 'pdf', 'mail'].includes(t)))],
       }));
       const record = {

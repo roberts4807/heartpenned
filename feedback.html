@@ -157,7 +157,7 @@ function renderExits(){
   const fixLbl={personal:'More personal',shorter:'Shorter',tone:'Different tone',lessai:'Sounds less like AI',edit:"I'd edit it first",other:'Other'};
   document.getElementById('exitrows').innerHTML=exits.map(e=>{
     const when=new Date(e.ts).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-    const sends=(e.cards||[]).map(c=>esc(c.occasion||'?')+': '+esc(lbl[c.send]||'—')+((c.fix&&c.fix.length)?' <span class="muted">(would send if: '+esc(c.fix.map(f=>fixLbl[f]||f).join(', '))+')</span>':'')+((c.tried&&c.tried.length)?' <span class="muted">(tried: '+esc(c.tried.map(t=>triedLbl[t]||t).join(', '))+')</span>':'')).join('<br>');
+    const sends=(e.cards||[]).map(c=>esc(c.occasion||'?')+': '+esc(lbl[c.send]||'—')+((c.fix&&c.fix.length)?' <span class="muted">(would send if: '+esc(c.fix.map(f=>fixLbl[f]||f).join(', '))+(c.fixOther?': “'+esc(c.fixOther)+'”':'')+')</span>':'')+((c.tried&&c.tried.length)?' <span class="muted">(tried: '+esc(c.tried.map(t=>triedLbl[t]||t).join(', '))+')</span>':'')).join('<br>');
     return '<tr><td>'+esc(when)+'</td><td>'+esc(e.pid)+'</td><td>'+sends+'</td><td>'+esc(lbl[e.vsStore]||'')+'</td><td>'+esc(lbl[e.useNext]||'')+'</td><td>'+(e.why?esc(e.why):'<span class="muted">—</span>')+'</td><td>'+payText(e)+'</td><td>'+esc(e.device)+'</td><td>'+(e.comment?esc(e.comment):'<span class="muted">—</span>')+'</td></tr>';
   }).join('');
 }

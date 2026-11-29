@@ -103,6 +103,10 @@ module.exports = async function handler(req, res) {
         fix: [...new Set((c && Array.isArray(c.fix) ? c.fix : []).filter(f => ['personal', 'shorter', 'tone', 'lessai', 'edit', 'other'].includes(f)))],
         fixOther: str(c && c.fixOther, 200),
         tried: [...new Set((c && Array.isArray(c.tried) ? c.tried : []).filter(t => ['text', 'copy', 'pdf', 'mail'].includes(t)))],
+        // Study comparison: their card vs a general version of it (card texts and the optional one-line why).
+        compare: (c && c.compare && typeof c.compare === 'object')
+          ? (c.compare.failed ? { failed: true } : { prefer: pick(c.compare.prefer, ['personal', 'general', 'either']), why: str(c.compare.why, 200), personal: str(c.compare.personal, 2000), general: str(c.compare.general, 2000) })
+          : null,
       }));
       const record = {
         pid,

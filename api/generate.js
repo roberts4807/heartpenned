@@ -512,6 +512,8 @@ const SOUNDS_LIKE_AI_NOTE = `SOUNDS LIKE AI: The sender feels this card sounds w
 - No lists of three, no "not X, but Y," and no neat closing line that wraps everything up.
 - Write closer to how the sender phrased their own answers: their formality, their kind of words. Never copy their sentences.
 - Keep every fact the sender gave, and add nothing new. Keep the tone, the occasion line and the sign-off.
+- Don't add or sharpen any fact while rewriting (where, when, who was there). Keep facts exactly as the sender gave them; "when we lived in Atlanta" never becomes "when we were all living in Atlanta" or "the day you were born."
+- Also replace any sentence that would fit in anyone's card ("something I've gotten to carry with me").
 - It can be a little shorter than before.`;
 function expandNote(note) {
   const m = note.trim().match(/^it sounds like ai\b[.!]?\s*(.*)$/is);
@@ -545,7 +547,8 @@ const SIGNOFF_LIKE = /^(with (all )?(my |our )?love|(all )?(my |our )?love( alwa
 // gets one automatic rewrite of just those sentences (see handler).
 const HARD_PHRASES = [
   /\byou deserve\w*/i,
-  /\btake[ns]? (?:it|that|this|you|them)? ?(?:lightly|for granted)|\btaken (?:it|that|this|you|them)? ?(?:lightly|for granted)/i,
+  /\b(?:take[ns]?|taken|took) (?:it|that|this|you|them)? ?(?:lightly|for granted)/i,
+  /\b(?:say|says|said|mean|means|meant) (?:it|that|this|so)? ?lightly\b/i,
   /\b(?:feels|felt) like (?:a good|the right) (?:moment|time|reason|chance|day|opportunity)\b|\bfeels like a moment to\b/i,
   /\bfeels worth (?:saying|acknowledging|celebrating|marking)\b|\ba good (?:chance|time|moment) to say\b/i,
   /\bmore than you(?:'d| would| might| may)? (?:expect|think|realize)\b/i,

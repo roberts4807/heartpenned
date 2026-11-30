@@ -50,7 +50,7 @@ HeartPenned (heartpenned.com) is an AI greeting-card web app owned by Robert. Th
 
 - Under the card, one row of three "shape it" buttons (`.shape-row`, light blue with a yellow outline and a short promise): Something not right? ("We'll fix just that"), Try new version ("A fresh take"), Edit myself ("It's your card", `id="edit-bar"`, hidden while editing; the edit box has the same yellow outline, grows to fit the whole card and starts with the cursor at the top). Then Love it! Pick a design and Back to questions. The row stacks on screens under 380px.
 - There is no Shorten button; `shortenCard()` is still in the code. "Something not right?" offers Too long and Too short.
-- Above the card: "Your first draft (options to edit below)" (`.draft-label`, 18px bold). Version tabs read Draft 1, Draft 2… Above the shape-it row: "Read it out loud. Does it sound like you? If not, shape it." (`.draft-nudge`).
+- Above the card: "Your first draft (options to edit below)" (`.draft-label`, 18px bold); the first part follows the draft on screen ("Your second draft"…, `updateDraftName()`). Version tabs read Draft 1, Draft 2… Above the shape-it row: "Read it out loud. Does it sound like you? If not, shape it." (`.draft-nudge`).
 - "Something not right?" chips start with **Sounds like AI** (bold). It fills the box with "It sounds like AI"; `expandNote()` in `api/generate.js` swaps that for `SOUNDS_LIKE_AI_NOTE` (a rewrite checklist), keeping anything typed after it. Robert preferred the first version of that checklist; extra lines (no new facts, replace stock sentences) made rewrites clipped and vague, so they were taken out.
 
 ## Card ratings (testers and Prolific)

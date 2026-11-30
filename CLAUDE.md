@@ -28,6 +28,7 @@ HeartPenned (heartpenned.com) is an AI greeting-card web app owned by Robert. Th
 - When the sender gives little, lean classic (store-card style), not invented detail.
 - Any prompt change for one occasion must leave every other occasion's prompt unchanged. Check by building the prompt with old and new `api/generate.js` for the same inputs and diffing.
 - Show Robert new screen wording and prompt text before building.
+- After every generation, `tidyCard()` fixes "Happy Christmas", drops "genuinely"/"genuine", and keeps exactly one sign-off as the very last line. If a card still has a `HARD_PHRASES` match (avoid-list phrases that keep slipping through), one extra call rewrites just those sentences; the rewrite is kept only if it has fewer matches. Vercel logs "Card phrase rewrite" and "Card phrase watch" (`SOFT_PHRASES`: marks, steady, in your chest). `maxDuration` is 60.
 - Occasions that aren't holidays (`HOLIDAY_OCCASIONS` in `api/generate.js`) are told not to mention a season, the holidays or the time of year unless the sender did. A Thank you with no "What are you thanking them for?" answer is told to keep the thanks simple and general. Cards without the classic close (thin, classic, and the four modes) get "two or three paragraphs; the first is two or three sentences, never a single line". Thin cards with nothing shared always get the "open warmly, in two or three sentences" opening (never "open with what the sender shared"); Shorten keeps "open warmly and simply". Birthday cards (unless the sender gave the age to mention) are told not to mention or hint at their age, decade, getting older or stage of life.
 
 ## Details page choice
@@ -49,6 +50,8 @@ HeartPenned (heartpenned.com) is an AI greeting-card web app owned by Robert. Th
 
 - Under the card, one row of three "shape it" buttons (`.shape-row`, light blue with a yellow outline and a short promise): Something not right? ("We'll fix just that"), Try new version ("A fresh take"), Edit myself ("It's your card", `id="edit-bar"`, hidden while editing; the edit box has the same yellow outline, grows to fit the whole card and starts with the cursor at the top). Then Love it! Pick a design and Back to questions. The row stacks on screens under 380px.
 - There is no Shorten button; `shortenCard()` is still in the code. "Something not right?" offers Too long and Too short.
+- Above the card: "Your first draft (options to edit below)" (`.draft-label`, 18px bold); the first part follows the draft on screen ("Your second draft"…, `updateDraftName()`). Version tabs read Draft 1, Draft 2… Above the shape-it row: "Read it out loud. Does it sound like you? If not, shape it." (`.draft-nudge`).
+- "Something not right?" chips start with **Sounds like AI** (bold). It fills the box with "It sounds like AI"; `expandNote()` in `api/generate.js` swaps that for `SOUNDS_LIKE_AI_NOTE` (a rewrite checklist), keeping anything typed after it. Robert preferred the first version of that checklist; extra lines (no new facts, replace stock sentences) made rewrites clipped and vague, so they were taken out.
 
 ## Card ratings (testers and Prolific)
 

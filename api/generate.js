@@ -505,6 +505,20 @@ function cleanAnswers(raw) {
 
 const PER_IP_PER_DAY = 50;      // generations (new cards, revisions, versions, shorten)
 const GLOBAL_PER_DAY = 500;     // emergency brake for the whole site
+// "Something not right?" chip "Sounds like AI": the short note on screen becomes this checklist.
+const SOUNDS_LIKE_AI_NOTE = `SOUNDS LIKE AI: The sender feels this card sounds written by AI, not by them. Rewrite it so it sounds like a real person wrote it by hand:
+- Plainer words and shorter sentences, with uneven rhythm: mix short and longer sentences; one fragment is fine.
+- Cut anything that sounds like a greeting-card line or a speech: big summing-up statements, lines about what something "means," explaining why you're saying it now, imagery (light, chests, rooms, chapters, journeys).
+- No lists of three, no "not X, but Y," and no neat closing line that wraps everything up.
+- Write closer to how the sender phrased their own answers: their formality, their kind of words. Never copy their sentences.
+- Keep every fact the sender gave, and add nothing new. Keep the tone, the occasion line and the sign-off.
+- It can be a little shorter than before.`;
+function expandNote(note) {
+  const m = note.trim().match(/^it sounds like ai\b[.!]?\s*(.*)$/is);
+  if (!m) return note;
+  return SOUNDS_LIKE_AI_NOTE + (m[1] ? '\nThe sender also said: "' + m[1] + '"' : '');
+}
+
 const MAX_PROMPT_CHARS = 25000;
 
 const BUSY_MSG = "HeartPenned is getting a lot of love right now. Please try again in a little while.";
@@ -531,7 +545,8 @@ const SIGNOFF_LIKE = /^(with (all )?(my |our )?love|(all )?(my |our )?love( alwa
 // gets one automatic rewrite of just those sentences (see handler).
 const HARD_PHRASES = [
   /\byou deserve\w*/i,
-  /\btake[ns]? (?:it|that|this|you|them)? ?(?:lightly|for granted)|\btaken (?:it|that|this|you|them)? ?(?:lightly|for granted)/i,
+  /\b(?:take[ns]?|taken|took) (?:it|that|this|you|them)? ?(?:lightly|for granted)/i,
+  /\b(?:say|says|said|mean|means|meant) (?:it|that|this|so)? ?lightly\b/i,
   /\b(?:feels|felt) like (?:a good|the right) (?:moment|time|reason|chance|day|opportunity)\b|\bfeels like a moment to\b/i,
   /\bfeels worth (?:saying|acknowledging|celebrating|marking)\b|\ba good (?:chance|time|moment) to say\b/i,
   /\bmore than you(?:'d| would| might| may)? (?:expect|think|realize)\b/i,
@@ -616,7 +631,7 @@ export default async function handler(req, res) {
 
   let prompt;
   try {
-    if (action === 'revise') prompt = buildPrompt(answers, currentCardText, 'revise', note);
+    if (action === 'revise') prompt = buildPrompt(answers, currentCardText, 'revise', expandNote(note));
     else prompt = buildPrompt(answers, currentCardText, action)
       + (action === 'another' ? anotherSuffix(currentCardText) : action === 'shorten' ? resizeSuffix(answers, currentCardText) : '');
   } catch (e) {

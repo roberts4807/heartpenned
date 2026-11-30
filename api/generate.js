@@ -361,6 +361,7 @@ The card always builds from what is true and good.${isLoss ? '\nFor this sympath
 - Nowhere in the card, including the close, wish that something good comes back to them, finds its way back, is given back to them, or returns to them, in any wording. Find a different kind of wish.
 - Use the "Not X, but Y" or "Not loud or complicated. Just..." construction at most once per card.
 - Do not use "light" as a metaphor for the person unless the user used it.
+- Don't explain why you're saying something now ("this birthday feels like a good moment to say…," "it feels worth acknowledging," "a good chance to say that plainly"). Just say it.
 - Use the occasion greeting ("Happy anniversary," "Merry Christmas") at most once, and only on its own as the final line, never in the body (no "Happy anniversary to us").
 - Write in American English: "Merry Christmas," never "Happy Christmas"; American spelling.
 - Use contractions the way people naturally talk (you're, I'm, don't, it's, here's). Avoid stiff phrasing like "I do not" or "Here is to you" unless the tone is formal.
@@ -531,7 +532,9 @@ const SIGNOFF_LIKE = /^(with (all )?(my |our )?love|(all )?(my |our )?love( alwa
 const HARD_PHRASES = [
   /\byou deserve\w*/i,
   /\btake[ns]? (?:it|that|this|you|them)? ?(?:lightly|for granted)|\btaken (?:it|that|this|you|them)? ?(?:lightly|for granted)/i,
-  /\b(?:feels|felt) like (?:a good|the right) (?:moment|time|reason)\b/i,
+  /\b(?:feels|felt) like (?:a good|the right) (?:moment|time|reason|chance|day|opportunity)\b|\bfeels like a moment to\b/i,
+  /\bfeels worth (?:saying|acknowledging|celebrating|marking)\b|\ba good (?:chance|time|moment) to say\b/i,
+  /\bmore than you(?:'d| would| might| may)? (?:expect|think|realize)\b/i,
   /\bout loud\b/i,
   /\bmore than I (?:probably |usually |ever )?(?:say|said|let on)\b/i,
   /\bI keep (?:coming back to|thinking about)\b/i,
@@ -540,7 +543,7 @@ const HARD_PHRASES = [
   /\b(?:a new|the next) chapter\b/i,
 ];
 // Only logged: these can be fine in context.
-const SOFT_PHRASES = [/\bmark(?:s|ing)\b/i, /\bstead(?:y|iness)\b/i];
+const SOFT_PHRASES = [/\bmark(?:s|ing)\b/i, /\bstead(?:y|iness)\b/i, /\bin (?:your|my) chest\b/i];
 function hardHits(t) { return HARD_PHRASES.map(re => (t.match(re) || [])[0]).filter(Boolean); }
 function tidyCard(text, A) {
   let t = text || '';
@@ -648,10 +651,10 @@ export default async function handler(req, res) {
     if (hits.length) {
       let outcome = 'kept original';
       try {
-        const fixNote = 'Replace only these phrases: ' + hits.map(h => '"' + h + '"').join(', ') + '. Rewrite just the sentences that contain them, in your own words, keeping the same tone, meaning and length. Do not use any other phrase from the avoid list. Keep every other sentence exactly as it is.';
+        const fixNote = 'Replace only these phrases: ' + hits.map(h => '"' + h + '"').join(', ') + '. Rewrite each sentence that contains these phrases from scratch, so it says the same thing in a completely different way; don\'t just swap a word. Keep the same tone and length. Do not use any other phrase from the avoid list. Keep every other sentence exactly as it is.';
         const second = await callModel(buildPrompt(answers, text, 'revise', fixNote));
         const text2 = second.data.error ? '' : tidyCard(extractCard(second.data.content?.find(b => b.type === 'text')?.text || ''), answers);
-        if (text2 && hardHits(text2).length <= hits.length) { outcome = 'rewritten, ' + hardHits(text2).length + ' left'; text = text2; }
+        if (text2 && hardHits(text2).length < hits.length) { outcome = 'rewritten, ' + hardHits(text2).length + ' left'; text = text2; }
       } catch (e) { outcome = 'rewrite failed'; }
       console.log('Card phrase rewrite:', JSON.stringify({ occasion: answers.occasion, tones: answers.tones, hits, outcome }));
     }

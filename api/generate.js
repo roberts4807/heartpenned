@@ -77,7 +77,7 @@ const TONE_GUIDE = {
   'Funny and playful': 'Short punchy sentences, wit over jokes, affection underneath. Stays mostly light. At most one sincere line, and it can be brief. It is fine to end on the joke. Do not build to an emotional climax.',
   'Honest and direct': 'Plain language, no flourish, sounds said aloud. Ends plainly, the way a person would actually stop talking.',
   'Poetic and sentimental': 'Rhythm and imagery, earned emotion, beauty through specificity. This is the tone where a resonant closing line belongs.',
-  'Lighthearted but real': 'Starts light, has one genuine beat, and does not linger on it. Ends light or warm, not heavy.',
+  'Lighthearted but real': 'Mostly light: an easy, smiling voice, the way a friend talks, with a little wit taken only from what the sender shared. One sincere sentence, said plainly and briefly, then back to light; never two sincere sentences in a row. The line about what this day means can be said lightly too. Ends light or warm, never weighty.',
   'Reserved but sincere': 'Understated. Plain, unshowy sentences. Restraint in feeling, not in length. No big closing line; a plain, sincere sentence is enough.',
   'Celebratory and upbeat': 'Energetic, warm, joy-forward. Ends on celebration and good wishes, not reflection.',
   'Tender and gentle': 'Soft, careful, quietly loving. Ends gently.',
@@ -152,6 +152,8 @@ function buildPrompt(A, currentCardText, mode, note){
   // mode: 'new' | 'another' | 'shorten' | 'revise'
   const isRev = mode === 'revise';
   const name=A.name||'';
+  // A typed opening with no closing punctuation gets a comma ("Dear Sam" -> "Dear Sam,").
+  const openingText = A.opening ? (/[,.!:;?]$/.test(A.opening) ? A.opening : A.opening + ',') : '';
   const isMD=A.occasion==="Mother's Day",isFD=A.occasion==="Father's Day",isNND=A.occasion==="National Nurses Day",isLoss=A.occasion==="Sympathy",isApology=A.occasion==="Apology",isBirthday=A.occasion==="Birthday",isGetwell=A.occasion==="Get well";
   // Thinking of you asks "What's behind it?"; "hard time" is its own mode, like Get well.
   const isThinking=A.occasion==="Thinking of you",isThankYou=A.occasion==="Thank you";
@@ -277,10 +279,10 @@ ${SHARED_MODE_RULES}`;
     : isThin
     ? 'Middle: sentiments that fit the occasion. For a birthday, holiday, anniversary, graduation, or milestone: a heartfelt wish (for the day or the year ahead). For sympathy: comfort and presence, never wishes about the future or silver linings. For thank you: sincere gratitude. For get well: a wish for healing, rest, and comfort. For thinking of you: warmth and a reminder that they are on the sender\'s mind. If it fits, add one meaningful universal reflection on the occasion or on this kind of relationship (for example, what another year means, or what a good friend is). Keep it addressed to them in second person, never about "a person" or "someone." Weave in what the sender shared as one thread, one or two sentences, in your own words and exactly as given. Do not add scene or sensory details that were not given (time of day, weather, sounds, what it looked or felt like). Do not extend it into new facts (a hobby does not become a career; enjoying something does not make them an expert at it). Beyond that thread, do not describe this person: no traits, habits, what they are like, how they make the sender feel, or what they bring to the sender\'s life. Speak to them warmly in second person. Never invent events or facts.'
     : 'Middle: amplify what was expressed and give it room, in the card\'s tone. This is where most of the length lives. Build it from everything provided: who they are to the sender, the relationship context, the occasion, their ages and stage of life, what the sender wants them to feel, and any memories or details. ' + (isThankYou ? 'If no memories were given, develop the gratitude more fully instead: what their help meant to the sender and what the sender wishes for them. Do not describe what they are like beyond what the sender gave.' : 'If no memories were given, develop the feeling and the relationship more fully instead: what they mean to the sender, what they bring to the sender\'s life, what the sender wishes for them. Say what they are like only as the sender described it (a quality they named); never add traits of your own. Use a quality as the sender gave it; don\'t compare them to other people or say how rare it is.') + ' Never invent events or facts.'
-      + ((isApology || isThinking || isThankYou) ? '' : ' Required: somewhere in the body, before the closing line, include at least one line about what this day, season, or milestone means and what it marks for them, connected to them where possible. The closing occasion line does not count. For sympathy, this means acknowledging the loss simply, without explaining or interpreting it.' + (A.occasion === 'Birthday' ? ' For this birthday, say what the day means without mentioning their age, their decade, getting older, or their stage of life ("at this point in life," "earlier birthdays"), unless the sender gave their age in what they shared.' : ''));
+      + ((isApology || isThinking || isThankYou) ? '' : ' Required: somewhere in the body, before the closing line, include at least one line about what this day, season, or milestone means for them, connected to them where possible. The closing occasion line does not count. For sympathy, this means acknowledging the loss simply, without explaining or interpreting it.' + (A.occasion === 'Birthday' ? ' For this birthday, say what the day means without mentioning their age, their decade, getting older, or their stage of life ("at this point in life," "earlier birthdays"), unless the sender gave their age in what they shared.' : ''));
   const wishLine = (isClassic || isApology || isGetwell || isHardtime) ? ''
     : classicClose ? '\n- Apart from the CLASSIC CLOSE, include at most one other wish, earlier in the body.'
-    : '\n- Include one genuine wish for them in the body of the card (two at most, and not back to back). The closing occasion line already counts as a wish, so do not pile wishes up just before it. A short one-line wish just before the closing occasion line counts as a second wish. Shape it to the occasion: for a celebration, what you hope this day or year holds for them; for sympathy, comfort, rest, or company in the days ahead, never a silver lining; for get well, healing and rest; for thank you or thinking of you, something good for them. In a funny or light tone, the wish can be playful.';
+    : '\n- Include one real wish for them in the body of the card (two at most, and not back to back). The closing occasion line already counts as a wish, so do not pile wishes up just before it. A short one-line wish just before the closing occasion line counts as a second wish. Shape it to the occasion: for a celebration, what you hope this day or year holds for them; for sympathy, comfort, rest, or company in the days ahead, never a silver lining; for get well, healing and rest; for thank you or thinking of you, something good for them. In a funny or light tone, the wish can be playful.';
   const musingLine = isClassic ? ''
     : (isThin || isLoss || isGetwell || isApology || isHardtime) ? '\n- No first-person musing, where the sender reflects on their own thoughts or on writing the card ("I think...", "I don\'t always know the right words"), including asides like ", I think," in the middle of a sentence. Plain feeling toward them ("I\'m so proud of you") is fine. Keep the attention on them and the occasion.'
     : '\n- At most one sentence of first-person musing, where the sender reflects on their own thoughts or on writing the card ("I think...", "I don\'t always know the right words"). This includes asides like ", I think," in the middle of a sentence. Plain feeling toward them ("I\'m so proud of you") is fine. Keep the attention on them and the occasion.';
@@ -354,11 +356,12 @@ The card always builds from what is true and good.${isLoss ? '\nFor this sympath
 - Never use "journey," "words cannot express," or end with "always"
 - Never open with "There is something about," "There's something about," "Something about," or any variation. Start somewhere else entirely.
 - Never start any sentence with "There's something" or "There is something."
-- Avoid stock greeting-card moves, including: "That's not nothing," "That is everything," "That's actually everything," "not a small thing," "exactly as you are," "right here, right now," "more than you know," "more than words can say," "the world is a better place with you in it," "you deserve the world," and "gives back even a fraction of what you give," "ordinary days," "doesn't announce itself," "I don't take that lightly," "hard to name" or "can't quite name," "reflected back to you," "everything you give," "more than I say," "I don't take (it/you) for granted," "you deserve a beautiful day," "you deserve a (day/year/Christmas/season) that...," "I keep coming back to," "I keep thinking about," "to say that plainly," "it's worth saying," "more than you may know," "more than you might know," "wherever you are," "you deserve" in any form, "good people deserve," "hard to put into words," "out loud" (as in "more than I say out loud"), "belonged to us" in any form, "not something I take lightly" or any "take (it/that/you) lightly," "a birthday as good as you are," "you've arrived at another birthday," and "I find myself thinking." Say the specific thing instead.
+- Avoid stock greeting-card moves, including: "That's not nothing," "That is everything," "That's actually everything," "not a small thing," "exactly as you are," "right here, right now," "more than you know," "more than words can say," "the world is a better place with you in it," "you deserve the world," and "gives back even a fraction of what you give," "ordinary days," "doesn't announce itself," "I don't take that lightly," "hard to name" or "can't quite name," "reflected back to you," "everything you give," "more than I say," "I don't take (it/you) for granted," "you deserve a beautiful day," "you deserve a (day/year/Christmas/season) that...," "I keep coming back to," "I keep thinking about," "to say that plainly," "it's worth saying," "more than you may know," "more than you might know," "wherever you are," "you deserve" in any form, "good people deserve," "hard to put into words," "out loud" (as in "more than I say out loud"), "belonged to us" in any form, "not something I take lightly" or any "take (it/that/you) lightly," "a birthday as good as you are," "you've arrived at another birthday," "I find myself thinking," "genuinely" or "genuine" anywhere, "feels like the right (moment/time)" or "feels like a good (moment/time)," "marks" or "marking" (as in what a day marks), "a new chapter" or "the next chapter," and "steady" or "steadiness" (unless the sender used it). Say the specific thing instead.
 - Do not use "held" or "feel held" as a metaphor.
 - Nowhere in the card, including the close, wish that something good comes back to them, finds its way back, is given back to them, or returns to them, in any wording. Find a different kind of wish.
 - Use the "Not X, but Y" or "Not loud or complicated. Just..." construction at most once per card.
 - Do not use "light" as a metaphor for the person unless the user used it.
+- Write in American English: "Merry Christmas," never "Happy Christmas"; American spelling.
 - Use contractions the way people naturally talk (you're, I'm, don't, it's, here's). Avoid stiff phrasing like "I do not" or "Here is to you" unless the tone is formal.
 - CRITICAL: Never invent specific moments, events, or details not provided by the user. ${isClassic ? 'In this classic card, do not describe the person or the relationship at all.' : 'If no memory or specific moment was shared, write around feeling and relationship.'} Never fabricate a story, proposal, or event.
 - CRITICAL: Treat every user input as a fact to reflect, not a story to expand. If someone says "two kittens," say two kittens. Do not add drama or narrative color. Embellish the feeling, never the facts.
@@ -386,8 +389,8 @@ ORIGINAL CONTEXT (keep consistent unless the fix above says otherwise):
 - LENGTH: ${lengthRule}
 - SPIRITUALITY: ${spiritualRule}
 - NAME RULE: ${nameRule}
-- OPENING: ${A.opening?'Start with exactly: "'+A.opening+'"':'No greeting or opening line.'}
-- SIGN-OFF: ${A.signoff?'End with exactly: "'+A.signoff+'"':'No sign-off.'}
+- OPENING: ${A.opening?'Start with exactly: "'+openingText+'"':'No greeting or opening line.'}
+- SIGN-OFF: ${A.signoff?'ORDER AT THE END (follow exactly): the last line of the message, then the occasion greeting line if FINAL LINE calls for one, then the sign-off "'+A.signoff+'" as the very last line. Use the sign-off once. Never add a second sign-off or any other closing ("With love," "Warmly,").':'No sign-off.'}
 ${A.misc?'- INCLUDE IN CARD: "'+A.misc+'". Keep this in the card.':''}
 ${A.memory?'- SHARED MEMORY: "'+A.memory+'". Keep this woven in.':''}
 ${(isLoss || isGetwell || isApology || isHardtime || isThankYou) ? '' : '- DESCRIBING THEM: Say what they are like only as the sender described it (a quality they named); never add traits of your own. Use a quality as the sender gave it. No claims that a quality is rare or unusual, and no comparisons to other people ("rarer than you\'d think," "most people," "not everyone"). Don\'t say when a memory happened or how old anyone was then (this year, last summer, at 13) unless the sender did. Don\'t say how other people see or react to them (no one was surprised, everyone noticed, people love working with you) unless the sender said it.\n'}${classicClose ? '- CLASSIC CLOSE (keep it): ' + CLASSIC_CLOSE + '\n- PARAGRAPHS (follow exactly): Three paragraphs before the final line, each two to four sentences and no more than about 45 words. The CLASSIC CLOSE is the last paragraph. The whole card stays within the word range.\n' : ''}${lossBlock}${getwellBlock}${apologyBlock}${hardtimeBlock}
@@ -448,9 +451,9 @@ CHILDREN GUIDANCE: If children are listed, they may be referenced naturally once
 AGE GUIDANCE: Use sender and recipient ages to calibrate vocabulary, references, and register. The ages are broad ranges for calibration only: never state or guess the recipient's age in the card (no "your forties or fifties") unless the sender asked for the birthday age to be mentioned. For teen senders, write naturally and warmly; no slang or trying to sound "young." If the recipient is older, never reference their age in a way that could feel diminishing.
 SPIRITUALITY: ${spiritualRule}
 OCCASION: ${occasionRules||'—'}
-OPENING: ${A.opening?'Start the card with exactly: "'+A.opening+'". Use this and nothing else as the opening.':'No opening line. Do NOT add "Dear [name]" or any greeting. Start directly with the card message.'}
+OPENING: ${A.opening?'Start the card with exactly: "'+openingText+'". Use this and nothing else as the opening.':'No opening line. Do NOT add "Dear [name]" or any greeting. Start directly with the card message.'}
 NAME RULE: ${nameRule}
-SIGN-OFF: ${A.signoff?'End the card with exactly: "'+A.signoff+'" on its own line. Use this and nothing else.':'No sign-off. Do NOT add "Love," or any closing. End with the last line of the message.'}
+SIGN-OFF: ${A.signoff?'ORDER AT THE END (follow exactly): the last line of the message, then the occasion greeting line if FINAL LINE calls for one, then the sign-off "'+A.signoff+'" as the very last line. Use the sign-off once. Never add a second sign-off or any other closing ("With love," "Warmly,").':'No sign-off. Do NOT add "Love," or any closing. End with the last line of the message.'}
 ${classicClose ? 'CLASSIC CLOSE (follow exactly): ' + CLASSIC_CLOSE + '\n' : ''}FINAL LINE: ${closingRule}
 
 ABSOLUTE RULES:
@@ -519,6 +522,52 @@ function extractCard(text) {
   return t;
 }
 
+// Safety net for slips the prompt doesn't always stop. Fixes only what can be fixed
+// without the reader noticing; phrases that would need rewording are only logged.
+const SIGNOFF_LIKE = /^(with (all )?(my |our )?love|(all )?(my |our )?love( always)?|lots of love|warmly|warm(est)? wishes|best( wishes)?|cheers|hugs|xo+|yours|sincerely|fondly)\s*,\s*$/i;
+const LOG_PHRASES = [
+  ['you deserve', /\byou deserve/i],
+  ['take ... lightly/for granted', /\btake (it|that|this|you|them)? ?(lightly|for granted)/i],
+  ['feels like the right/a good moment', /feels like (the right|a good) (moment|time)/i],
+  ['marks', /\bmark(s|ing)\b/i],
+  ['new/next chapter', /\b(new|next) chapter/i],
+  ['steady', /\bstead(y|iness)\b/i],
+];
+function tidyCard(text, A) {
+  let t = text || '';
+  if (!t) return t;
+  // American English.
+  t = t.replace(/\bHappy Christmas\b/g, 'Merry Christmas').replace(/\bhappy Christmas\b/g, 'merry Christmas');
+  // "genuinely" / "genuine" drop out cleanly; keep a capital at the start of a sentence.
+  t = t.replace(/\b([Gg])enuine(?:ly)?,?\s+([A-Za-z])/g, (m, g, c) => g === 'G' ? c.toUpperCase() : c);
+  // Sign-off: exactly once, as the very last thing.
+  const norm = x => x.replace(/\s+/g, ' ').trim().toLowerCase();
+  const so = (A && A.signoff) ? A.signoff.trim() : '';
+  const lines = t.split('\n');
+  const soLines = so ? so.split('\n').map(l => l.trim()).filter(Boolean) : [];
+  const keep = [];
+  let changed = false;
+  for (let i = 0; i < lines.length; i++) {
+    // The requested sign-off (may span lines, e.g. "Love,\nMom").
+    if (soLines.length && norm(lines.slice(i, i + soLines.length).join('\n')) === norm(soLines.join('\n'))) {
+      i += soLines.length - 1; changed = true; continue;
+    }
+    if (so && norm(lines[i]) === norm(so)) { changed = true; continue; }
+    // An extra sign-off the model added ("With love,").
+    if (SIGNOFF_LIKE.test(lines[i].trim())) { changed = true; continue; }
+    keep.push(lines[i]);
+  }
+  if (changed || (so && !norm(t).endsWith(norm(so)))) {
+    const body = keep.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    const rebuilt = so ? body + '\n\n' + so : body;
+    // Leave the card untouched if it already ended correctly with one sign-off.
+    if (norm(rebuilt) !== norm(t)) t = rebuilt;
+  }
+  const hits = LOG_PHRASES.filter(([, re]) => re.test(t)).map(([k]) => k);
+  if (hits.length) console.log('Card phrase watch:', JSON.stringify({ occasion: A && A.occasion, tones: A && A.tones, hits }));
+  return t;
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
 
@@ -578,7 +627,7 @@ export default async function handler(req, res) {
       return res.status(503).json({ error: BUSY_MSG });
     }
 
-    const text = extractCard(data.content?.find(b => b.type === 'text')?.text || '');
+    const text = tidyCard(extractCard(data.content?.find(b => b.type === 'text')?.text || ''), answers);
     res.status(200).json({ text });
   } catch (e) {
     console.error('Generate error:', e);

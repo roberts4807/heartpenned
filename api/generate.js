@@ -504,6 +504,35 @@ function cleanAnswers(raw) {
 
 const PER_IP_PER_DAY = 50;      // generations (new cards, revisions, versions, shorten)
 const GLOBAL_PER_DAY = 500;     // emergency brake for the whole site
+// EXPERIMENT (style-model branch only): a writing model for testers who add &model=on.
+// Robert's own letter, with names, places and dates removed. Style only; never shown on screen.
+const WRITING_MODEL_SAMPLE = `On the day you were born, I remember it so clearly, that "dad" feeling of wanting to protect you and see only the best for you. I remember looking at you and sensing things in you that have stayed with you your whole life: curious, bright, and feeling everything, taking in all that was happening around you. Your soul had color and depth without you having to do a thing. As a new father, that was what struck me most.
+
+Fast forward to one of your first Christmases, when we gave you your first guitar. I remember that morning. The moment you held it, something clicked. You didn't bang on it or treat it like a toy. You sat there strumming, slowly and seriously, like you already understood it mattered. Even then, music wasn't something you just did. It was something you felt deep down.
+
+When we moved and you had to leave one of your best friends, you picked up the guitar and, not even really knowing chords yet, wrote a song about missing her. Heck, when you went through your first breakup in high school, you pretty much wrote a whole album about it. That's when I really knew how important music was to you, and how important it would be for the rest of your life, whatever you decided to do for a career. I know you look back at that album and cringe, but it showed a depth I'm not sure you've ever really appreciated. The melodies and a lot of the lyrics were well beyond your years.
+
+When you decided to go away to college for music, it was a big step, but you knew from the moment you read about that school that it was where you wanted and needed to be. It's funny to look back and realize you didn't apply anywhere else. When you got there, you quickly saw you had a lot of catching up to do, and you went to work on your guitar playing, your singing and your songwriting. That work paid off fast. You took a massive jump from where you started.
+
+But what I admire about you most is your authenticity. You follow what's true to you, especially these last few years, as you've grown in so many beautiful ways. You explore ideas and feelings in your conversations and your lyrics, and you look for what's deep and real in your relationships. And you have the courage to speak the truth. I also admire how, when you set your mind on something, there's no stopping you. You jump in headfirst and figure it out as you go.
+
+It hasn't always been roses and peaches. We moved you around a lot, and some lessons were learned the hard way. But they were learned. I'm so confident in you, whatever you "do" in life. I'm confident in the man you are, and I'm looking forward to watching you keep growing into this next part of your life.
+
+Much love to you,
+Dad`;
+const WRITING_MODEL_BLOCK = 'WRITING MODEL (style only): Below is an example of natural, human writing. Let it show you how a real person writes: plain, specific, with natural rhythm, never polished or ceremonial. Do not copy its voice wholesale; the card still sounds like this sender, shaped by the TONE, the relationship and their ages. Never use any facts, names, events, images or phrases from it. If anything in it conflicts with the rules above, the rules win.\n"""\n' + WRITING_MODEL_SAMPLE + '\n"""';
+function useWritingModel(body, A) {
+  return body.styleModel === true && !A.classic && !(A.tones || []).includes('Simple and classic');
+}
+function addWritingModel(prompt) {
+  // Goes just before the closing rules, so "the rules above" covers everything else.
+  for (const marker of ['\n\nABSOLUTE RULES:\n', '\n\nALWAYS:\n']) {
+    const i = prompt.lastIndexOf(marker);
+    if (i !== -1) return prompt.slice(0, i) + '\n\n' + WRITING_MODEL_BLOCK + prompt.slice(i);
+  }
+  return prompt;
+}
+
 const MAX_PROMPT_CHARS = 25000;
 
 const BUSY_MSG = "HeartPenned is getting a lot of love right now. Please try again in a little while.";
@@ -598,6 +627,8 @@ export default async function handler(req, res) {
   if (prompt.length > MAX_PROMPT_CHARS) {
     return res.status(400).json({ error: 'That request is too long. Please shorten your answers and try again.' });
   }
+
+  if (useWritingModel(body, answers)) prompt = addWritingModel(prompt);
 
   const ip = clientIp(req);
   if (!(await allow(`rl:gen:ip:${ip}:${today()}`, PER_IP_PER_DAY, 86400))) {

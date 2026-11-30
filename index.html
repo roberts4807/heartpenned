@@ -1959,7 +1959,7 @@ async function callAPI(action,note){
   lastCardAction=action;
   let response;
   try{
-    response=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,answers:A,currentCardText,note:note||''})});
+    response=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,answers:A,currentCardText,note:note||'',styleModel:styleModelOn()})});
   }catch(networkErr){
     throw new Error('Network error — please check your connection and try again.');
   }
@@ -2228,6 +2228,18 @@ const IS_TESTER = (function(){
     return sessionStorage.getItem('hp_tester') === '1';
   } catch (e) { return false; }
 })();
+// EXPERIMENT (style-model branch): testers turn the writing model on with &model=on
+// and off with &model=off. Remembered for the tab. Never on for anyone else.
+(function(){
+  try {
+    const m = new URLSearchParams(window.location.search).get('model');
+    if (m === 'on') sessionStorage.setItem('hp_model', '1');
+    else if (m === 'off') sessionStorage.removeItem('hp_model');
+  } catch (e) {}
+})();
+function styleModelOn(){
+  try { return IS_TESTER && !PROLIFIC && sessionStorage.getItem('hp_model') === '1'; } catch (e) { return false; }
+}
 // ── Card ratings: thumbs up/down under each version, for testers and Prolific only ──
 // Prolific passes PROLIFIC_PID, STUDY_ID and SESSION_ID in the study link. Remembered for the tab.
 const PROLIFIC = (function(){
@@ -2457,6 +2469,10 @@ function rateChoices(){
   else if (A.occasion === 'Sympathy' && A.loss) detail = 'knew them: ' + (A.loss.knew || 'not given');
   else if (A.occasion === 'Thinking of you') detail = 'behind it: ' + (A.tyReason || 'not given') + (A.tyReason === 'hard time' && A.hardtime ? ', mention: ' + (A.hardtime.mention ? 'yes' : 'no') : '');
   else if (A.classic) detail = A.classicVia === 'choice' ? 'classic (chose up front)' : 'classic (skipped all, pop-up)';
+  if (IS_TESTER && !PROLIFIC) {
+    const skipped = A.classic || (A.tones || []).includes('Simple and classic');
+    detail = (detail ? detail + ', ' : '') + 'writing model: ' + (!styleModelOn() ? 'off' : skipped ? 'on (skipped)' : 'on');
+  }
   return { occasion: A.occasion || '', relationship: A.relationship || '', relationshipChips: A.relChips || [], tones: A.tones || [], toneOther: A.toneOther || '', feels: A.feels || [], spirituality: A.spirituality || '', detail };
 }
 function postRating(text, st){

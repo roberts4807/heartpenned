@@ -150,7 +150,7 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 .pick-s{font-size:12.5px;color:#3A4A5A;line-height:1.45;}
 .cmp-card{border:0.5px solid #D0D8E8;border-radius:10px;padding:14px 16px;background:#FFFDF8;margin-top:0.5rem;}
 .cmp-loading{font-size:14px;color:#5A6A7A;padding:1rem 0;text-align:center;}
-.cmp-again{display:inline-block;margin-top:0.75rem;font-size:13px;color:#2A4A80;cursor:pointer;}
+.cmp-label{font:700 12.5px 'Inter',sans-serif;color:#1A3A6A;text-transform:uppercase;letter-spacing:0.06em;margin:1.1rem 0 0.15rem;}
 #cmp-next:disabled{opacity:0.35;cursor:not-allowed;}
 .classic-note{background:#F7F9FC;border:0.5px solid #E0E6F0;border-radius:10px;padding:14px 16px;font-size:14px;color:#3A4A5A;line-height:1.6;}
 .m-only{display:none;}
@@ -350,21 +350,22 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
   <div class="top-nav"><div class="nav-brand">Heart<em>penned</em></div></div>
   <div class="q-wrap">
     <div class="question">One quick comparison</div>
-    <div class="subtext">Here's a general version of the same card, the kind you'd find in a store: same occasion and tone, nothing personal. Your card hasn't changed.</div>
+    <div class="subtext">Here's a classic version of the same card. Same occasion, tone and preferences, without the personalized details. Your personalized version is below to compare.</div>
+    <div class="cmp-label">Classic version</div>
     <div class="cmp-card" id="cmp-general"><div class="card-text" id="cmp-general-text" style="font-size:14px;line-height:1.7;"></div></div>
-    <div class="cmp-loading" id="cmp-loading">Writing the general version…</div>
-    <div class="cmp-again" id="cmp-again-link" onclick="toggleCmpAgain()">See your card again ▾</div>
-    <div class="cmp-card" id="cmp-personal" style="display:none;"><div class="card-text" id="cmp-personal-text" style="font-size:14px;line-height:1.7;"></div></div>
+    <div class="cmp-loading" id="cmp-loading">Writing the classic version…</div>
+    <div class="cmp-label">Your personalized version</div>
+    <div class="cmp-card" id="cmp-personal"><div class="card-text" id="cmp-personal-text" style="font-size:14px;line-height:1.7;"></div></div>
     <div id="cmp-questions" style="margin-top:1.25rem;padding:1.1rem 1.25rem;background:#FFF8EE;border:1px solid #EBD9B8;border-radius:12px;text-align:center;">
-      <div style="font-size:14px;color:#3A4A5A;margin-bottom:0.6rem;">Which would you rather send?</div>
+      <div style="font-size:14px;color:#3A4A5A;margin-bottom:0.6rem;">Which would you be more likely to send?</div>
       <div class="chips" id="cmp-prefer" style="justify-content:center;margin-bottom:0.9rem;">
-        <div class="chip" data-val="personal" onclick="pickCmp(this)">Your card</div><div class="chip" data-val="general" onclick="pickCmp(this)">The general one</div><div class="chip" data-val="either" onclick="pickCmp(this)">Either is fine</div>
+        <div class="chip" data-val="personal" onclick="pickCmp(this)">The personalized one</div><div class="chip" data-val="general" onclick="pickCmp(this)">The classic one</div><div class="chip" data-val="either" onclick="pickCmp(this)">Equally likely</div>
       </div>
       <div style="max-width:360px;margin:0 auto 0.9rem;text-align:left;">
         <div style="font-size:13px;color:#3A4A5A;margin-bottom:0.4rem;">Why? <span class="opt-tag">optional</span></div>
         <input type="text" class="text-input" id="cmp-why" maxlength="200">
       </div>
-      <div id="cmp-error" style="display:none;font-size:13px;color:#9A3A2A;margin-bottom:0.75rem;">Sorry, we couldn't write the general version. You can go on without it.</div>
+      <div id="cmp-error" style="display:none;font-size:13px;color:#9A3A2A;margin-bottom:0.75rem;">Sorry, we couldn't write the classic version. You can go on without it.</div>
       <button id="cmp-next" disabled onclick="submitCompare()" style="padding:0.7rem 1.4rem;background:#1A3A6A;color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;"></button>
     </div>
   </div>
@@ -2366,7 +2367,8 @@ function afterStudyCard(list){
   if (list.length >= STUDY_CARDS) { showScreen('exit'); window.scrollTo(0, 0); }
   else { startOver(); startQ(); window.scrollTo(0, 0); }
 }
-// ── Study comparison: once per participant, after the first personal card that can have a classic version ──
+// ── Study comparison: once per participant, after the first personal card that can have a classic version.
+// Shows the classic version, then their personalized version (both open), and asks which they'd be more likely to send. ──
 // Not for Sympathy, Get well, Apology or hard time (their own pages; no classic card), and not when the card
 // is already classic (every question skipped). The general version is written from the same answers, minus the details.
 function canCompare(){
@@ -2380,8 +2382,6 @@ function startCompare(idx){
   const personal = document.getElementById('del-card-text').textContent || currentCardText || '';
   cmpState = { idx: idx, personal: personal, general: '', failed: false };
   document.getElementById('cmp-personal-text').textContent = personal;
-  document.getElementById('cmp-personal').style.display = 'none';
-  document.getElementById('cmp-again-link').textContent = 'See your card again ▾';
   document.getElementById('cmp-general').style.display = 'none';
   document.getElementById('cmp-loading').style.display = 'block';
   document.getElementById('cmp-error').style.display = 'none';
@@ -2396,11 +2396,6 @@ function startCompare(idx){
     .then(function(d){ if (!d || d.error || !d.text) throw new Error('no text'); cmpState.general = cleanText(d.text); document.getElementById('cmp-general-text').textContent = cmpState.general; document.getElementById('cmp-general').style.display = 'block'; })
     .catch(function(){ cmpState.failed = true; document.getElementById('cmp-error').style.display = 'block'; })
     .then(function(){ document.getElementById('cmp-loading').style.display = 'none'; checkCmpNext(); });
-}
-function toggleCmpAgain(){
-  const box = document.getElementById('cmp-personal'), open = box.style.display === 'none';
-  box.style.display = open ? 'block' : 'none';
-  document.getElementById('cmp-again-link').textContent = open ? 'Hide your card ▴' : 'See your card again ▾';
 }
 function pickCmp(el){
   if (!cmpState || !cmpState.general) return;

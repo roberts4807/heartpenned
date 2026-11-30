@@ -526,16 +526,22 @@ function extractCard(text) {
 // Safety net for slips the prompt doesn't always stop. Fixes only what can be fixed
 // without the reader noticing; phrases that would need rewording are only logged.
 const SIGNOFF_LIKE = /^(with (all )?(my |our )?love|(all )?(my |our )?love( always)?|lots of love|warmly|warm(est)? wishes|best( wishes)?|cheers|hugs|xo+|yours|sincerely|fondly)\s*,\s*$/i;
-const LOG_PHRASES = [
-  ['you deserve', /\byou deserve/i],
-  ['take ... lightly/for granted', /\btake (it|that|this|you|them)? ?(lightly|for granted)/i],
-  ['feels like the right/a good moment', /feels like (the right|a good) (moment|time)/i],
-  ['marks', /\bmark(s|ing)\b/i],
-  ['new/next chapter', /\b(new|next) chapter/i],
-  ['steady', /\bstead(y|iness)\b/i],
-  ['out loud', /\bout loud\b/i],
-  ['feels like a good reason', /feels like a good reason/i],
+// Phrases from the avoid list that keep slipping through. A card with any of these
+// gets one automatic rewrite of just those sentences (see handler).
+const HARD_PHRASES = [
+  /\byou deserve\w*/i,
+  /\btake[ns]? (?:it|that|this|you|them)? ?(?:lightly|for granted)|\btaken (?:it|that|this|you|them)? ?(?:lightly|for granted)/i,
+  /\b(?:feels|felt) like (?:a good|the right) (?:moment|time|reason)\b/i,
+  /\bout loud\b/i,
+  /\bmore than I (?:probably |usually |ever )?(?:say|said|let on)\b/i,
+  /\bI keep (?:coming back to|thinking about)\b/i,
+  /\bto say (?:that|it|this|so) plainly\b|\bit'?s worth saying\b/i,
+  /\b(?:isn't|is not|not) something (?:everyone|most people)[^.,;!?]*|\bnot everyone\b|\bmost people\b/i,
+  /\b(?:a new|the next) chapter\b/i,
 ];
+// Only logged: these can be fine in context.
+const SOFT_PHRASES = [/\bmark(?:s|ing)\b/i, /\bstead(?:y|iness)\b/i];
+function hardHits(t) { return HARD_PHRASES.map(re => (t.match(re) || [])[0]).filter(Boolean); }
 function tidyCard(text, A) {
   let t = text || '';
   if (!t) return t;
@@ -566,9 +572,28 @@ function tidyCard(text, A) {
     // Leave the card untouched if it already ended correctly with one sign-off.
     if (norm(rebuilt) !== norm(t)) t = rebuilt;
   }
-  const hits = LOG_PHRASES.filter(([, re]) => re.test(t)).map(([k]) => k);
-  if (hits.length) console.log('Card phrase watch:', JSON.stringify({ occasion: A && A.occasion, tones: A && A.tones, hits }));
   return t;
+}
+
+// Room for the occasional second call (the phrase rewrite).
+export const config = { maxDuration: 60 };
+
+async function callModel(prompt) {
+  const response = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': process.env.ANTHROPIC_API_KEY,
+      'anthropic-version': '2023-06-01'
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-6',
+      max_tokens: 1000,
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+  const data = await response.json();
+  return { response, data };
 }
 
 export default async function handler(req, res) {
@@ -609,28 +634,30 @@ export default async function handler(req, res) {
   }
 
   try {
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': process.env.ANTHROPIC_API_KEY,
-        'anthropic-version': '2023-06-01'
-      },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-6',
-        max_tokens: 1000,
-        messages: [{ role: 'user', content: prompt }]
-      })
-    });
-
-    const data = await response.json();
+    const { response, data } = await callModel(prompt);
     if (data.error) {
       console.error('Anthropic error:', data.error);
       await alertOwner('Card generation failing', `Status ${response.status}: ${data.error.type || ''} ${data.error.message || ''}`);
       return res.status(503).json({ error: BUSY_MSG });
     }
 
-    const text = tidyCard(extractCard(data.content?.find(b => b.type === 'text')?.text || ''), answers);
+    let text = tidyCard(extractCard(data.content?.find(b => b.type === 'text')?.text || ''), answers);
+
+    // One automatic rewrite when an avoid-list phrase slipped through: just those sentences.
+    const hits = hardHits(text);
+    if (hits.length) {
+      let outcome = 'kept original';
+      try {
+        const fixNote = 'Replace only these phrases: ' + hits.map(h => '"' + h + '"').join(', ') + '. Rewrite just the sentences that contain them, in your own words, keeping the same tone, meaning and length. Do not use any other phrase from the avoid list. Keep every other sentence exactly as it is.';
+        const second = await callModel(buildPrompt(answers, text, 'revise', fixNote));
+        const text2 = second.data.error ? '' : tidyCard(extractCard(second.data.content?.find(b => b.type === 'text')?.text || ''), answers);
+        if (text2 && hardHits(text2).length <= hits.length) { outcome = 'rewritten, ' + hardHits(text2).length + ' left'; text = text2; }
+      } catch (e) { outcome = 'rewrite failed'; }
+      console.log('Card phrase rewrite:', JSON.stringify({ occasion: answers.occasion, tones: answers.tones, hits, outcome }));
+    }
+    const soft = SOFT_PHRASES.map(re => (text.match(re) || [])[0]).filter(Boolean);
+    if (soft.length) console.log('Card phrase watch:', JSON.stringify({ occasion: answers.occasion, tones: answers.tones, soft }));
+
     res.status(200).json({ text });
   } catch (e) {
     console.error('Generate error:', e);

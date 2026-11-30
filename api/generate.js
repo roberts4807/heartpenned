@@ -512,8 +512,6 @@ const SOUNDS_LIKE_AI_NOTE = `SOUNDS LIKE AI: The sender feels this card sounds w
 - No lists of three, no "not X, but Y," and no neat closing line that wraps everything up.
 - Write closer to how the sender phrased their own answers: their formality, their kind of words. Never copy their sentences.
 - Keep every fact the sender gave, and add nothing new. Keep the tone, the occasion line and the sign-off.
-- Don't add or sharpen any fact while rewriting (where, when, who was there). Keep facts exactly as the sender gave them; "when we lived in Atlanta" never becomes "when we were all living in Atlanta" or "the day you were born."
-- Also replace any sentence that would fit in anyone's card ("something I've gotten to carry with me").
 - It can be a little shorter than before.`;
 function expandNote(note) {
   const m = note.trim().match(/^it sounds like ai\b[.!]?\s*(.*)$/is);

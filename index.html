@@ -156,6 +156,11 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 .cmp-label{font:700 12.5px 'Inter',sans-serif;color:#1A3A6A;text-transform:uppercase;letter-spacing:0.06em;margin:1.1rem 0 0.15rem;}
 #cmp-next:disabled{opacity:0.35;cursor:not-allowed;}
 .classic-note{background:#F7F9FC;border:0.5px solid #E0E6F0;border-radius:10px;padding:14px 16px;font-size:14px;color:#3A4A5A;line-height:1.6;}
+.classic-sum{margin:4px 0 14px;color:#1F2A44;}
+.classic-sum b{font-weight:700;}
+.classic-sum .sep{color:#9AA5B5;margin:0 6px;}
+.classic-touch-q{font-weight:600;color:#1F2A44;margin-bottom:6px;}
+.classic-touch-s{font-size:12.5px;color:#5A6A7A;margin-top:6px;}
 .m-only{display:none;}
 @media (max-width:600px){.m-only{display:block;}}
 .rev-box{display:none;background:#F4F6FA;border-radius:12px;padding:1.25rem;margin-bottom:1.25rem;border:0.5px solid #D0D8E8;}
@@ -577,9 +582,12 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
       <div class="question" id="pick-title">How personal should it be?</div>
       <div class="pick-row" id="pick-row">
         <div class="pick pick-rec selected" id="pick-personal" onclick="pickDetail('personal')"><div class="pick-t">Make it personal</div><div class="pick-s">Even one detail makes a difference.</div></div>
-        <div class="pick" id="pick-classic" onclick="pickDetail('classic')"><div class="pick-t">Keep it classic</div><div class="pick-s">Traditional, no personal details.</div></div>
+        <div class="pick" id="pick-classic" onclick="pickDetail('classic')"><div class="pick-t">Keep it classic</div><div class="pick-s">Traditional and warm.</div></div>
       </div>
-      <div class="classic-note" id="classic-note" style="display:none;"><span id="classic-note-text">We'll write a warm, traditional card for them, using the tone and feelings you picked, which may be just what you're looking for.</span></div>
+      <div class="classic-note" id="classic-note" style="display:none;"><div id="classic-note-text">We'll write a warm, traditional card for them from what you picked:</div><div class="classic-sum" id="classic-sum"></div>
+        <div class="classic-touch-q">Add one small touch? <span class="opt-tag">optional</span></div>
+        <input class="text-input" id="t-touch" type="text" maxlength="150" placeholder="e.g. You taught me how to fish." oninput="updateDetails()" autocomplete="off" style="width:100%;box-sizing:border-box;">
+        <div class="classic-touch-s">We'll mention it once, lightly, and keep the rest classic.</div></div>
       <div id="gq-personal">
       <div class="question" id="q10-text" style="font-size:17px;">Tell us about them</div>
       <div class="subtext" id="q10-sub" style="margin-bottom:0.75rem;">Anything you share here may go into the card. Skip whatever you'd rather leave out.</div>
@@ -1570,14 +1578,31 @@ function pickDetail(c,quiet){
   document.getElementById('gq-personal').style.display=classic?'none':'';
   document.getElementById('classic-note').style.display=classic?'':'none';
   const nt=document.getElementById('classic-note-text');
-  if(nt)nt.textContent='We\'ll write a warm, traditional card for '+(A.name||'them')+', using the tone and feelings you picked, which may be just what you\'re looking for.';
+  if(nt)nt.textContent='We\'ll write a warm, traditional card for '+(A.name||'them')+' from what you picked:';
+  if(classic)fillClassicSummary();
   const nb=document.getElementById('qn10');
   if(classic){A.classicVia='choice';updateDetails();if(nb)nb.disabled=false;}
   else{A.classic=false;A.classicVia='';updateDetails();if(nb)nb.disabled=!gqCompleted.has(GQ_N);}
   if(!quiet&&window.gtag)gtag('event','details_choice',{event_category:'details',event_label:c});
 }
+// "Keep it classic": their choices so far, in bold, built as DOM nodes (typed text is never parsed as HTML).
+function fillClassicSummary(){
+  const box=document.getElementById('classic-sum');if(!box)return;
+  const chipText=sel=>Array.from(document.querySelectorAll(sel+' .chip.selected')).map(c=>c.textContent.trim()).filter(Boolean);
+  const rel=(A.relationship||'').replace(/^my\s+/i,'').trim();
+  const tone=chipText('#qc6');if(A.toneOther)tone.push(A.toneOther);
+  const feels=chipText('#qc8');if(A.feelOther)feels.push(A.feelOther);
+  const parts=[A.occasion||'',rel?'your '+rel:'',tone.join(', '),feels.map((f,i)=>i?f.charAt(0).toLowerCase()+f.slice(1):f).join(', ')].filter(Boolean);
+  box.textContent='';
+  parts.forEach((t,i)=>{
+    if(i){const s=document.createElement('span');s.className='sep';s.textContent='·';box.appendChild(s);}
+    const b=document.createElement('b');b.textContent=t;box.appendChild(b);
+  });
+  box.style.display=parts.length?'':'none';
+}
 function updateDetails(){
-  if(detailChoice==='classic'){A.memory='';A.misc='';A.classic=true;return;}
+  if(detailChoice==='classic'){A.memory='';A.misc='';A.classic=true;A.touch=_val('t-touch');return;}
+  A.touch='';
   if(A.occasion==='Thank you'){
     const t=_val('t10a'),d=_val('t-quality'),m=_val('t-meaning'),n=_val('t-news');
     A.memory='';
@@ -1646,6 +1671,7 @@ function resetDetailsPage(){
   gqSet(1,'open');for(let k=2;k<=GQ_N;k++)gqSet(k,'todo');
   const nb=document.getElementById('qn10');if(nb)nb.disabled=true;
   const t=document.getElementById('q10-text');if(t)t.textContent='Tell us about them';
+  const tt=document.getElementById('t-touch');if(tt)tt.value='';
   pickDetail('personal',true);
   
 }
@@ -2395,7 +2421,7 @@ function startCompare(idx){
   document.getElementById('cmp-next').textContent = idx + 1 >= STUDY_CARDS ? 'Answer a few quick questions →' : 'Write your second card →';
   checkCmpNext();
   showScreen('compare'); window.scrollTo(0, 0);
-  const answers = Object.assign({}, A, { classic: true, classicVia: 'study', memory: '', misc: '' });
+  const answers = Object.assign({}, A, { classic: true, classicVia: 'study', memory: '', misc: '', touch: '' });
   fetch('/api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'new', answers: answers, currentCardText: '', note: '' }) })
     .then(function(r){ return r.json(); })
     .then(function(d){ if (!d || d.error || !d.text) throw new Error('no text'); cmpState.general = cleanText(d.text); document.getElementById('cmp-general-text').textContent = cmpState.general; document.getElementById('cmp-general').style.display = 'block'; })
@@ -2461,7 +2487,10 @@ function rateChoices(){
   else if (A.occasion === 'Apology' && A.apology) detail = ['mention: ' + (A.apology.mention ? 'yes' : 'no'), A.apology.know ? 'what to know: given' : '', A.apology.change ? 'do differently: given' : ''].filter(Boolean).join(', ');
   else if (A.occasion === 'Sympathy' && A.loss) detail = 'knew them: ' + (A.loss.knew || 'not given');
   else if (A.occasion === 'Thinking of you') detail = 'behind it: ' + (A.tyReason || 'not given') + (A.tyReason === 'hard time' && A.hardtime ? ', mention: ' + (A.hardtime.mention ? 'yes' : 'no') : '');
-  else if (A.classic) detail = A.classicVia === 'choice' ? 'classic (chose up front)' : 'classic (skipped all, pop-up)';
+  // Classic is recorded for Thinking of you too (after "behind it"), so those ratings show it.
+  const classicNote = !A.classic ? '' : A.classicVia === 'choice' ? (A.touch ? 'classic + touch' : 'classic (chose up front)') : 'classic (skipped all, pop-up)';
+  if (classicNote && A.occasion === 'Thinking of you' && A.tyReason !== 'hard time') detail += ', ' + classicNote;
+  else if (classicNote && !detail) detail = classicNote;
   return { occasion: A.occasion || '', relationship: A.relationship || '', relationshipChips: A.relChips || [], tones: A.tones || [], toneOther: A.toneOther || '', feels: A.feels || [], spirituality: A.spirituality || '', detail };
 }
 function postRating(text, st){

@@ -53,6 +53,7 @@ HeartPenned (heartpenned.com) is an AI greeting-card web app owned by Robert. Th
 - There is no Shorten button; `shortenCard()` is still in the code. "Something not right?" offers Too long and Too short.
 - Above the card: "Your first draft (options to edit below)" (`.draft-label`, 18px bold); the first part follows the draft on screen ("Your second draft"…, `updateDraftName()`). Version tabs read Draft 1, Draft 2… Above the shape-it row: "Read it out loud. Does it sound like you? If not, shape it." (`.draft-nudge`).
 - "Something not right?" chips start with **Sounds like AI** (bold). It fills the box with "It sounds like AI"; `expandNote()` in `api/generate.js` swaps that for `SOUNDS_LIKE_AI_NOTE` (a rewrite checklist), keeping anything typed after it. Robert preferred the first version of that checklist; extra lines (no new facts, replace stock sentences) made rewrites clipped and vague, so they were taken out.
+- Revisions: Try new version sends the full prompt plus `anotherSuffix()` (different opening, flow and closing; keep the paragraph rules). Something not right? (including Too long, Too short and Sounds like AI) uses its own shorter prompt (`isRev` in `buildPrompt`), which carries the core rules plus the card's CLASSIC CARD line, the PARAGRAPHS rule (cards without the classic close), FINAL LINE and the birthday no-age line. When adding a first-draft rule that revisions also need, add it there too.
 
 ## Card ratings (testers and Prolific)
 

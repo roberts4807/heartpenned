@@ -393,7 +393,8 @@ ORIGINAL CONTEXT (keep consistent unless the fix above says otherwise):
 - TONE: ${toneVal}
 - WANT THEM TO FEEL: ${feelVal}
 - LENGTH: ${lengthRule}
-- SPIRITUALITY: ${spiritualRule}
+- SPIRITUALITY: ${spiritualRule}${classicLine}${classicClose ? '' : '\n- PARAGRAPHS: Two or three paragraphs. The first is two or three sentences; never a single line on its own. Never one long unbroken block.'}
+- FINAL LINE: ${closingRule}${isBirthday && !birthdayAge ? '\n- Birthday: do not mention or hint at their age, their decade, getting older, or their stage of life ("at this point in life," "earlier birthdays"); the ages are for wording only' : ''}
 - NAME RULE: ${nameRule}
 - OPENING: ${A.opening?'Start with exactly: "'+openingText+'"':'No greeting or opening line.'}
 - SIGN-OFF: ${A.signoff?'ORDER AT THE END (follow exactly): the last line of the message, then the occasion greeting line if FINAL LINE calls for one, then the sign-off "'+A.signoff+'" as the very last line. Use the sign-off once. Never add a second sign-off or any other closing ("With love," "Warmly,").':'No sign-off.'}
@@ -477,7 +478,7 @@ Do all checking silently. Your reply must contain only the final card message: n
 
 function anotherSuffix(currentCardText){
   return (currentCardText ? `\n\nPREVIOUS VERSION (for contrast only):\n"${currentCardText}"` : '')
-    + '\n\nIMPORTANT: Write a new version with a completely different opening sentence, structure, and closing. Do not reuse the previous version\'s first sentence, its key phrases, or its central image.';
+    + '\n\nIMPORTANT: Write a new version with a completely different opening sentence, flow, and closing. Do not reuse the previous version\'s first sentence, its key phrases, or its central image. Keep to the paragraph rules above: the first paragraph is never a single sentence on its own.';
 }
 function resizeSuffix(A, currentCardText){
   const shorter = A.length===LENGTHS[1];

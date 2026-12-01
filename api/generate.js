@@ -560,6 +560,9 @@ const HARD_PHRASES = [
   /\bto say (?:that|it|this|so) plainly\b|\bit'?s worth saying\b/i,
   /\b(?:isn't|is not|not) something (?:everyone|most people)[^.,;!?]*|\bnot everyone\b|\bmost people\b/i,
   /\b(?:a new|the next) chapter\b/i,
+  /\b(?:birthdays?|holidays?|anniversar(?:y|ies)|christmas(?:es)?|occasions?|days like (?:this|these))(?: like this(?: one)?)? (?:have|has) a way of\b/i,
+  /\b(?:birthdays?|anniversar(?:y|ies)) like this(?: one)?\b|\bthis kind of (?:birthday|anniversary|milestone)\b/i,
+  /\b(?:a|one|a good one|a good moment|a chance|a moment|a time) to pause\b|\bpause and take (?:it|that|this) in\b/i,
 ];
 // Only logged: these can be fine in context.
 const SOFT_PHRASES = [/\bmark(?:s|ing)\b/i, /\bstead(?:y|iness)\b/i, /\bin (?:your|my) chest\b/i];

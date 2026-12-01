@@ -564,10 +564,17 @@ const HARD_PHRASES = [
   /\b(?:birthdays?|holidays?|anniversar(?:y|ies)|christmas(?:es)?|occasions?|days like (?:this|these))(?: like this(?: one)?)? (?:have|has) a way of\b/i,
   /\b(?:birthdays?|anniversar(?:y|ies)) like this(?: one)?\b|\bthis kind of (?:birthday|anniversary|milestone)\b/i,
   /\b(?:a|one|a good one|a good moment|a chance|a moment|a time) to pause\b|\bpause and take (?:it|that|this) in\b/i,
+  /\bexactly the right (?:moment|time|day)\b|\bmore than a quick (?:wish|note|card|line)\b|\ba real pause\b|\ba good reason to (?:slow down|pause|stop|say)\b|\bthe chance to do (?:that|this|so)\b/i,
 ];
+// Birthdays where the sender didn't give an age to mention: lines about age or stage of life.
+const AGE_PHRASES = [
+  /\b(?:your|their) (?:twenties|thirties|forties|fifties|sixties|seventies|eighties|nineties)\b|\bin (?:your|their) (?:20s|30s|40s|50s|60s|70s|80s|90s)\b/i,
+  /\bthe (?:person|man|woman) you(?:'ve| have) become\b|\bearlier (?:birthdays|ones)\b|\binto (?:your|their) own life\b/i,
+];
+function ageApplies(A) { return !!A && A.occasion === 'Birthday' && !String(A.birthdayAge || '').trim(); }
 // Only logged: these can be fine in context.
 const SOFT_PHRASES = [/\bmark(?:s|ing)\b/i, /\bstead(?:y|iness)\b/i, /\bin (?:your|my) chest\b/i];
-function hardHits(t) { return HARD_PHRASES.map(re => (t.match(re) || [])[0]).filter(Boolean); }
+function hardHits(t, A) { return (ageApplies(A) ? HARD_PHRASES.concat(AGE_PHRASES) : HARD_PHRASES).map(re => (t.match(re) || [])[0]).filter(Boolean); }
 function tidyCard(text, A) {
   let t = text || '';
   if (!t) return t;
@@ -670,14 +677,14 @@ export default async function handler(req, res) {
     let text = tidyCard(extractCard(data.content?.find(b => b.type === 'text')?.text || ''), answers);
 
     // One automatic rewrite when an avoid-list phrase slipped through: just those sentences.
-    const hits = hardHits(text);
+    const hits = hardHits(text, answers);
     if (hits.length) {
       let outcome = 'kept original';
       try {
-        const fixNote = 'Replace only these phrases: ' + hits.map(h => '"' + h + '"').join(', ') + '. Rewrite each sentence that contains these phrases from scratch, so it says the same thing in a completely different way; don\'t just swap a word. Keep the same tone and length. Do not use any other phrase from the avoid list. Keep every other sentence exactly as it is.';
+        const fixNote = 'Replace only these phrases: ' + hits.map(h => '"' + h + '"').join(', ') + '. Rewrite each sentence that contains these phrases from scratch, so it says the same thing in a completely different way; don\'t just swap a word. Keep the same tone and length. Do not use any other phrase from the avoid list. Keep every other sentence exactly as it is.' + (ageApplies(answers) && hits.some(h => AGE_PHRASES.some(re => re.test(h))) ? ' For a phrase about age or stage of life, drop that idea entirely; do not mention or hint at their age.' : '');
         const second = await callModel(buildPrompt(answers, text, 'revise', fixNote));
         const text2 = second.data.error ? '' : tidyCard(extractCard(second.data.content?.find(b => b.type === 'text')?.text || ''), answers);
-        if (text2 && hardHits(text2).length < hits.length) { outcome = 'rewritten, ' + hardHits(text2).length + ' left'; text = text2; }
+        if (text2 && hardHits(text2, answers).length < hits.length) { outcome = 'rewritten, ' + hardHits(text2, answers).length + ' left'; text = text2; }
       } catch (e) { outcome = 'rewrite failed'; }
       console.log('Card phrase rewrite:', JSON.stringify({ occasion: answers.occasion, tones: answers.tones, hits, outcome }));
     }

@@ -234,7 +234,7 @@ ${SHARED_MODE_RULES}`;
   // "Keep it classic" plus the optional one-line touch. Only set then, so every other prompt is unchanged.
   const touch = isClassic ? String(A.touch || '').replace(/\s+/g, ' ').trim().slice(0, 200) : '';
   const classicLine = !isClassic ? ''
-    : touch ? '\n- CLASSIC CARD WITH ONE TOUCH: the sender added this: "' + touch.replace(/"/g, "'") + '"' + (/[.!?]$/.test(touch) ? '' : '.') + ' Keep everything else classic: traditional, warm greeting-card language. Include the touch once, in one sentence in the middle of the card, in your own words and exactly as given. Add nothing to it: no scene, no feelings and no facts it doesn\'t state. Say nothing else specific about this person or the relationship, including anything from the relationship context.'
+    : touch ? '\n- CLASSIC CARD WITH ONE TOUCH: the sender added this: "' + touch.replace(/"/g, "'") + '"' + (/[.!?]$/.test(touch) ? '' : '.') + ' Keep everything else classic: traditional, warm greeting-card language. Include the touch once, in one sentence in the middle of the card, in your own words and exactly as given. Add nothing to it: no scene, no feelings and no facts it doesn\'t state. Don\'t build on it: no second sentence about it (no "That kind of..." follow-up), and let it shape no other line. If it names a quality, don\'t describe what that quality does for them or for others. Say nothing else specific about this person or the relationship, including anything from the relationship context.'
     : '\n- CLASSIC CARD: no personal details were given, by choice. Say nothing specific about this person or this relationship, including anything from the relationship context.';
   // Regular cards: thin details lean on the occasion; rich details stay fully personal.
   const isThin = !isClassic && !isApology && !isLoss && !isGetwell && !isHardtime && !hasRichDetails(A);
@@ -561,15 +561,16 @@ const HARD_PHRASES = [
   /\bto say (?:that|it|this|so) plainly\b|\bit'?s worth saying\b/i,
   /\b(?:isn't|is not|not) something (?:everyone|most people)[^.,;!?]*|\bnot everyone\b|\bmost people\b/i,
   /\b(?:a new|the next) chapter\b/i,
-  /\b(?:birthdays?|holidays?|anniversar(?:y|ies)|christmas(?:es)?|occasions?|days like (?:this|these))(?: like this(?: one)?)? (?:have|has) a way of\b/i,
+  /\b(?:birthdays?|holidays?|anniversar(?:y|ies)|christmas(?:es)?|occasions?|days like (?:this|these))(?: like this(?: one)?)? (?:have|has) (?:a|its own|their own) (?:\w+ )?way of\b/i,
   /\b(?:birthdays?|anniversar(?:y|ies)) like this(?: one)?\b|\bthis kind of (?:birthday|anniversary|milestone)\b/i,
-  /\b(?:a|one|a good one|a good moment|a chance|a moment|a time) to pause\b|\bpause and take (?:it|that|this) in\b/i,
+  /\b(?:a|one|a good one|a good moment|a chance|a moment|a time) to pause\b|\bpause and take (?:it|that|this) in\b|\bworth pausing (?:for|over)\b/i,
   /\bexactly the right (?:moment|time|day)\b|\bmore than a quick (?:wish|note|card|line)\b|\ba real pause\b|\ba good reason to (?:slow down|pause|stop|say)\b|\bthe chance to do (?:that|this|so)\b/i,
 ];
 // Birthdays where the sender didn't give an age to mention: lines about age or stage of life.
 const AGE_PHRASES = [
   /\b(?:your|their) (?:twenties|thirties|forties|fifties|sixties|seventies|eighties|nineties)\b|\bin (?:your|their) (?:20s|30s|40s|50s|60s|70s|80s|90s)\b/i,
   /\bthe (?:person|man|woman) you(?:'ve| have) become\b|\bearlier (?:birthdays|ones)\b|\binto (?:your|their) own life\b/i,
+  /\b(?:you'?re|you are) at a (?:time|stage|point|place) (?:worth|in your life)\b/i,
 ];
 function ageApplies(A) { return !!A && A.occasion === 'Birthday' && !String(A.birthdayAge || '').trim(); }
 // Only logged: these can be fine in context.

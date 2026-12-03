@@ -234,7 +234,7 @@ ${SHARED_MODE_RULES}`;
   // "Keep it classic" plus the optional one-line touch. Only set then, so every other prompt is unchanged.
   const touch = isClassic ? String(A.touch || '').replace(/\s+/g, ' ').trim().slice(0, 200) : '';
   const classicLine = !isClassic ? ''
-    : touch ? '\n- CLASSIC CARD WITH ONE TOUCH: the sender added this: "' + touch.replace(/"/g, "'") + '"' + (/[.!?]$/.test(touch) ? '' : '.') + ' Keep everything else classic: traditional, warm greeting-card language. Include the touch once, in one sentence in the middle of the card, in your own words and exactly as given. Add nothing to it: no scene, no feelings and no facts it doesn\'t state. Don\'t build on it: no second sentence about it (no "That kind of..." follow-up), and let it shape no other line. If it names a quality, don\'t describe what that quality does for them or for others. Say nothing else specific about this person or the relationship, including anything from the relationship context.'
+    : touch ? '\n- CLASSIC CARD WITH ONE TOUCH: the sender added this: "' + touch.replace(/"/g, "'") + '"' + (/[.!?]$/.test(touch) ? '' : '.') + ' Keep everything else classic: traditional, warm greeting-card language. Include the touch once, in one sentence in the middle of the card, in your own words and exactly as given. Add nothing to it: no scene, no feelings and no facts it doesn\'t state. Don\'t build on it: no second sentence about it (no "That kind of..." follow-up), and let it shape no other line. If it names a quality, don\'t describe what that quality does for them or for others. Say nothing else specific about this person or the relationship, including anything from the relationship context.' + (tonesList.some(t => /funny|playful|lighthearted|humor/i.test(t)) ? ' Any humor comes from the occasion itself (the cake, the candles, the day), never from the touch or from what they\'re like.' : '')
     : '\n- CLASSIC CARD: no personal details were given, by choice. Say nothing specific about this person or this relationship, including anything from the relationship context.';
   // Regular cards: thin details lean on the occasion; rich details stay fully personal.
   const isThin = !isClassic && !isApology && !isLoss && !isGetwell && !isHardtime && !hasRichDetails(A);
@@ -569,7 +569,7 @@ const HARD_PHRASES = [
 // Birthdays where the sender didn't give an age to mention: lines about age or stage of life.
 const AGE_PHRASES = [
   /\b(?:your|their) (?:twenties|thirties|forties|fifties|sixties|seventies|eighties|nineties)\b|\bin (?:your|their) (?:20s|30s|40s|50s|60s|70s|80s|90s)\b/i,
-  /\bthe (?:person|man|woman) you(?:'ve| have) become\b|\bearlier (?:birthdays|ones)\b|\binto (?:your|their) own life\b/i,
+  /\bthe (?:person|man|woman) you(?:'ve| have) become\b|\bearlier (?:birthdays|ones)\b|\binto (?:your|their) own life\b|\bstill standing\b/i,
   /\b(?:you'?re|you are) at a (?:time|stage|point|place) (?:worth|in your life)\b/i,
 ];
 function ageApplies(A) { return !!A && A.occasion === 'Birthday' && !String(A.birthdayAge || '').trim(); }

@@ -231,7 +231,11 @@ ${SHARED_MODE_RULES}`;
   if (isClassic && !lengthIsStandard) lengthRule = '75 to 100 words. Stay in this range.';
   // The sender ticked "Not needed" for "They are my...". Only added then, so every other prompt is unchanged.
   const noRelLine = A.relationship ? '' : " No relationship was given. Don't say or assume who they are to the sender; keep the warmth friendly and general.";
-  const classicLine = isClassic ? '\n- CLASSIC CARD: no personal details were given, by choice. Say nothing specific about this person or this relationship, including anything from the relationship context.' : '';
+  // "Keep it classic" plus the optional one-line touch. Only set then, so every other prompt is unchanged.
+  const touch = isClassic ? String(A.touch || '').replace(/\s+/g, ' ').trim().slice(0, 200) : '';
+  const classicLine = !isClassic ? ''
+    : touch ? '\n- CLASSIC CARD WITH ONE TOUCH: the sender added this: "' + touch.replace(/"/g, "'") + '"' + (/[.!?]$/.test(touch) ? '' : '.') + ' Keep everything else classic: traditional, warm greeting-card language. Include the touch once, in one sentence in the middle of the card, in your own words and exactly as given. Add nothing to it: no scene, no feelings and no facts it doesn\'t state. Don\'t build on it: no second sentence about it (no "That kind of..." follow-up), and let it shape no other line. If it names a quality, don\'t describe what that quality does for them or for others. Say nothing else specific about this person or the relationship, including anything from the relationship context.' + (tonesList.some(t => /funny|playful|lighthearted|humor/i.test(t)) ? ' Any humor comes from the occasion itself (the cake, the candles, the day), never from the touch or from what they\'re like.' : '')
+    : '\n- CLASSIC CARD: no personal details were given, by choice. Say nothing specific about this person or this relationship, including anything from the relationship context.';
   // Regular cards: thin details lean on the occasion; rich details stay fully personal.
   const isThin = !isClassic && !isApology && !isLoss && !isGetwell && !isHardtime && !hasRichDetails(A);
   // Rich-detail regular cards (not Thank you or the modes) end on two classic store-card sentences.
@@ -253,7 +257,7 @@ ${SHARED_MODE_RULES}`;
     : isThin
     ? 'You are a senior greeting card writer with 20 years of experience. The sender shared only a little. Write a card that reads mostly like a beautifully written store-bought card for this occasion: warm, gracious, greeting-card language that rings true for this relationship, never generic filler, never cheesy, no rhymes. Then weave in the one thing the sender shared, so it is unmistakably from them to this person.'
     : isClassic
-    ? 'You are a senior greeting card writer with 20 years of experience. The sender chose a CLASSIC card and shared no personal details. Write the kind of message found in a beautifully written store-bought card: warm, gracious, traditional greeting-card language that would ring true for anyone in this relationship on this occasion. It should feel lovely and sincere, never generic filler, never cheesy, no rhymes.'
+    ? 'You are a senior greeting card writer with 20 years of experience. The sender chose a CLASSIC card and ' + (touch ? 'added one small personal touch' : 'shared no personal details') + '. Write the kind of message found in a beautifully written store-bought card: warm, gracious, traditional greeting-card language that would ring true for anyone in this relationship on this occasion. It should feel lovely and sincere, never generic filler, never cheesy, no rhymes.'
     : 'You are a senior greeting card writer with 20 years of experience. Your job is to write a card message that sounds like the sender wrote it themselves, on a good day, to this specific person. Not a card company, not AI. It should sound like this relationship actually sounds: sometimes tender, sometimes funny, sometimes plain. Real cards vary in tone and shape.';
   const openText = isLoss
     ? 'Open simply and gently. A plain expression of sorrow is fine. No quotes or sayings.'
@@ -275,7 +279,7 @@ ${SHARED_MODE_RULES}`;
     : isHardtime
     ? 'Middle: classic thinking-of-you sentiments for a hard stretch: they are on the sender\'s mind, and wishes for comfort, strength and better days. If the sender wants what they are going through mentioned, acknowledge it simply, without explaining it. If an offer was given, include it plainly.'
     : isClassic
-    ? 'Middle: sentiments that fit the occasion. For a birthday, holiday, anniversary, graduation, or milestone: heartfelt wishes (for the day, the year ahead, what you hope for them). For sympathy: comfort and presence, never wishes about the future or silver linings. For thank you: sincere gratitude. For get well: wishes for healing, rest, and comfort. For thinking of you: warmth and a reminder that they are on the sender\'s mind. For an apology: a sincere, simple acknowledgment and the hope to make things right, never celebration. If it fits, add one meaningful universal reflection on the occasion or on this kind of relationship (for example, what another year means, or what a good friend is). Do not describe this person: no personality traits, habits, what they are like, how they make the sender feel, or what they bring to the sender\'s life. No first-person musing ("I think," "I don\'t always know the right words"). Speak to them warmly in second person.'
+    ? 'Middle: sentiments that fit the occasion. For a birthday, holiday, anniversary, graduation, or milestone: heartfelt wishes (for the day, the year ahead, what you hope for them). For sympathy: comfort and presence, never wishes about the future or silver linings. For thank you: sincere gratitude. For get well: wishes for healing, rest, and comfort. For thinking of you: warmth and a reminder that they are on the sender\'s mind. For an apology: a sincere, simple acknowledgment and the hope to make things right, never celebration. If it fits, add one meaningful universal reflection on the occasion or on this kind of relationship (for example, what another year means, or what a good friend is). Do not describe this person: no personality traits, habits, what they are like, how they make the sender feel, or what they bring to the sender\'s life. No first-person musing ("I think," "I don\'t always know the right words"). Speak to them warmly in second person.' + (touch ? ' The one exception is the sender\'s touch, given once as CLASSIC CARD WITH ONE TOUCH says.' : '')
     : isThin
     ? 'Middle: sentiments that fit the occasion. For a birthday, holiday, anniversary, graduation, or milestone: a heartfelt wish (for the day or the year ahead). For sympathy: comfort and presence, never wishes about the future or silver linings. For thank you: sincere gratitude. For get well: a wish for healing, rest, and comfort. For thinking of you: warmth and a reminder that they are on the sender\'s mind. If it fits, add one meaningful universal reflection on the occasion or on this kind of relationship (for example, what another year means, or what a good friend is). Keep it addressed to them in second person, never about "a person" or "someone." Weave in what the sender shared as one thread, one or two sentences, in your own words and exactly as given. Do not add scene or sensory details that were not given (time of day, weather, sounds, what it looked or felt like). Do not extend it into new facts (a hobby does not become a career; enjoying something does not make them an expert at it). Beyond that thread, do not describe this person: no traits, habits, what they are like, how they make the sender feel, or what they bring to the sender\'s life. Speak to them warmly in second person. Never invent events or facts.'
     : 'Middle: amplify what was expressed and give it room, in the card\'s tone. This is where most of the length lives. Build it from everything provided: who they are to the sender, the relationship context, the occasion, their ages and stage of life, what the sender wants them to feel, and any memories or details. ' + (isThankYou ? 'If no memories were given, develop the gratitude more fully instead: what their help meant to the sender and what the sender wishes for them. Do not describe what they are like beyond what the sender gave.' : 'If no memories were given, develop the feeling and the relationship more fully instead: what they mean to the sender, what they bring to the sender\'s life, what the sender wishes for them. Say what they are like only as the sender described it (a quality they named); never add traits of your own. Use a quality as the sender gave it; don\'t compare them to other people or say how rare it is.') + ' Never invent events or facts.'
@@ -365,7 +369,7 @@ The card always builds from what is true and good.${isLoss ? '\nFor this sympath
 - Use the occasion greeting ("Happy anniversary," "Merry Christmas") at most once, and only on its own as the final line, never in the body (no "Happy anniversary to us").
 - Write in American English: "Merry Christmas," never "Happy Christmas"; American spelling.
 - Use contractions the way people naturally talk (you're, I'm, don't, it's, here's). Avoid stiff phrasing like "I do not" or "Here is to you" unless the tone is formal.
-- CRITICAL: Never invent specific moments, events, or details not provided by the user. ${isClassic ? 'In this classic card, do not describe the person or the relationship at all.' : 'If no memory or specific moment was shared, write around feeling and relationship.'} Never fabricate a story, proposal, or event.
+- CRITICAL: Never invent specific moments, events, or details not provided by the user. ${isClassic ? (touch ? 'In this classic card, do not describe the person or the relationship beyond the one touch the sender added.' : 'In this classic card, do not describe the person or the relationship at all.') : 'If no memory or specific moment was shared, write around feeling and relationship.'} Never fabricate a story, proposal, or event.
 - CRITICAL: Treat every user input as a fact to reflect, not a story to expand. If someone says "two kittens," say two kittens. Do not add drama or narrative color. Embellish the feeling, never the facts.
 - CRITICAL: When building on a memory or detail, expand its meaning, not its contents. Do not add concrete specifics that were not given: no objects, habits, quirks, scenes, or jokes about things that may not have happened (if they shared a room, do not mention bunk beds, blankets, bedhead, or who snored). Humor must come from what the user actually said, not from invented details.
 - Never use the word "honestly" anywhere in the card, in any position or capitalization, and never "to be honest."
@@ -389,7 +393,8 @@ ORIGINAL CONTEXT (keep consistent unless the fix above says otherwise):
 - TONE: ${toneVal}
 - WANT THEM TO FEEL: ${feelVal}
 - LENGTH: ${lengthRule}
-- SPIRITUALITY: ${spiritualRule}
+- SPIRITUALITY: ${spiritualRule}${classicLine}${classicClose ? '' : '\n- PARAGRAPHS: Two or three paragraphs. The first is two or three sentences; never a single line on its own. Never one long unbroken block.'}
+- FINAL LINE: ${closingRule}${isBirthday && !birthdayAge ? '\n- Birthday: do not mention or hint at their age, their decade, getting older, or their stage of life ("at this point in life," "earlier birthdays"); the ages are for wording only' : ''}
 - NAME RULE: ${nameRule}
 - OPENING: ${A.opening?'Start with exactly: "'+openingText+'"':'No greeting or opening line.'}
 - SIGN-OFF: ${A.signoff?'ORDER AT THE END (follow exactly): the last line of the message, then the occasion greeting line if FINAL LINE calls for one, then the sign-off "'+A.signoff+'" as the very last line. Use the sign-off once. Never add a second sign-off or any other closing ("With love," "Warmly,").':'No sign-off.'}
@@ -467,13 +472,13 @@ ${coreRules}
 - People before pets when listing names
 - Never quote inputs verbatim. Put them in your own words, in the card's tone.${musingLine}${(isLoss || isGetwell || isApology || isHardtime || isThankYou) ? '' : '\n- No claims that a quality is rare or unusual, and no comparisons to other people ("rarer than you\'d think," "most people," "not everyone").\n- Don\'t say when a memory happened or how old anyone was then (this year, last summer, at 13) unless the sender did.\n- Don\'t say how other people see or react to them (no one was surprised, everyone noticed, people love working with you) unless the sender said it.'}
 
-BEFORE YOU FINISH: count the words. If the card is under the LENGTH range, develop the middle further until it is within range${isClassic ? ' (with more warm wishes or a universal reflection, never details about the person)' : ''}.
+BEFORE YOU FINISH: count the words. If the card is under the LENGTH range, develop the middle further until it is within range${isClassic ? ' (with more warm wishes or a universal reflection, never details about the person' + (touch ? ' beyond the one touch' : '') + ')' : ''}.
 Do all checking silently. Your reply must contain only the final card message: no notes, word counts, drafts, explanations, or separator lines such as ---.`;
 }
 
 function anotherSuffix(currentCardText){
   return (currentCardText ? `\n\nPREVIOUS VERSION (for contrast only):\n"${currentCardText}"` : '')
-    + '\n\nIMPORTANT: Write a new version with a completely different opening sentence, structure, and closing. Do not reuse the previous version\'s first sentence, its key phrases, or its central image.';
+    + '\n\nIMPORTANT: Write a new version with a completely different opening sentence, flow, and closing. Do not reuse the previous version\'s first sentence, its key phrases, or its central image. Keep to the paragraph rules above: the first paragraph is never a single sentence on its own.';
 }
 function resizeSuffix(A, currentCardText){
   const shorter = A.length===LENGTHS[1];
@@ -556,10 +561,21 @@ const HARD_PHRASES = [
   /\bto say (?:that|it|this|so) plainly\b|\bit'?s worth saying\b/i,
   /\b(?:isn't|is not|not) something (?:everyone|most people)[^.,;!?]*|\bnot everyone\b|\bmost people\b/i,
   /\b(?:a new|the next) chapter\b/i,
+  /\b(?:birthdays?|holidays?|anniversar(?:y|ies)|christmas(?:es)?|occasions?|days like (?:this|these))(?: like this(?: one)?)? (?:have|has) (?:a|its own|their own) (?:\w+ )?way of\b/i,
+  /\b(?:birthdays?|anniversar(?:y|ies)) like this(?: one)?\b|\bthis kind of (?:birthday|anniversary|milestone)\b/i,
+  /\b(?:a|one|a good one|a good moment|a chance|a moment|a time) to pause\b|\bpause and take (?:it|that|this) in\b|\bworth pausing (?:for|over)\b/i,
+  /\bexactly the right (?:moment|time|day)\b|\bmore than a quick (?:wish|note|card|line)\b|\ba real pause\b|\ba good reason to (?:slow down|pause|stop|say)\b|\bthe chance to do (?:that|this|so)\b/i,
 ];
+// Birthdays where the sender didn't give an age to mention: lines about age or stage of life.
+const AGE_PHRASES = [
+  /\b(?:your|their) (?:twenties|thirties|forties|fifties|sixties|seventies|eighties|nineties)\b|\bin (?:your|their) (?:20s|30s|40s|50s|60s|70s|80s|90s)\b/i,
+  /\bthe (?:person|man|woman) you(?:'ve| have) become\b|\bearlier (?:birthdays|ones)\b|\binto (?:your|their) own life\b|\bstill standing\b/i,
+  /\b(?:you'?re|you are) at a (?:time|stage|point|place) (?:worth|in your life)\b/i,
+];
+function ageApplies(A) { return !!A && A.occasion === 'Birthday' && !String(A.birthdayAge || '').trim(); }
 // Only logged: these can be fine in context.
 const SOFT_PHRASES = [/\bmark(?:s|ing)\b/i, /\bstead(?:y|iness)\b/i, /\bin (?:your|my) chest\b/i];
-function hardHits(t) { return HARD_PHRASES.map(re => (t.match(re) || [])[0]).filter(Boolean); }
+function hardHits(t, A) { return (ageApplies(A) ? HARD_PHRASES.concat(AGE_PHRASES) : HARD_PHRASES).map(re => (t.match(re) || [])[0]).filter(Boolean); }
 function tidyCard(text, A) {
   let t = text || '';
   if (!t) return t;
@@ -662,14 +678,14 @@ export default async function handler(req, res) {
     let text = tidyCard(extractCard(data.content?.find(b => b.type === 'text')?.text || ''), answers);
 
     // One automatic rewrite when an avoid-list phrase slipped through: just those sentences.
-    const hits = hardHits(text);
+    const hits = hardHits(text, answers);
     if (hits.length) {
       let outcome = 'kept original';
       try {
-        const fixNote = 'Replace only these phrases: ' + hits.map(h => '"' + h + '"').join(', ') + '. Rewrite each sentence that contains these phrases from scratch, so it says the same thing in a completely different way; don\'t just swap a word. Keep the same tone and length. Do not use any other phrase from the avoid list. Keep every other sentence exactly as it is.';
+        const fixNote = 'Replace only these phrases: ' + hits.map(h => '"' + h + '"').join(', ') + '. Rewrite each sentence that contains these phrases from scratch, so it says the same thing in a completely different way; don\'t just swap a word. Keep the same tone and length. Do not use any other phrase from the avoid list. Keep every other sentence exactly as it is.' + (ageApplies(answers) && hits.some(h => AGE_PHRASES.some(re => re.test(h))) ? ' For a phrase about age or stage of life, drop that idea entirely; do not mention or hint at their age.' : '');
         const second = await callModel(buildPrompt(answers, text, 'revise', fixNote));
         const text2 = second.data.error ? '' : tidyCard(extractCard(second.data.content?.find(b => b.type === 'text')?.text || ''), answers);
-        if (text2 && hardHits(text2).length < hits.length) { outcome = 'rewritten, ' + hardHits(text2).length + ' left'; text = text2; }
+        if (text2 && hardHits(text2, answers).length < hits.length) { outcome = 'rewritten, ' + hardHits(text2, answers).length + ' left'; text = text2; }
       } catch (e) { outcome = 'rewrite failed'; }
       console.log('Card phrase rewrite:', JSON.stringify({ occasion: answers.occasion, tones: answers.tones, hits, outcome }));
     }

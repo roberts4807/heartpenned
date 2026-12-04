@@ -399,7 +399,7 @@ ORIGINAL CONTEXT (keep consistent unless the fix above says otherwise):
 - OPENING: ${A.opening?'Start with exactly: "'+openingText+'"':'No greeting or opening line.'}
 - SIGN-OFF: ${A.signoff?'ORDER AT THE END (follow exactly): the last line of the message, then the occasion greeting line if FINAL LINE calls for one, then the sign-off "'+A.signoff+'" as the very last line. Use the sign-off once. Never add a second sign-off or any other closing ("With love," "Warmly,").':'No sign-off.'}
 ${A.misc?'- INCLUDE IN CARD: "'+A.misc+'". Keep this in the card.':''}
-${A.memory?'- SHARED MEMORY: "'+A.memory+'". Keep this woven in.':''}${A.memory&&A.memoryWhy?'\n- WHY IT STANDS OUT TO THE SENDER: "'+A.memoryWhy+'". This is the sender\'s own feeling about the memory. Say it plainly in the card, close to their words, as the sender\'s feeling. Don\'t inflate it, explain it, or turn it into something about what the recipient is like.':''}
+${A.memory?'- SHARED MEMORY: "'+A.memory+'". Keep this woven in.':''}${A.memory&&A.memoryWhy?'\n- WHY IT STANDS OUT TO THE SENDER: "'+A.memoryWhy+'". This is the sender\'s own feeling about the memory. Use it in the card in close to their words, as the sender\'s feeling, with nothing added to vouch for it (no "I mean that," "honestly," "plain and simple"). Don\'t turn it into something about what the recipient is like.':''}
 ${(isLoss || isGetwell || isApology || isHardtime || isThankYou) ? '' : '- DESCRIBING THEM: Say what they are like only as the sender described it (a quality they named); never add traits of your own. Use a quality as the sender gave it. No claims that a quality is rare or unusual, and no comparisons to other people ("rarer than you\'d think," "most people," "not everyone"). Don\'t say when a memory happened or how old anyone was then (this year, last summer, at 13) unless the sender did. Don\'t say how other people see or react to them (no one was surprised, everyone noticed, people love working with you) unless the sender said it.\n'}${classicClose ? '- CLASSIC CLOSE (keep it): ' + CLASSIC_CLOSE + '\n- PARAGRAPHS (follow exactly): Three paragraphs before the final line, each two to four sentences and no more than about 45 words. The CLASSIC CLOSE is the last paragraph. The whole card stays within the word range.\n' : ''}${lossBlock}${getwellBlock}${apologyBlock}${hardtimeBlock}
 
 ${privateCtx}
@@ -426,7 +426,7 @@ TONE: ${toneVal}
 LENGTH: ${lengthRule}
 SPIRITUALITY: ${A.spirituality||'None'}
 WANT THEM TO FEEL: ${feelVal}
-${A.memory?'SHARED MEMORY (card content): "'+A.memory+'"':''}${A.memory&&A.memoryWhy?'\nWHY IT STANDS OUT TO THE SENDER (card content): "'+A.memoryWhy+'". This is the sender\'s own feeling about the memory. Say it plainly in the card, close to their words, as the sender\'s feeling. Don\'t inflate it, explain it, or turn it into something about what the recipient is like.':''}
+${A.memory?'SHARED MEMORY (card content): "'+A.memory+'"':''}${A.memory&&A.memoryWhy?'\nWHY IT STANDS OUT TO THE SENDER (card content): "'+A.memoryWhy+'". This is the sender\'s own feeling about the memory. Use it in the card in close to their words, as the sender\'s feeling, with nothing added to vouch for it (no "I mean that," "honestly," "plain and simple"). Don\'t turn it into something about what the recipient is like.':''}
 ${A.misc?'INCLUDE IN CARD (fair game): "'+A.misc+'"':''}
 ${lossBlock}${getwellBlock}${apologyBlock}${hardtimeBlock}
 

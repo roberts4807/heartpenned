@@ -598,7 +598,7 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
         <div class="gq-body">
           <textarea class="text-input" id="t10a" rows="2" placeholder="e.g. The night they drove four hours to help me move." oninput="updateDetails()"></textarea><textarea class="text-input" id="t10b" rows="2" placeholder="e.g. The night they drove four hours to help me move." oninput="updateDetails()" style="display:none;margin-top:8px;"></textarea><textarea class="text-input" id="t10c" rows="2" placeholder="e.g. The night they drove four hours to help me move." oninput="updateDetails()" style="display:none;margin-top:8px;"></textarea>
           <div class="why-row" id="why-row-1" style="display:none;"><div class="why-q">Why does it stand out to you? <span class="opt-tag">optional</span></div><input class="text-input" id="t-why-1" type="text" maxlength="200" placeholder="e.g. Some of the best conversations of my life." oninput="updateDetails()" autocomplete="off" style="width:100%;box-sizing:border-box;"></div>
-          <div class="gq-row"><div><span class="gq-add" id="gq-add-1" onclick="addMore(1)">+ Add another memory</span></div><div class="gq-btns"><span class="skip-link" onclick="gqAdvance(1)">Skip</span><button class="btn-next gq-next" onclick="gqAdvance(1)">Next</button></div></div>
+          <div class="gq-row"><div><span class="gq-add" id="gq-add-1" onclick="addMore(1)">+ Add another memory</span></div><div class="gq-btns"><span class="skip-link" onclick="gqAdvance(1,true)">Skip</span><button class="btn-next gq-next" onclick="gqAdvance(1)">Next</button></div></div>
         </div>
       </div>
       <div class="gq todo" id="gq2">
@@ -607,7 +607,7 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
         <div class="gq-body">
           <textarea class="text-input" id="t-quality" rows="2" placeholder="e.g. Their patience. Nothing ever seems to rattle them." oninput="updateDetails()"></textarea><textarea class="text-input" id="t-quality2" rows="2" placeholder="e.g. Their patience. Nothing ever seems to rattle them." oninput="updateDetails()" style="display:none;margin-top:8px;"></textarea><textarea class="text-input" id="t-quality3" rows="2" placeholder="e.g. Their patience. Nothing ever seems to rattle them." oninput="updateDetails()" style="display:none;margin-top:8px;"></textarea>
           <div class="why-row" id="why-row-2" style="display:none;"><div class="why-q">Why does it stand out to you? <span class="opt-tag">optional</span></div><input class="text-input" id="t-why-2" type="text" maxlength="200" placeholder="e.g. Some of the best conversations of my life." oninput="updateDetails()" autocomplete="off" style="width:100%;box-sizing:border-box;"></div>
-          <div class="gq-row"><div><span class="gq-add" id="gq-add-2" onclick="addMore(2)">+ Add another quality</span></div><div class="gq-btns"><span class="skip-link" onclick="gqAdvance(2)">Skip</span><button class="btn-next gq-next" onclick="gqAdvance(2)">Next</button></div></div>
+          <div class="gq-row"><div><span class="gq-add" id="gq-add-2" onclick="addMore(2)">+ Add another quality</span></div><div class="gq-btns"><span class="skip-link" onclick="gqAdvance(2,true)">Skip</span><button class="btn-next gq-next" onclick="gqAdvance(2)">Next</button></div></div>
         </div>
       </div>
       <div class="gq todo" id="gq3">
@@ -1646,9 +1646,10 @@ function whyQuestion(){
   const tk=tyQuestionsKey();
   return tk==='missing them'?2:(tk?0:1);
 }
+const whyShown=new Set(); // memory questions whose "why" box has been revealed by Next
 function updateWhyRows(){
   const q=whyQuestion();
-  [1,2].forEach(i=>{const row=document.getElementById('why-row-'+i);if(row)row.style.display=(q===i&&_vals(i).length)?'':'none';});
+  [1,2].forEach(i=>{const row=document.getElementById('why-row-'+i);if(row)row.style.display=(q===i&&_vals(i).length&&(whyShown.has(i)||_val('t-why-'+i)))?'':'none';});
 }
 function gqSummary(i){
   let txt=_vals(i).join(' · ');
@@ -1672,7 +1673,13 @@ function gqOpen(i){
   const ta=document.querySelector('#gq'+i+' textarea');
   if(ta) setTimeout(()=>{try{ta.focus({preventScroll:true});}catch(e){}},50);
 }
-function gqAdvance(i){
+function gqAdvance(i,skip){
+  // Next after typing a memory first reveals "Why does it stand out to you?"; the next Next moves on.
+  if(!skip&&whyQuestion()===i&&_vals(i).length&&!whyShown.has(i)){
+    whyShown.add(i);updateWhyRows();
+    const w=document.getElementById('t-why-'+i);if(w)setTimeout(()=>{try{w.focus({preventScroll:true});}catch(e){}},50);
+    return;
+  }
   updateDetails();
   gqCompleted.add(i);
   gqSummary(i);gqSet(i,'done');
@@ -1686,7 +1693,7 @@ function addMore(i){
 }
 function resetDetailsPage(){
   [1,2].forEach(i=>{GQ_IDS[i].slice(1).forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});const a=document.getElementById('gq-add-'+i);if(a)a.style.display='';});
-  gqCompleted.clear();
+  gqCompleted.clear();whyShown.clear();
   gqSet(1,'open');for(let k=2;k<=GQ_N;k++)gqSet(k,'todo');
   const nb=document.getElementById('qn10');if(nb)nb.disabled=true;
   const t=document.getElementById('q10-text');if(t)t.textContent='Tell us about them';

@@ -579,6 +579,10 @@ function hardHits(t, A) { return (ageApplies(A) ? HARD_PHRASES.concat(AGE_PHRASE
 function tidyCard(text, A) {
   let t = text || '';
   if (!t) return t;
+  // Quote marks wrapped around the whole card ("Dear Mike, ... Rob") come off,
+  // so the sign-off check below sees the real last line.
+  const trimmed = t.trim();
+  if (/^["\u201C]/.test(trimmed) && /["\u201D]$/.test(trimmed)) t = trimmed.slice(1, -1).trim();
   // American English.
   t = t.replace(/\bHappy Christmas\b/g, 'Merry Christmas').replace(/\bhappy Christmas\b/g, 'merry Christmas');
   // "genuinely" / "genuine" drop out cleanly; keep a capital at the start of a sentence.

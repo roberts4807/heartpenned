@@ -166,9 +166,10 @@ function buildPrompt(A, currentCardText, mode, note){
   const gwSerious = ['serious', 'minor', 'ongoing'].includes(G.serious) ? G.serious : '';
   const gwWhat = gwStr(G.what), gwOffer = gwStr(G.offer);
   const getwellBlock = !isGetwell ? '' : `THE SITUATION (use only what is given):
-- WHAT THEY ARE DEALING WITH: ${!gwWhat ? 'Not given. Refer to it only in general terms ("what you\'re going through," "this stretch"); never guess what it is.'
+- WHAT THEY ARE DEALING WITH: ${!gwWhat ? 'Not given. Refer to it only in general terms, in your own words; don\'t lean on the same phrase twice; never guess what it is.'
     : G.mention === true ? '"' + gwWhat + '" The sender wants this mentioned. Refer to it plainly at most once. Don\'t describe symptoms, treatment or outcomes.'
-    : 'Private context only: "' + gwWhat + '". Never name or describe it in the card; refer to it only in general terms ("what you\'re going through," "this stretch"). Use it to judge how gentle to be.'}
+    : 'Private context only: "' + gwWhat + '". Never name or describe it in the card; refer to it only in general terms, in your own words; don\'t lean on the same phrase twice. Use it to judge how gentle to be.'}
+${gwWhat ? '- WHEN: If what they\'re going through is still ahead of them, make every wish fit that moment (the line above still decides whether it is named): thinking of them this week, wishing them strength and peace going in, and good care and people around them. No wishes for rest, recovery or healing as if it had already happened, and no predicting how it will go.\n' : ''}- Never write "no small thing" or "this stretch."
 - HOW SERIOUS: ${gwSerious === 'serious' ? 'Serious. Steady and warm, close to a classic card. Wish them strength, comfort and good days; never say it will be over soon.'
     : gwSerious === 'minor' ? 'Minor; they\'ll bounce back. Light and warm is fine, with a little humor about everyday life or about them if the TONE allows, and you may look forward to them being back to themselves.'
     : gwSerious === 'ongoing' ? 'Ongoing illness. Steady and warm, close to a classic card. Never mention getting better, recovery or getting back to normal; wish them comfort, good days and strength.'
@@ -189,9 +190,10 @@ ${SHARED_MODE_RULES}`;
   const H = (isHardtime && A.hardtime && typeof A.hardtime === 'object') ? A.hardtime : {};
   const htWhat = gwStr(H.what), htOffer = gwStr(H.offer);
   const hardtimeBlock = !isHardtime ? '' : `THE HARD TIME (use only what is given):
-- WHAT THEY ARE GOING THROUGH: ${!htWhat ? 'Not given. Refer to it only in general terms ("what you\'re going through," "this stretch"); never guess what it is.'
+- WHAT THEY ARE GOING THROUGH: ${!htWhat ? 'Not given. Refer to it only in general terms, in your own words; don\'t lean on the same phrase twice; never guess what it is.'
     : H.mention === true ? '"' + htWhat + '" The sender wants this mentioned. Refer to it plainly at most once. Don\'t describe or explain it.'
-    : 'Private context only: "' + htWhat + '". Never name or describe it in the card; refer to it only in general terms ("what you\'re going through," "this stretch"). Use it to judge how gentle to be.'}
+    : 'Private context only: "' + htWhat + '". Never name or describe it in the card; refer to it only in general terms, in your own words; don\'t lean on the same phrase twice. Use it to judge how gentle to be.'}
+${htWhat ? '- WHEN: If what they\'re going through is still ahead of them, make every wish fit that moment (the line above still decides whether it is named): thinking of them this week, wishing them strength and peace going in, and good care and people around them. No wishes for rest, recovery or healing as if it had already happened, and no predicting how it will go.\n' : ''}- Never write "no small thing" or "this stretch."
 - OFFER: ${htOffer ? '"' + htOffer + '" Include it plainly and specifically.' : 'None given. Do not invent one, and do not write "let me know if you need anything."'}
 - Never describe who they are or how they're handling it ("you're so strong," "you always land on your feet"). Say only what the sender gave.
 ${SHARED_MODE_RULES}`;

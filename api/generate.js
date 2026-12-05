@@ -166,9 +166,10 @@ function buildPrompt(A, currentCardText, mode, note){
   const gwSerious = ['serious', 'minor', 'ongoing'].includes(G.serious) ? G.serious : '';
   const gwWhat = gwStr(G.what), gwOffer = gwStr(G.offer);
   const getwellBlock = !isGetwell ? '' : `THE SITUATION (use only what is given):
-- WHAT THEY ARE DEALING WITH: ${!gwWhat ? 'Not given. Refer to it only in general terms ("what you\'re going through," "this stretch"); never guess what it is.'
+- WHAT THEY ARE DEALING WITH: ${!gwWhat ? 'Not given. Refer to it only in general terms, in your own words; don\'t lean on the same phrase twice; never guess what it is.'
     : G.mention === true ? '"' + gwWhat + '" The sender wants this mentioned. Refer to it plainly at most once. Don\'t describe symptoms, treatment or outcomes.'
-    : 'Private context only: "' + gwWhat + '". Never name or describe it in the card; refer to it only in general terms ("what you\'re going through," "this stretch"). Use it to judge how gentle to be.'}
+    : 'Private context only: "' + gwWhat + '". Never name or describe it in the card; refer to it only in general terms, in your own words; don\'t lean on the same phrase twice. Use it to judge how gentle to be.'}
+${gwWhat ? '- WHEN: If what they\'re going through is still ahead of them, make every wish fit that moment (the line above still decides whether it is named): thinking of them this week, wishing them strength and peace going in, and good care and people around them. No wishes for rest, recovery or healing as if it had already happened, and no predicting how it will go.\n' : ''}- Never write "no small thing" or "this stretch."
 - HOW SERIOUS: ${gwSerious === 'serious' ? 'Serious. Steady and warm, close to a classic card. Wish them strength, comfort and good days; never say it will be over soon.'
     : gwSerious === 'minor' ? 'Minor; they\'ll bounce back. Light and warm is fine, with a little humor about everyday life or about them if the TONE allows, and you may look forward to them being back to themselves.'
     : gwSerious === 'ongoing' ? 'Ongoing illness. Steady and warm, close to a classic card. Never mention getting better, recovery or getting back to normal; wish them comfort, good days and strength.'
@@ -189,9 +190,10 @@ ${SHARED_MODE_RULES}`;
   const H = (isHardtime && A.hardtime && typeof A.hardtime === 'object') ? A.hardtime : {};
   const htWhat = gwStr(H.what), htOffer = gwStr(H.offer);
   const hardtimeBlock = !isHardtime ? '' : `THE HARD TIME (use only what is given):
-- WHAT THEY ARE GOING THROUGH: ${!htWhat ? 'Not given. Refer to it only in general terms ("what you\'re going through," "this stretch"); never guess what it is.'
+- WHAT THEY ARE GOING THROUGH: ${!htWhat ? 'Not given. Refer to it only in general terms, in your own words; don\'t lean on the same phrase twice; never guess what it is.'
     : H.mention === true ? '"' + htWhat + '" The sender wants this mentioned. Refer to it plainly at most once. Don\'t describe or explain it.'
-    : 'Private context only: "' + htWhat + '". Never name or describe it in the card; refer to it only in general terms ("what you\'re going through," "this stretch"). Use it to judge how gentle to be.'}
+    : 'Private context only: "' + htWhat + '". Never name or describe it in the card; refer to it only in general terms, in your own words; don\'t lean on the same phrase twice. Use it to judge how gentle to be.'}
+${htWhat ? '- WHEN: If what they\'re going through is still ahead of them, make every wish fit that moment (the line above still decides whether it is named): thinking of them this week, wishing them strength and peace going in, and good care and people around them. No wishes for rest, recovery or healing as if it had already happened, and no predicting how it will go.\n' : ''}- Never write "no small thing" or "this stretch."
 - OFFER: ${htOffer ? '"' + htOffer + '" Include it plainly and specifically.' : 'None given. Do not invent one, and do not write "let me know if you need anything."'}
 - Never describe who they are or how they're handling it ("you're so strong," "you always land on your feet"). Say only what the sender gave.
 ${SHARED_MODE_RULES}`;
@@ -337,9 +339,14 @@ ${lossAbout ? '- WHAT THE SENDER WANTS TO SAY ABOUT THEM: "' + lossAbout + '" In
       ? (rc.includes('casual acquaintance')
           ? '- Friendly, casual acquaintance: they know each other a little and get along. Keep it light and kind, still warm, and never overstate how close they are.'
           : '- Friendly: they get along. Warm and easy, not intimate; no declarations of deep closeness.')
-      : '- Friendly or casual acquaintance: keep it light and kind, still warm, and never overstate how close they are.',
+      : (rc.length === 0 ? '- Friendly or casual acquaintance: keep it light and kind, still warm, and never overstate how close they are.' : ''),
     (rc.includes("don't see each other much") || rc.includes("haven't been in touch recently")) ? '- They don\'t see each other much or haven\'t been in touch recently: never mention how long it has been; no guilt and no promises to keep in touch.' : '',
-    rc.includes('one of my favorite people') ? '- One of my favorite people: one of the people the sender loves most. The card can be at its warmest and say plainly how much the recipient means to them. Keep it sincere, not gushing. Never use the words "favorite people," and don\'t invent memories, traits or details the sender didn\'t give.' : '',
+    rc.includes('one of my favorite people') ? ((isLoss || isGetwell || isHardtime)
+      ? '- One of my favorite people: one of the people the sender loves most. Let the card be at its warmest through the comfort and wishes themselves; never say how much they mean to the sender. Keep it sincere, not gushing. Never use the words "favorite people," and don\'t invent memories, traits or details the sender didn\'t give.'
+      : '- One of my favorite people: one of the people the sender loves most. The card can be at its warmest and say plainly how much the recipient means to them. Keep it sincere, not gushing. Never use the words "favorite people," and don\'t invent memories, traits or details the sender didn\'t give.') : '',
+    rc.includes("we don't usually say this stuff") ? '- They don\'t usually say this kind of thing to each other: sincere but understated and plain; short sentences, no big declarations, nothing that sounds rehearsed.' : '',
+    rc.includes('we work together') ? '- They work together: warm and respectful, as from a colleague or boss; nothing intimate (no "love you," no "hugs"), and no claims about their friendship or life outside work.' : '',
+    rc.includes('i care about them') ? '- The sender cares about them: warmer than a usual friendly card and plainly kind, but no claims of deep closeness or shared history the sender didn\'t give.' : '',
     rc.includes('loving but challenging') ? '- Loving but challenging: the love is real despite the complication. Let the card be openly warm and loving, as fits their role, but keep it grounded: no superlatives about the relationship, no "best ever," and never mention the difficulty.' : '',
     rc.includes('rebuilding') ? '- Rebuilding: warm and hopeful but measured; never mention the past.' : '',
     rc.includes('i keep my distance') ? '- The sender keeps some distance: kind and courteous, with measured warmth; no claims of closeness or missing them; no push to reconnect.' : '',

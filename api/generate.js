@@ -337,9 +337,14 @@ ${lossAbout ? '- WHAT THE SENDER WANTS TO SAY ABOUT THEM: "' + lossAbout + '" In
       ? (rc.includes('casual acquaintance')
           ? '- Friendly, casual acquaintance: they know each other a little and get along. Keep it light and kind, still warm, and never overstate how close they are.'
           : '- Friendly: they get along. Warm and easy, not intimate; no declarations of deep closeness.')
-      : '- Friendly or casual acquaintance: keep it light and kind, still warm, and never overstate how close they are.',
+      : (rc.length === 0 ? '- Friendly or casual acquaintance: keep it light and kind, still warm, and never overstate how close they are.' : ''),
     (rc.includes("don't see each other much") || rc.includes("haven't been in touch recently")) ? '- They don\'t see each other much or haven\'t been in touch recently: never mention how long it has been; no guilt and no promises to keep in touch.' : '',
-    rc.includes('one of my favorite people') ? '- One of my favorite people: one of the people the sender loves most. The card can be at its warmest and say plainly how much the recipient means to them. Keep it sincere, not gushing. Never use the words "favorite people," and don\'t invent memories, traits or details the sender didn\'t give.' : '',
+    rc.includes('one of my favorite people') ? ((isLoss || isGetwell || isHardtime)
+      ? '- One of my favorite people: one of the people the sender loves most. Let the card be at its warmest through the comfort and wishes themselves; never say how much they mean to the sender. Keep it sincere, not gushing. Never use the words "favorite people," and don\'t invent memories, traits or details the sender didn\'t give.'
+      : '- One of my favorite people: one of the people the sender loves most. The card can be at its warmest and say plainly how much the recipient means to them. Keep it sincere, not gushing. Never use the words "favorite people," and don\'t invent memories, traits or details the sender didn\'t give.') : '',
+    rc.includes("we don't usually say this stuff") ? '- They don\'t usually say this kind of thing to each other: sincere but understated and plain; short sentences, no big declarations, nothing that sounds rehearsed.' : '',
+    rc.includes('we work together') ? '- They work together: warm and respectful, as from a colleague or boss; nothing intimate (no "love you," no "hugs"), and no claims about their friendship or life outside work.' : '',
+    rc.includes('i care about them') ? '- The sender cares about them: warmer than a usual friendly card and plainly kind, but no claims of deep closeness or shared history the sender didn\'t give.' : '',
     rc.includes('loving but challenging') ? '- Loving but challenging: the love is real despite the complication. Let the card be openly warm and loving, as fits their role, but keep it grounded: no superlatives about the relationship, no "best ever," and never mention the difficulty.' : '',
     rc.includes('rebuilding') ? '- Rebuilding: warm and hopeful but measured; never mention the past.' : '',
     rc.includes('i keep my distance') ? '- The sender keeps some distance: kind and courteous, with measured warmth; no claims of closeness or missing them; no push to reconnect.' : '',

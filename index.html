@@ -606,6 +606,7 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
         <div class="gq-title" onclick="gqOpen(1)">1. What's a memory with them that stuck with you?</div>
         <div class="gq-body">
           <textarea class="text-input" id="t10a" rows="2" placeholder="e.g. The night they drove four hours to help me move." oninput="updateDetails()"></textarea><textarea class="text-input" id="t10b" rows="2" placeholder="e.g. The night they drove four hours to help me move." oninput="updateDetails()" style="display:none;margin-top:8px;"></textarea><textarea class="text-input" id="t10c" rows="2" placeholder="e.g. The night they drove four hours to help me move." oninput="updateDetails()" style="display:none;margin-top:8px;"></textarea>
+          <div class="why-row" id="cg-when-row" style="display:none;"><div class="why-q">Has it happened yet? <span class="opt-tag">optional</span></div><div class="chips" id="qc-cgwhen"><div class="chip" data-val="happened" onclick="pickCgWhen(this)">It just happened</div><div class="chip" data-val="coming" onclick="pickCgWhen(this)">It's coming up</div></div></div>
           <div class="why-row" id="why-row-1" style="display:none;"><div class="why-q">Why does it stand out to you? <span class="opt-tag">optional</span></div><input class="text-input" id="t-why-1" type="text" maxlength="200" placeholder="e.g. Some of the best conversations of my life." oninput="updateDetails()" autocomplete="off" style="width:100%;box-sizing:border-box;"></div>
           <div class="gq-row"><div><span class="gq-add" id="gq-add-1" onclick="addMore(1)">+ Add another memory</span></div><div class="gq-btns"><span class="skip-link" onclick="gqAdvance(1,true)">Skip</span><button class="btn-next gq-next" onclick="gqAdvance(1)">Next</button></div></div>
         </div>
@@ -1137,14 +1138,17 @@ const GQ_TEXT={
   // Thinking of you: the first two questions follow "What's behind it?" (hard time has its own page).
   'just because':{1:['1. What made you think of them?','e.g. I drove past our old coffee shop.'],2:['2. What do you want them to know?',"e.g. I'm always in your corner."]},
   'missing them':{1:['1. What do you miss most about them?','e.g. Our Sunday phone calls.'],2:['2. A memory with them you think about?','e.g. Late nights on the porch talking about everything.']},
-  'big change':{1:["1. What's changing for them?","e.g. They're moving to Denver for a new job."],2:['2. What do you hope for them?','e.g. That it starts to feel like home quickly.']}
+  'big change':{1:["1. What's changing for them?","e.g. They're moving to Denver for a new job."],2:['2. What do you hope for them?','e.g. That it starts to feel like home quickly.']},
+  // Congratulations: question 1 also asks "Has it happened yet?" (#cg-when-row, A.congratsWhen).
+  congrats:{1:['1. What are you congratulating them on?','e.g. Retiring after 30 years with the company.'],2:['2. Why is this significant for them?','e.g. He worked toward this his whole career.']}
 };
 // Thinking of you reasons that get their own first two questions.
 function tyQuestionsKey(){ return A.occasion==='Thinking of you' && ['just because','missing them','big change'].includes(A.tyReason) ? A.tyReason : ''; }
 const GQ_SUB={regular:'Anything you share here may go into the card. Skip whatever you\'d rather leave out.',thanksgiving:'Share as much or as little as you like. Skip them all and we\'ll write a warm, general Thanksgiving card.'};
 function setDetailQuestions(){
-  const ty=A.occasion==='Thank you', tg=A.occasion==='Thanksgiving', tk=tyQuestionsKey();
-  const t=GQ_TEXT[ty?'thanks':(tg?'thanksgiving':(tk||'regular'))];
+  const ty=A.occasion==='Thank you', tg=A.occasion==='Thanksgiving', tk=tyQuestionsKey(), cg=A.occasion==='Congratulations';
+  const t=GQ_TEXT[ty?'thanks':(tg?'thanksgiving':(cg?'congrats':(tk||'regular')))];
+  const cgRow=document.getElementById('cg-when-row');if(cgRow)cgRow.style.display=cg?'':'none';
   const sub=document.getElementById('q10-sub');if(sub)sub.textContent=GQ_SUB[tg?'thanksgiving':'regular'];
   // Life change asks "What's changing for them?" first, so question 4 becomes a general catch-all.
   const q4=tk==='big change'?'4. Anything else to include?':'4. Anything going on in their life right now to include?';
@@ -1155,7 +1159,7 @@ function setDetailQuestions(){
     box.querySelector('.gq-title').textContent=t[i][0];
     const ids=GQ_IDS[i];
     // Thank you takes one answer for each question; Thanksgiving takes up to three things it is thankful for, then one answer.
-    const single=ty||!!tk||(tg&&i===2);
+    const single=ty||cg||!!tk||(tg&&i===2);
     document.getElementById(ids[0]).placeholder=t[i][1];
     ids.slice(1).forEach(id=>{const el=document.getElementById(id);if(single)el.style.display='none';else if(el.value.trim())el.style.display='block';});
     const add=document.getElementById('gq-add-'+i);
@@ -1624,6 +1628,13 @@ function updateDetails(){
     if(A.misc)A.classic=false;
     return;
   }
+  if(A.occasion==='Congratulations'){
+    const c=_val('t10a'),w=_val('t-quality'),m=_val('t-meaning'),n=_val('t-news');
+    A.memory='';
+    A.misc=[c?'What the sender is congratulating them on: '+c:'',w?'Why it is significant for them: '+w:'',m?'What they mean to the sender: '+m:'',n?'What is going on in their life right now: '+n:''].filter(Boolean).join('. ');
+    if(A.misc)A.classic=false;
+    return;
+  }
   if(A.occasion==='Thanksgiving'){
     const th=_vals(1).join(' / '),d=_val('t-quality'),m=_val('t-meaning'),n=_val('t-news');
     A.memory='';
@@ -1651,8 +1662,15 @@ function updateDetails(){
 }
 // "Why does it stand out to you?" shows under the memory question once a memory is typed:
 // question 1 on the regular flow, question 2 on Thinking of you > Missing them.
+// Congratulations: "Has it happened yet?" (choose one; tap again to clear). Kept even if they keep it classic.
+function pickCgWhen(el){
+  const on=!el.classList.contains('selected');
+  document.querySelectorAll('#qc-cgwhen .chip').forEach(c=>c.classList.remove('selected'));
+  if(on)el.classList.add('selected');
+  A.congratsWhen=on?el.dataset.val:'';
+}
 function whyQuestion(){
-  if(A.occasion==='Thank you'||A.occasion==='Thanksgiving')return 0;
+  if(A.occasion==='Thank you'||A.occasion==='Thanksgiving'||A.occasion==='Congratulations')return 0;
   const tk=tyQuestionsKey();
   return tk==='missing them'?2:(tk?0:1);
 }
@@ -1911,7 +1929,7 @@ document.getElementById('qc-rage')?.querySelectorAll('.chip').forEach(chip=>chip
 // before their date until SEASON_AFTER days after (for late senders); otherwise they sit under "More occasions".
 const SEASON_BEFORE=60, SEASON_AFTER=7;
 const OCC_ALWAYS=['Birthday','Anniversary','Congratulations','Wedding','Thank you','Get well','Thinking of you','Sympathy','Apology'];
-const OCC_MORE_ALWAYS=['New milestone'];
+const OCC_MORE_ALWAYS=[];
 function nthWeekday(y,m,wd,n){const d=new Date(y,m,1);d.setDate(1+((wd-d.getDay()+7)%7)+(n-1)*7);return d;}
 function easterDate(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da);}
 // Holidays on other calendars: [month(1-12), day] by year. Extend this table before 2031.
@@ -3669,7 +3687,7 @@ const CARD_HEADERS = [
   {
     id: 'abstract-img-bluesoft',
     label: 'Soft Blue',
-    occasions: ['Abstract', 'Sympathy', 'New milestone', 'Hanukkah'],
+    occasions: ['Abstract', 'Sympathy', 'Hanukkah', 'Congratulations'],
     category: 'classic',
     theme: 'twilight',
     image: 'abstract-bluesoft.png',
@@ -3717,7 +3735,7 @@ const CARD_HEADERS = [
   {
     id: 'toy-img-stars',
     label: 'Stars',
-    occasions: ['Thinking of you', 'New milestone', 'Hanukkah'],
+    occasions: ['Thinking of you', 'Hanukkah', 'Congratulations'],
     category: 'classic',
     theme: 'twilight',
     image: 'thinkingofyou-stars.png',
@@ -3930,7 +3948,7 @@ const CARD_HEADERS = [
   {
     id: 'grad-img-fun',
     label: 'Garden Stars',
-    occasions: ['Graduation', 'New milestone', 'Thank you', 'Congratulations'],
+    occasions: ['Graduation', 'Thank you', 'Congratulations'],
     category: 'fun',
     theme: 'sage',
     image: 'graduation-fun.png',
@@ -3942,7 +3960,7 @@ const CARD_HEADERS = [
   {
     id: 'grad-img-fun2',
     label: 'Confetti',
-    occasions: ['Graduation', 'Congratulations', 'New milestone'],
+    occasions: ['Graduation', 'Congratulations'],
     category: 'fun',
     theme: 'twilight',
     image: 'graduation-fun2.png',
@@ -4139,7 +4157,7 @@ const CARD_HEADERS = [
   {
     id: 'getwell-img-sunset',
     label: 'Sunrise Horizon',
-    occasions: ['Get well', 'New milestone', 'Apology'],
+    occasions: ['Get well', 'Apology', 'Congratulations'],
     category: 'classic',
     theme: 'warm',
     image: 'getwell-sunset.png',
@@ -4976,7 +4994,7 @@ const CARD_HEADERS = [
   {
     id: 'milestone-classic-1',
     label: 'Milestone',
-    occasions: ["New milestone", "Other"],
+    occasions: ["Other"],
     category: 'classic',
     theme: 'gold',
     render(w, h) {
@@ -5007,7 +5025,7 @@ const CARD_HEADERS = [
   {
     id: 'milestone-fun-1',
     label: 'Next Chapter',
-    occasions: ["New milestone", "Other"],
+    occasions: ["Other"],
     category: 'fun',
     theme: 'twilight',
     render(w, h) {

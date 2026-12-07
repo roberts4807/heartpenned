@@ -190,6 +190,10 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 .d-btn-sub{font-size:12px;color:#888;}
 .reminder-btn{width:100%;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:#F4F6FA;border:0.5px solid #D0D8E8;border-radius:8px;cursor:pointer;font-family:'Inter',sans-serif;transition:all 0.15s;margin-bottom:8px;}
 .reminder-btn:hover{border-color:#2A4A80;}
+.soon-panel{padding:1rem;background:#F4F6FA;border:1px solid #D0D8E8;border-radius:10px;text-align:center;font-family:'Inter',sans-serif;}
+.soon-q{font-size:14px;color:#0A1A2A;line-height:1.5;margin-bottom:0.75rem;}
+.soon-chips{justify-content:center;}
+.soon-thanks{font-size:13px;color:#2A7A4A;font-weight:500;margin-top:0.6rem;}
 .reminder-text{font-size:13px;color:#0A1A2A;}
 .reminder-sub{font-size:12px;color:#888;margin-top:2px;}
 .back-start{font-size:13px;color:#888;text-decoration:underline;cursor:pointer;text-underline-offset:2px;display:inline-block;margin-top:0.5rem;}
@@ -829,7 +833,7 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
     <div class="del-grid">
       <div class="d-btn" id="dbtn-digital" onclick="handleDel('digital')"><div class="d-btn-title">Send digitally</div><div class="d-btn-sub">Email or text</div></div>
       <div class="d-btn" onclick="handleDel('print')"><div class="d-btn-title">Print at home</div><div class="d-btn-sub">Download as PDF</div></div>
-      <div class="d-btn" onclick="gtag('event', 'mail_it_click', {'event_category': 'delivery', 'event_label': 'Mail it - Coming Soon'}); handleDel('mail')"><div class="d-btn-title">Mail it</div><div class="d-btn-sub">We print and send it</div></div>
+      <div class="d-btn" id="dbtn-mail" onclick="gtag('event', 'mail_it_click', {'event_category': 'delivery', 'event_label': 'Mail it - Coming Soon'}); handleDel('mail')"><div class="d-btn-title">Mail it</div><div class="d-btn-sub">Coming soon</div></div>
       <div class="d-btn" id="dbtn-copytext" onclick="handleDel('copytext')"><div class="d-btn-title">Copy text</div><div class="d-btn-sub">Paste anywhere</div></div>
     </div>
 
@@ -880,6 +884,12 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
       <button id="copy-btn" onclick="copyCard()" style="width:100%;padding:0.85rem;background:#1A3A6A;color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;letter-spacing:0.02em;font-family:'Inter',sans-serif;">Copy text to clipboard</button>
       <div id="copy-confirm" style="display:none;text-align:center;margin-top:0.6rem;font-size:13px;color:#2A7A4A;font-weight:500;">&#10003; Copied!</div>
     </div>
+    <!-- Mail it: not built yet; asks whether they'd use it (Google Analytics only, nothing saved) -->
+    <div id="mail-panel" class="soon-panel" style="display:none;margin-top:1.25rem;">
+      <div class="soon-q"><strong>Coming soon.</strong> We'd print your card and mail it for you. Would you use it?</div>
+      <div class="chips soon-chips"><div class="chip" data-val="yes" onclick="soonAnswer('mail_it',this)">Yes</div><div class="chip" data-val="no" onclick="soonAnswer('mail_it',this)">No</div><div class="chip" data-val="maybe" onclick="soonAnswer('mail_it',this)">Maybe</div></div>
+      <div class="soon-thanks" style="display:none;">Thanks, that helps us decide what to build next.</div>
+    </div>
     <!-- Print at Home panel -->
     <div id="print-panel" style="display:none;">
       <div class="print-panel">
@@ -889,9 +899,9 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
       </div>
     </div>
 
-    <!-- Feedback prompt (testing) — appears after the card is sent, printed, shared, or copied -->
+    <!-- Feedback prompt ("How did it go?") — appears after the card is sent, printed, shared, or copied -->
     <div id="feedback-prompt" style="display:none;margin-top:1.5rem;padding:1.1rem 1.25rem;background:#FFF8EE;border:1px solid #EBD9B8;border-radius:12px;text-align:center;">
-      <div style="font-size:15px;font-weight:600;color:#0A1A2A;margin-bottom:4px;font-family:'Inter',sans-serif;">You're one of our first testers</div>
+      <div style="font-size:15px;font-weight:600;color:#0A1A2A;margin-bottom:4px;font-family:'Inter',sans-serif;">How did it go?</div>
       <div style="font-size:13px;color:#5A6A7A;margin-bottom:0.85rem;font-family:'Inter',sans-serif;">Tell us what worked and what didn't. Under a minute.</div>
       <button onclick="openFeedback()" style="padding:0.7rem 1.4rem;background:#1A3A6A;color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;">Give feedback</button>
       <div id="feedback-inline" style="display:none;margin-top:0.85rem;text-align:left;"></div>
@@ -919,24 +929,14 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 
     <div style="font-size:11px;color:#888;text-transform:uppercase;letter-spacing:0.06em;margin-top:1.5rem;margin-bottom:0.75rem;">What's next?</div>
     <div class="reminder-btn" id="reminder-btn-row" onclick="handleDel('reminder')">
-      <div><div class="reminder-text">Save and get a reminder next year</div><div class="reminder-sub">We'll remind you when this occasion comes around again</div></div>
+      <div><div class="reminder-text">Get a reminder next year</div><div class="reminder-sub">Coming soon</div></div>
       <div style="color:#888;font-size:18px;">→</div>
     </div>
-    <div id="reminder-form" style="display:none;margin-top:0.75rem;padding:1rem;background:#F4F6FA;border:1px solid #D0D8E8;border-radius:10px;">
-      <div style="font-size:12px;color:#888;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.75rem;">Set your reminder</div>
-      <input type="email" id="reminder-email" class="email-field" placeholder="Your email address" style="width:100%;box-sizing:border-box;margin-bottom:8px;" />
-      <div style="margin-bottom:8px;">
-        <div style="font-size:12px;color:#888;margin-bottom:4px;">Date of occasion</div>
-        <input type="date" id="occasion-date" class="email-field" style="width:100%;box-sizing:border-box;cursor:pointer;color:#0A1A2A;background:#fff;" />
-      </div>
-      <div style="margin-bottom:8px;">
-        <div style="font-size:12px;color:#888;margin-bottom:4px;">When should we remind you?</div>
-        <input type="date" id="reminder-date" class="email-field" style="width:100%;box-sizing:border-box;cursor:pointer;color:#0A1A2A;background:#fff;" />
-      </div>
-      <div style="display:flex;gap:8px;margin-top:4px;">
-        <button class="btn-send-email" id="btn-set-reminder" onclick="setReminder()" style="flex:1;">Remind me</button>
-      </div>
-      <div id="reminder-status" style="margin-top:8px;font-size:13px;min-height:18px;"></div>
+    <!-- Reminders: not built yet (nothing is saved or sent); asks whether they'd use it. setReminder() and api/remind.js are kept for later. -->
+    <div id="reminder-form" class="soon-panel" style="display:none;margin-top:0.75rem;">
+      <div class="soon-q"><strong>Coming soon.</strong> Would you use this feature?</div>
+      <div class="chips soon-chips"><div class="chip" data-val="yes" onclick="soonAnswer('reminder',this)">Yes</div><div class="chip" data-val="no" onclick="soonAnswer('reminder',this)">No</div><div class="chip" data-val="maybe" onclick="soonAnswer('reminder',this)">Maybe</div></div>
+      <div class="soon-thanks" style="display:none;">Thanks, that helps us decide what to build next.</div>
     </div>
 
     <!-- Gift card row -->
@@ -2329,6 +2329,9 @@ function showSendOptions(){
   document.getElementById('digital-panel').style.display = 'none';
   document.getElementById('print-panel').style.display = 'none';
   const ctp=document.getElementById('copytext-panel'); if(ctp) ctp.style.display='none';
+  const mp=document.getElementById('mail-panel'); if(mp) mp.style.display='none';
+  document.querySelectorAll('.soon-panel .chip').forEach(c=>c.classList.remove('selected'));
+  document.querySelectorAll('.soon-thanks').forEach(t=>t.style.display='none');
   document.querySelectorAll('.d-btn').forEach(b => b.classList.remove('active'));
   const fb=document.getElementById('feedback-prompt'); if(fb) fb.style.display='none';
   const fbi=document.getElementById('feedback-inline'); if(fbi) fbi.style.display='none';
@@ -2716,6 +2719,7 @@ function handleDel(type){
     const panel=document.getElementById('digital-panel');
     const isOpen=panel.style.display==='block';
     document.getElementById('print-panel').style.display='none';
+    ['copytext-panel','mail-panel'].forEach(p=>{const el=document.getElementById(p);if(el)el.style.display='none';});
     if(isOpen){
       panel.style.display='none';
     } else {
@@ -2730,6 +2734,7 @@ function handleDel(type){
     const pp=document.getElementById('print-panel');
     const isOpen=pp.style.display==='block';
     document.getElementById('digital-panel').style.display='none';
+    ['copytext-panel','mail-panel'].forEach(p=>{const el=document.getElementById(p);if(el)el.style.display='none';});
     pp.style.display=isOpen?'none':'block';
     if(!isOpen) openPrintPanel();
   } else if(type==='text'){
@@ -2739,8 +2744,20 @@ function handleDel(type){
     document.getElementById('print-panel').style.display='none';
     tp.style.display=isOpen?'none':'block';
     if(!isOpen) openTextPanel();
-  } else if(type==='mail'){
-    alert('Mailing physical cards is coming soon to Heartpenned.');
+  } else if(type==='mail' || type==='copytext'){
+    const id=type==='mail'?'mail-panel':'copytext-panel';
+    const panel=document.getElementById(id);
+    const isOpen=panel.style.display==='block';
+    ['digital-panel','print-panel','copytext-panel','mail-panel'].forEach(p=>{const el=document.getElementById(p);if(el)el.style.display='none';});
+    if(!isOpen){
+      panel.style.display='block';
+      document.getElementById(type==='mail'?'dbtn-mail':'dbtn-copytext').classList.add('active');
+      if(type==='copytext'){
+        document.getElementById('copy-box').value=currentCardText;
+        document.getElementById('copy-confirm').style.display='none';
+        document.getElementById('copy-btn').textContent='Copy text to clipboard';
+      }
+    }
   } else if(type==='gift'){
     const gp=document.getElementById('gift-panel');
     const gb=document.getElementById('gift-btn-row');
@@ -2753,8 +2770,16 @@ function handleDel(type){
     const isOpen=rf.style.display==='block';
     rf.style.display=isOpen?'none':'block';
     if(rb) rb.style.borderColor=isOpen?'#D0D8E8':'#2A4A80';
-    if(!isOpen) document.getElementById('reminder-email').focus();
+    if(!isOpen && window.gtag) gtag('event','reminder_click',{event_category:'delivery',event_label:'Reminder - Coming Soon'});
   }
+}
+
+// "Coming soon" features (Mail it, reminders): Yes / No / Maybe goes to Google Analytics only.
+function soonAnswer(feature,el){
+  const box=el.closest('.soon-panel');
+  box.querySelectorAll('.chip').forEach(c=>c.classList.toggle('selected',c===el));
+  box.querySelector('.soon-thanks').style.display='block';
+  if(window.gtag) gtag('event',feature+'_interest',{event_category:'delivery',event_label:el.dataset.val});
 }
 
 function copyCard(){

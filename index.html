@@ -21,7 +21,7 @@
   })();
 </script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500;600&family=Dancing+Script:wght@500&display=swap');
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 .app{min-height:600px;}
@@ -101,6 +101,11 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 .card-header-zone{margin:-2rem -1.75rem 1.5rem;overflow:hidden;border-radius:14px 14px 0 0;aspect-ratio:3/1;height:auto;}
 .card-header-zone > div,.card-header-zone > svg{width:100% !important;height:100% !important;}
 .card-corner{position:absolute;opacity:0.15;}
+.card-surface.is-elegant .card-header-zone{margin-bottom:0.5rem;}
+.card-surface.is-framed .card-mark{bottom:20px;right:26px;}
+.el-dots{display:flex;flex-wrap:wrap;gap:10px;margin:0.2rem 0 0.5rem;}
+.el-dot{width:30px;height:30px;border-radius:50%;border:3px solid;cursor:pointer;padding:0;box-shadow:0 1px 3px rgba(0,0,0,0.12);}
+.el-dot.selected{box-shadow:0 0 0 2px #fff,0 0 0 4px #1A3A6A;}
 .card-text{font-family:'Playfair Display',serif;font-size:16px;line-height:1.95;color:#1A2A3A;white-space:pre-wrap;position:relative;z-index:1;}
 .swatch-row{display:flex;gap:8px;justify-content:center;margin-bottom:1.1rem;flex-wrap:wrap;}
 .swatch{width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all 0.15s;flex-shrink:0;}
@@ -185,6 +190,10 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 .d-btn-sub{font-size:12px;color:#888;}
 .reminder-btn{width:100%;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:#F4F6FA;border:0.5px solid #D0D8E8;border-radius:8px;cursor:pointer;font-family:'Inter',sans-serif;transition:all 0.15s;margin-bottom:8px;}
 .reminder-btn:hover{border-color:#2A4A80;}
+.soon-panel{padding:1rem;background:#F4F6FA;border:1px solid #D0D8E8;border-radius:10px;text-align:center;font-family:'Inter',sans-serif;}
+.soon-q{font-size:14px;color:#0A1A2A;line-height:1.5;margin-bottom:0.75rem;}
+.soon-chips{justify-content:center;}
+.soon-thanks{font-size:13px;color:#2A7A4A;font-weight:500;margin-top:0.6rem;}
 .reminder-text{font-size:13px;color:#0A1A2A;}
 .reminder-sub{font-size:12px;color:#888;margin-top:2px;}
 .back-start{font-size:13px;color:#888;text-decoration:underline;cursor:pointer;text-underline-offset:2px;display:inline-block;margin-top:0.5rem;}
@@ -274,6 +283,12 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 
 /* ── Print panel ─────────────────────────────────────── */
 .print-panel{margin-top:1.25rem;background:#F4F6FA;border:1px solid #D0D8E8;border-radius:12px;padding:1.25rem;}
+.print-chips{margin-bottom:0.35rem;}
+.print-sub{font-size:12.5px;color:#5A6A7A;line-height:1.5;font-family:'Inter',sans-serif;}
+.fold-prev{display:flex;gap:10px;padding:10px;background:#EEF1F6;}
+.fold-prev figure{flex:1;margin:0;text-align:center;}
+.fold-prev canvas{width:100%;height:auto;display:block;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,0.15);}
+.fold-prev figcaption{font-size:11px;color:#888;margin-top:6px;font-family:'Inter',sans-serif;text-transform:uppercase;letter-spacing:0.05em;}
 .print-panel-label{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.85rem;}
 .header-category-tabs{display:flex;gap:6px;margin-bottom:0.85rem;}
 .hcat-tab{padding:5px 16px;border:0.5px solid #C0CCE0;border-radius:20px;font-size:12px;color:#3A4A5A;cursor:pointer;background:white;transition:all 0.15s;font-family:'Inter',sans-serif;}
@@ -597,6 +612,7 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
         <div class="gq-title" onclick="gqOpen(1)">1. What's a memory with them that stuck with you?</div>
         <div class="gq-body">
           <textarea class="text-input" id="t10a" rows="2" placeholder="e.g. The night they drove four hours to help me move." oninput="updateDetails()"></textarea><textarea class="text-input" id="t10b" rows="2" placeholder="e.g. The night they drove four hours to help me move." oninput="updateDetails()" style="display:none;margin-top:8px;"></textarea><textarea class="text-input" id="t10c" rows="2" placeholder="e.g. The night they drove four hours to help me move." oninput="updateDetails()" style="display:none;margin-top:8px;"></textarea>
+          <div class="why-row" id="cg-when-row" style="display:none;"><div class="why-q">Has it happened yet? <span class="opt-tag">optional</span></div><div class="chips" id="qc-cgwhen"><div class="chip" data-val="happened" onclick="pickCgWhen(this)">It just happened</div><div class="chip" data-val="coming" onclick="pickCgWhen(this)">It's coming up</div></div></div>
           <div class="why-row" id="why-row-1" style="display:none;"><div class="why-q">Why does it stand out to you? <span class="opt-tag">optional</span></div><input class="text-input" id="t-why-1" type="text" maxlength="200" placeholder="e.g. Some of the best conversations of my life." oninput="updateDetails()" autocomplete="off" style="width:100%;box-sizing:border-box;"></div>
           <div class="gq-row"><div><span class="gq-add" id="gq-add-1" onclick="addMore(1)">+ Add another memory</span></div><div class="gq-btns"><span class="skip-link" onclick="gqAdvance(1,true)">Skip</span><button class="btn-next gq-next" onclick="gqAdvance(1)">Next</button></div></div>
         </div>
@@ -789,6 +805,7 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
       <div class="print-panel-label" id="del-design-top">Card Design</div>
       <div class="header-category-tabs">
         <div class="hcat-tab active" id="delcat-suggested" onclick="switchDeliveryStyle('suggested')">Suggested</div>
+        <div class="hcat-tab" id="delcat-elegant" onclick="switchDeliveryStyle('elegant')">Elegant</div>
         <div class="hcat-tab" id="delcat-browseall" onclick="switchDeliveryStyle('browseall')">Browse All</div>
         <div class="hcat-tab" id="delcat-color" onclick="switchDeliveryStyle('color')">Color</div>
       </div>
@@ -822,8 +839,8 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
     <!-- 2x2 delivery grid -->
     <div class="del-grid">
       <div class="d-btn" id="dbtn-digital" onclick="handleDel('digital')"><div class="d-btn-title">Send digitally</div><div class="d-btn-sub">Email or text</div></div>
-      <div class="d-btn" onclick="handleDel('print')"><div class="d-btn-title">Print at home</div><div class="d-btn-sub">Download as PDF</div></div>
-      <div class="d-btn" onclick="gtag('event', 'mail_it_click', {'event_category': 'delivery', 'event_label': 'Mail it - Coming Soon'}); handleDel('mail')"><div class="d-btn-title">Mail it</div><div class="d-btn-sub">We print and send it</div></div>
+      <div class="d-btn" onclick="handleDel('print')"><div class="d-btn-title">Print at home</div><div class="d-btn-sub">PDF, white background</div></div>
+      <div class="d-btn" id="dbtn-mail" onclick="gtag('event', 'mail_it_click', {'event_category': 'delivery', 'event_label': 'Mail it - Coming Soon'}); handleDel('mail')"><div class="d-btn-title">Mail it</div><div class="d-btn-sub">Coming soon</div></div>
       <div class="d-btn" id="dbtn-copytext" onclick="handleDel('copytext')"><div class="d-btn-title">Copy text</div><div class="d-btn-sub">Paste anywhere</div></div>
     </div>
 
@@ -874,18 +891,39 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
       <button id="copy-btn" onclick="copyCard()" style="width:100%;padding:0.85rem;background:#1A3A6A;color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;letter-spacing:0.02em;font-family:'Inter',sans-serif;">Copy text to clipboard</button>
       <div id="copy-confirm" style="display:none;text-align:center;margin-top:0.6rem;font-size:13px;color:#2A7A4A;font-weight:500;">&#10003; Copied!</div>
     </div>
+    <!-- Mail it: not built yet; asks whether they'd use it (Google Analytics only, nothing saved) -->
+    <div id="mail-panel" class="soon-panel" style="display:none;margin-top:1.25rem;">
+      <div class="soon-q"><strong>Coming soon.</strong> We'd print your card and mail it for you. Would you use it?</div>
+      <div class="chips soon-chips"><div class="chip" data-val="yes" onclick="soonAnswer('mail_it',this)">Yes</div><div class="chip" data-val="no" onclick="soonAnswer('mail_it',this)">No</div><div class="chip" data-val="maybe" onclick="soonAnswer('mail_it',this)">Maybe</div></div>
+      <div class="soon-thanks" style="display:none;">Thanks, that helps us decide what to build next.</div>
+    </div>
     <!-- Print at Home panel -->
     <div id="print-panel" style="display:none;">
       <div class="print-panel">
-        <div class="print-panel-label">Preview</div>
+        <div class="print-panel-label">Card style</div>
+        <div class="chips print-chips" id="print-style-chips">
+          <div class="chip selected" data-val="folded" onclick="pickPrintStyle('folded')">Folded card</div>
+          <div class="chip" data-val="full" onclick="pickPrintStyle('full')">Full page</div>
+        </div>
+        <div class="print-sub" id="print-style-sub">A 4¼ × 5½ card from one sheet. Fits a standard A2 envelope.</div>
+        <div id="print-font-row">
+          <div class="print-panel-label" style="margin-top:0.9rem;">Message</div>
+          <div class="chips print-chips" id="print-font-chips">
+            <div class="chip" data-val="cursive" onclick="pickPrintFont('cursive')" style="font-family:'Dancing Script',cursive;font-size:17px;">Cursive</div>
+            <div class="chip" data-val="print" onclick="pickPrintFont('print')" style="font-family:'Playfair Display',Georgia,serif;">Print</div>
+          </div>
+        </div>
+        <div class="print-panel-label" style="margin-top:0.9rem;">Preview</div>
         <div class="print-preview-wrap" id="print-preview"></div>
+        <div class="print-sub" id="print-long-note" style="display:none;margin:-0.4rem 0 0.8rem;">Your message is long, so it's in print to fit nicely.</div>
         <button class="btn-download-pdf" id="btn-download-pdf" onclick="downloadPDF()">Download PDF</button>
+        <div class="print-sub" id="print-fold-tip" style="margin-top:0.75rem;">Print on one side at <b>Actual size</b> (100%). Fold in half top to bottom, printed side out, then in half again so the front is on the outside.</div>
       </div>
     </div>
 
-    <!-- Feedback prompt (testing) — appears after the card is sent, printed, shared, or copied -->
+    <!-- Feedback prompt ("How did it go?") — appears after the card is sent, printed, shared, or copied -->
     <div id="feedback-prompt" style="display:none;margin-top:1.5rem;padding:1.1rem 1.25rem;background:#FFF8EE;border:1px solid #EBD9B8;border-radius:12px;text-align:center;">
-      <div style="font-size:15px;font-weight:600;color:#0A1A2A;margin-bottom:4px;font-family:'Inter',sans-serif;">You're one of our first testers</div>
+      <div style="font-size:15px;font-weight:600;color:#0A1A2A;margin-bottom:4px;font-family:'Inter',sans-serif;">How did it go?</div>
       <div style="font-size:13px;color:#5A6A7A;margin-bottom:0.85rem;font-family:'Inter',sans-serif;">Tell us what worked and what didn't. Under a minute.</div>
       <button onclick="openFeedback()" style="padding:0.7rem 1.4rem;background:#1A3A6A;color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;">Give feedback</button>
       <div id="feedback-inline" style="display:none;margin-top:0.85rem;text-align:left;"></div>
@@ -913,24 +951,14 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 
     <div style="font-size:11px;color:#888;text-transform:uppercase;letter-spacing:0.06em;margin-top:1.5rem;margin-bottom:0.75rem;">What's next?</div>
     <div class="reminder-btn" id="reminder-btn-row" onclick="handleDel('reminder')">
-      <div><div class="reminder-text">Save and get a reminder next year</div><div class="reminder-sub">We'll remind you when this occasion comes around again</div></div>
+      <div><div class="reminder-text">Get a reminder next year</div><div class="reminder-sub">Coming soon</div></div>
       <div style="color:#888;font-size:18px;">→</div>
     </div>
-    <div id="reminder-form" style="display:none;margin-top:0.75rem;padding:1rem;background:#F4F6FA;border:1px solid #D0D8E8;border-radius:10px;">
-      <div style="font-size:12px;color:#888;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.75rem;">Set your reminder</div>
-      <input type="email" id="reminder-email" class="email-field" placeholder="Your email address" style="width:100%;box-sizing:border-box;margin-bottom:8px;" />
-      <div style="margin-bottom:8px;">
-        <div style="font-size:12px;color:#888;margin-bottom:4px;">Date of occasion</div>
-        <input type="date" id="occasion-date" class="email-field" style="width:100%;box-sizing:border-box;cursor:pointer;color:#0A1A2A;background:#fff;" />
-      </div>
-      <div style="margin-bottom:8px;">
-        <div style="font-size:12px;color:#888;margin-bottom:4px;">When should we remind you?</div>
-        <input type="date" id="reminder-date" class="email-field" style="width:100%;box-sizing:border-box;cursor:pointer;color:#0A1A2A;background:#fff;" />
-      </div>
-      <div style="display:flex;gap:8px;margin-top:4px;">
-        <button class="btn-send-email" id="btn-set-reminder" onclick="setReminder()" style="flex:1;">Remind me</button>
-      </div>
-      <div id="reminder-status" style="margin-top:8px;font-size:13px;min-height:18px;"></div>
+    <!-- Reminders: not built yet (nothing is saved or sent); asks whether they'd use it. setReminder() and api/remind.js are kept for later. -->
+    <div id="reminder-form" class="soon-panel" style="display:none;margin-top:0.75rem;">
+      <div class="soon-q"><strong>Coming soon.</strong> Would you use this feature?</div>
+      <div class="chips soon-chips"><div class="chip" data-val="yes" onclick="soonAnswer('reminder',this)">Yes</div><div class="chip" data-val="no" onclick="soonAnswer('reminder',this)">No</div><div class="chip" data-val="maybe" onclick="soonAnswer('reminder',this)">Maybe</div></div>
+      <div class="soon-thanks" style="display:none;">Thanks, that helps us decide what to build next.</div>
     </div>
 
     <!-- Gift card row -->
@@ -1024,6 +1052,9 @@ function applyDefaultHeader(occ) {
     const bodyBg = getHeaderBodyBg(header);
     const delSurface = document.querySelector('#screen-style .card-surface');
     if (delSurface) delSurface.style.background = bodyBg;
+    setFrame(delSurface, header);
+    elColor = null;
+    printStyle = 'folded'; printFont = null;
     activeTheme = header.theme;
   });
 }
@@ -1129,14 +1160,17 @@ const GQ_TEXT={
   // Thinking of you: the first two questions follow "What's behind it?" (hard time has its own page).
   'just because':{1:['1. What made you think of them?','e.g. I drove past our old coffee shop.'],2:['2. What do you want them to know?',"e.g. I'm always in your corner."]},
   'missing them':{1:['1. What do you miss most about them?','e.g. Our Sunday phone calls.'],2:['2. A memory with them you think about?','e.g. Late nights on the porch talking about everything.']},
-  'big change':{1:["1. What's changing for them?","e.g. They're moving to Denver for a new job."],2:['2. What do you hope for them?','e.g. That it starts to feel like home quickly.']}
+  'big change':{1:["1. What's changing for them?","e.g. They're moving to Denver for a new job."],2:['2. What do you hope for them?','e.g. That it starts to feel like home quickly.']},
+  // Congratulations: question 1 also asks "Has it happened yet?" (#cg-when-row, A.congratsWhen).
+  congrats:{1:['1. What are you congratulating them on?','e.g. Retiring after 30 years with the company.'],2:['2. Why is this significant for them?','e.g. He worked toward this his whole career.']}
 };
 // Thinking of you reasons that get their own first two questions.
 function tyQuestionsKey(){ return A.occasion==='Thinking of you' && ['just because','missing them','big change'].includes(A.tyReason) ? A.tyReason : ''; }
 const GQ_SUB={regular:'Anything you share here may go into the card. Skip whatever you\'d rather leave out.',thanksgiving:'Share as much or as little as you like. Skip them all and we\'ll write a warm, general Thanksgiving card.'};
 function setDetailQuestions(){
-  const ty=A.occasion==='Thank you', tg=A.occasion==='Thanksgiving', tk=tyQuestionsKey();
-  const t=GQ_TEXT[ty?'thanks':(tg?'thanksgiving':(tk||'regular'))];
+  const ty=A.occasion==='Thank you', tg=A.occasion==='Thanksgiving', tk=tyQuestionsKey(), cg=A.occasion==='Congratulations';
+  const t=GQ_TEXT[ty?'thanks':(tg?'thanksgiving':(cg?'congrats':(tk||'regular')))];
+  const cgRow=document.getElementById('cg-when-row');if(cgRow)cgRow.style.display=cg?'':'none';
   const sub=document.getElementById('q10-sub');if(sub)sub.textContent=GQ_SUB[tg?'thanksgiving':'regular'];
   // Life change asks "What's changing for them?" first, so question 4 becomes a general catch-all.
   const q4=tk==='big change'?'4. Anything else to include?':'4. Anything going on in their life right now to include?';
@@ -1147,7 +1181,7 @@ function setDetailQuestions(){
     box.querySelector('.gq-title').textContent=t[i][0];
     const ids=GQ_IDS[i];
     // Thank you takes one answer for each question; Thanksgiving takes up to three things it is thankful for, then one answer.
-    const single=ty||!!tk||(tg&&i===2);
+    const single=ty||cg||!!tk||(tg&&i===2);
     document.getElementById(ids[0]).placeholder=t[i][1];
     ids.slice(1).forEach(id=>{const el=document.getElementById(id);if(single)el.style.display='none';else if(el.value.trim())el.style.display='block';});
     const add=document.getElementById('gq-add-'+i);
@@ -1378,7 +1412,7 @@ function wrapCardLines(ctx, text, maxW) {
 
 async function renderCardImageBlob() {
   const W = 1200, PAD = 90, FONT = 42, LINE_H = 74, FOOTER_H = 130;
-  const header = CARD_HEADERS.find(h => h.id === activeHeaderId);
+  const header = findHeader(activeHeaderId);
   const HEADER_H = header ? 400 : 0;
 
   let bodyBg;
@@ -1398,7 +1432,9 @@ async function renderCardImageBlob() {
   measure.font = FONT + 'px "Playfair Display", Georgia, serif';
   const lines = wrapCardLines(measure, currentCardText || '', W - PAD * 2);
   const textH = lines.reduce((sum, l) => sum + (l ? LINE_H : LINE_H * 0.6), 0);
-  const H = Math.round(HEADER_H + PAD + textH + PAD * 0.5 + FOOTER_H);
+  const TOP_GAP = header && header.elegant ? -40 : PAD;   // Elegant tops have empty space at the bottom; start the text just under the ornament
+  const FRAME_PAD = header && header.frame ? 50 : 0;              // keeps the footer inside the frame
+  const H = Math.round(HEADER_H + TOP_GAP + textH + PAD * 0.5 + FOOTER_H + FRAME_PAD);
 
   const canvas = document.createElement('canvas');
   canvas.width = W;
@@ -1410,7 +1446,7 @@ async function renderCardImageBlob() {
   if (header) {
     try {
       const src = header.image
-        ? '/public/headers/' + header.image
+        ? headerImgSrc(header)
         : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(header.render(W, HEADER_H));
       const img = await loadCardImg(src);
       drawImageCover(ctx, img, 0, 0, W, HEADER_H);
@@ -1419,13 +1455,15 @@ async function renderCardImageBlob() {
 
   ctx.font = measure.font;
   ctx.fillStyle = '#1A2A3A';
-  let y = HEADER_H + PAD + FONT;
+  let y = HEADER_H + TOP_GAP + FONT;
   lines.forEach(l => {
     if (l) { ctx.fillText(l, PAD, y); y += LINE_H; }
     else { y += LINE_H * 0.6; }
   });
 
-  const footerTop = H - FOOTER_H;
+  if (header && header.frame) drawFrameCanvas(ctx, header.frame, 0, 0, W, H, W / 330);
+
+  const footerTop = H - FOOTER_H - FRAME_PAD;
   ctx.strokeStyle = 'rgba(122,156,192,0.45)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
@@ -1612,6 +1650,13 @@ function updateDetails(){
     if(A.misc)A.classic=false;
     return;
   }
+  if(A.occasion==='Congratulations'){
+    const c=_val('t10a'),w=_val('t-quality'),m=_val('t-meaning'),n=_val('t-news');
+    A.memory='';
+    A.misc=[c?'What the sender is congratulating them on: '+c:'',w?'Why it is significant for them: '+w:'',m?'What they mean to the sender: '+m:'',n?'What is going on in their life right now: '+n:''].filter(Boolean).join('. ');
+    if(A.misc)A.classic=false;
+    return;
+  }
   if(A.occasion==='Thanksgiving'){
     const th=_vals(1).join(' / '),d=_val('t-quality'),m=_val('t-meaning'),n=_val('t-news');
     A.memory='';
@@ -1639,8 +1684,15 @@ function updateDetails(){
 }
 // "Why does it stand out to you?" shows under the memory question once a memory is typed:
 // question 1 on the regular flow, question 2 on Thinking of you > Missing them.
+// Congratulations: "Has it happened yet?" (choose one; tap again to clear). Kept even if they keep it classic.
+function pickCgWhen(el){
+  const on=!el.classList.contains('selected');
+  document.querySelectorAll('#qc-cgwhen .chip').forEach(c=>c.classList.remove('selected'));
+  if(on)el.classList.add('selected');
+  A.congratsWhen=on?el.dataset.val:'';
+}
 function whyQuestion(){
-  if(A.occasion==='Thank you'||A.occasion==='Thanksgiving')return 0;
+  if(A.occasion==='Thank you'||A.occasion==='Thanksgiving'||A.occasion==='Congratulations')return 0;
   const tk=tyQuestionsKey();
   return tk==='missing them'?2:(tk?0:1);
 }
@@ -1716,9 +1768,10 @@ function detailsNext(){
 }
 // Open-and-sign chips. Tapping any chip shows its box (always editable), so most people never type.
 // Greeting: "Dear NAME," and "NAME," (only when a name was given), Nickname (called Name when none was given), None.
-// Sign-off: From, / Love, / Sincerely, / Just my name / None; switching keeps the typed name.
+// Sign-off: From, / Love, / Sincerely, / All the best, / Just my name / Type in; switching keeps the typed name.
+// Type in opens an empty box; left empty, the card has no sign-off (no "isn't signed" pop-up).
 var greetPick='', signPick='';
-const SIGN_WORDS=['From,','Love,','Sincerely,'];
+const SIGN_WORDS=['From,','Love,','Sincerely,','All the best,'];
 function makeChip(val, onTap){
   const c=document.createElement('div');
   c.className='chip'; c.dataset.val=val; c.textContent=val.replace(/,$/,''); c.onclick=onTap;
@@ -1775,21 +1828,21 @@ function buildSignChips(){
   wrap.innerHTML='';
   SIGN_WORDS.forEach(function(w){ wrap.appendChild(makeChip(w,function(){pickSign(w);})); });
   wrap.appendChild(makeChip('Just my name',function(){pickSign('name');}));
-  wrap.appendChild(makeChip('None',function(){pickSign('none');}));
+  wrap.appendChild(makeChip('Type in',function(){pickSign('type');}));
   const box=document.getElementById('t-signoff');
   if(signPick||box.value.trim()) box.style.display='block'; else box.style.display='none';
   markSignChips();
 }
 function pickSign(kind){
   const box=document.getElementById('t-signoff');
-  const name=kind==='none'?'':signNamePart(box.value);
+  const name=kind==='type'?'':signNamePart(box.value);
   signPick=kind;
-  if(kind==='none') box.value='';
+  if(kind==='type') box.value='';
   else if(kind==='name') box.value=name;
   else box.value=kind+' '+name;
-  box.placeholder=kind==='name'?'Your name':kind==='none'?'Leave empty, or type your own':'e.g. Love, Mom';
+  box.placeholder=kind==='name'?'Your name':kind==='type'?'Type your own, or leave it empty':'e.g. Love, Mom';
   A.signoff=box.value.trim();
-  showBox('t-signoff', kind!=='none');
+  showBox('t-signoff', true);
   markSignChips();
 }
 function markSignChips(){
@@ -1798,13 +1851,13 @@ function markSignChips(){
     const v=c.dataset.val; let on=false;
     if(SIGN_WORDS.includes(v)) on=!!cur&&cur.startsWith(v.toLowerCase());
     else if(v==='Just my name') on=signPick==='name'&&!SIGN_WORDS.some(function(w){return cur.startsWith(w.toLowerCase());});
-    else if(v==='None') on=signPick==='none'&&!cur;
+    else if(v==='Type in') on=signPick==='type'&&!SIGN_WORDS.some(function(w){return cur.startsWith(w.toLowerCase());});
     c.classList.toggle('selected',on);
   });
 }
 // Before writing: if the greeting or sign-off is blank, ask once whether that's OK.
 function finishCheck(){
-  const needGreet=!A.opening&&greetPick!=='none', needSign=!A.signoff&&signPick!=='none';
+  const needGreet=!A.opening&&greetPick!=='none', needSign=!A.signoff&&signPick!=='type';
   if(!needGreet&&!needSign){submitCard();return;}
   document.getElementById('fm-greet').style.display=needGreet?'block':'none';
   document.getElementById('fm-sign').style.display=needSign?'block':'none';
@@ -1898,7 +1951,7 @@ document.getElementById('qc-rage')?.querySelectorAll('.chip').forEach(chip=>chip
 // before their date until SEASON_AFTER days after (for late senders); otherwise they sit under "More occasions".
 const SEASON_BEFORE=60, SEASON_AFTER=7;
 const OCC_ALWAYS=['Birthday','Anniversary','Congratulations','Wedding','Thank you','Get well','Thinking of you','Sympathy','Apology'];
-const OCC_MORE_ALWAYS=['New milestone'];
+const OCC_MORE_ALWAYS=[];
 function nthWeekday(y,m,wd,n){const d=new Date(y,m,1);d.setDate(1+((wd-d.getDay()+7)%7)+(n-1)*7);return d;}
 function easterDate(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da);}
 // Holidays on other calendars: [month(1-12), day] by year. Extend this table before 2031.
@@ -2110,6 +2163,7 @@ function switchDeliveryStyle(cat) {
         activeHeaderId = null;
         activeDigitalHeaderId = null;
         applyTheme(t.id, [document.querySelector('#screen-style .card-surface')]);
+        setFrame(document.querySelector('#screen-style .card-surface'), null);
         const dz = document.getElementById('del-card-header-zone');
         if (dz) { dz.innerHTML = ''; dz.style.display = 'none'; }
         colorSwatches.querySelectorAll('div').forEach(sw => sw.style.border = '2px solid transparent');
@@ -2164,6 +2218,64 @@ function switchDeliveryStyle(cat) {
     // Auto-select first classic if nothing selected
     if (!activeHeaderId) {
       const first = thumbs.querySelector('.header-thumb');
+      if (first) { _autoPickingHeader = true; first.click(); _autoPickingHeader = false; }
+    }
+
+  } else if (cat === 'elegant') {
+    thumbs.style.display = 'block';
+    colorSwatches.style.display = 'none';
+    thumbs.innerHTML = '';
+    const dze = document.getElementById('del-card-header-zone');
+    if (dze) dze.style.display = '';
+    const occKey = elOccKey();
+    const cur = findHeader(activeHeaderId);
+    if (!elColor) elColor = (cur && cur.elegant) ? cur.color : (EL_OCC_COLOR[occKey] || 'white');
+
+    const row = document.createElement('div');
+    row.className = 'header-thumbs';
+    row.style.margin = '0.6rem 0 0.25rem';
+    EL_DESIGNS.forEach(d => {
+      const h = makeElegantHeader(d.id, elColor, occKey);
+      const wrap = document.createElement('div');
+      wrap.className = 'header-thumb' + (h.id === activeHeaderId ? ' selected' : '');
+      wrap.dataset.design = d.id;
+      wrap.innerHTML = h.render(120, 40) + `<div class="header-thumb-label">${h.label}</div>`;
+      wrap.onclick = () => selectDeliveryHeader(h, wrap, 'elegant');
+      row.appendChild(wrap);
+    });
+    thumbs.appendChild(row);
+
+    const colorLabel = document.createElement('div');
+    colorLabel.style.cssText = 'font-size:11px;color:#888;text-transform:uppercase;letter-spacing:0.06em;margin:0.75rem 0 0.4rem;';
+    colorLabel.textContent = 'Color';
+    thumbs.appendChild(colorLabel);
+    const dots = document.createElement('div');
+    dots.className = 'el-dots';
+    Object.entries(EL_COLORS).forEach(([key, c]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'el-dot' + (key === elColor ? ' selected' : '');
+      b.style.background = c.bg;
+      b.style.borderColor = c.line;
+      b.title = c.label;
+      b.setAttribute('aria-label', c.label);
+      b.onclick = () => {
+        elColor = key;
+        const now = findHeader(activeHeaderId);
+        switchDeliveryStyle('elegant');
+        // If an Elegant design is on the card, recolor it right away.
+        if (now && now.elegant) {
+          const t = thumbs.querySelector(`.header-thumb[data-design="${now.design}"]`);
+          if (t) t.click();
+        }
+      };
+      dots.appendChild(b);
+    });
+    thumbs.appendChild(dots);
+
+    // Coming from a picture design: put the first Elegant design on the card right away.
+    if (!cur || !cur.elegant) {
+      const first = row.querySelector('.header-thumb');
       if (first) { _autoPickingHeader = true; first.click(); _autoPickingHeader = false; }
     }
 
@@ -2234,6 +2346,7 @@ function selectDeliveryHeader(h, wrap, fromCat) {
   if (delZone) { delZone.style.display = ''; delZone.innerHTML = h.render(delZone.offsetWidth || 320, 140); }
   applyTheme(h.theme, [document.querySelector('#screen-style .card-surface')]);
   document.querySelector('#screen-style .card-surface').style.background = bodyBg;
+  setFrame(document.querySelector('#screen-style .card-surface'), h);
 
   if (!_autoPickingHeader) scrollToDelCard();
 }
@@ -2263,6 +2376,9 @@ function showSendOptions(){
   document.getElementById('digital-panel').style.display = 'none';
   document.getElementById('print-panel').style.display = 'none';
   const ctp=document.getElementById('copytext-panel'); if(ctp) ctp.style.display='none';
+  const mp=document.getElementById('mail-panel'); if(mp) mp.style.display='none';
+  document.querySelectorAll('.soon-panel .chip').forEach(c=>c.classList.remove('selected'));
+  document.querySelectorAll('.soon-thanks').forEach(t=>t.style.display='none');
   document.querySelectorAll('.d-btn').forEach(b => b.classList.remove('active'));
   const fb=document.getElementById('feedback-prompt'); if(fb) fb.style.display='none';
   const fbi=document.getElementById('feedback-inline'); if(fbi) fbi.style.display='none';
@@ -2650,6 +2766,7 @@ function handleDel(type){
     const panel=document.getElementById('digital-panel');
     const isOpen=panel.style.display==='block';
     document.getElementById('print-panel').style.display='none';
+    ['copytext-panel','mail-panel'].forEach(p=>{const el=document.getElementById(p);if(el)el.style.display='none';});
     if(isOpen){
       panel.style.display='none';
     } else {
@@ -2664,6 +2781,7 @@ function handleDel(type){
     const pp=document.getElementById('print-panel');
     const isOpen=pp.style.display==='block';
     document.getElementById('digital-panel').style.display='none';
+    ['copytext-panel','mail-panel'].forEach(p=>{const el=document.getElementById(p);if(el)el.style.display='none';});
     pp.style.display=isOpen?'none':'block';
     if(!isOpen) openPrintPanel();
   } else if(type==='text'){
@@ -2673,8 +2791,20 @@ function handleDel(type){
     document.getElementById('print-panel').style.display='none';
     tp.style.display=isOpen?'none':'block';
     if(!isOpen) openTextPanel();
-  } else if(type==='mail'){
-    alert('Mailing physical cards is coming soon to Heartpenned.');
+  } else if(type==='mail' || type==='copytext'){
+    const id=type==='mail'?'mail-panel':'copytext-panel';
+    const panel=document.getElementById(id);
+    const isOpen=panel.style.display==='block';
+    ['digital-panel','print-panel','copytext-panel','mail-panel'].forEach(p=>{const el=document.getElementById(p);if(el)el.style.display='none';});
+    if(!isOpen){
+      panel.style.display='block';
+      document.getElementById(type==='mail'?'dbtn-mail':'dbtn-copytext').classList.add('active');
+      if(type==='copytext'){
+        document.getElementById('copy-box').value=currentCardText;
+        document.getElementById('copy-confirm').style.display='none';
+        document.getElementById('copy-btn').textContent='Copy text to clipboard';
+      }
+    }
   } else if(type==='gift'){
     const gp=document.getElementById('gift-panel');
     const gb=document.getElementById('gift-btn-row');
@@ -2687,8 +2817,16 @@ function handleDel(type){
     const isOpen=rf.style.display==='block';
     rf.style.display=isOpen?'none':'block';
     if(rb) rb.style.borderColor=isOpen?'#D0D8E8':'#2A4A80';
-    if(!isOpen) document.getElementById('reminder-email').focus();
+    if(!isOpen && window.gtag) gtag('event','reminder_click',{event_category:'delivery',event_label:'Reminder - Coming Soon'});
   }
+}
+
+// "Coming soon" features (Mail it, reminders): Yes / No / Maybe goes to Google Analytics only.
+function soonAnswer(feature,el){
+  const box=el.closest('.soon-panel');
+  box.querySelectorAll('.chip').forEach(c=>c.classList.toggle('selected',c===el));
+  box.querySelector('.soon-thanks').style.display='block';
+  if(window.gtag) gtag('event',feature+'_interest',{event_category:'delivery',event_label:el.dataset.val});
 }
 
 function copyCard(){
@@ -3571,7 +3709,7 @@ const CARD_HEADERS = [
   {
     id: 'abstract-img-bluesoft',
     label: 'Soft Blue',
-    occasions: ['Abstract', 'Sympathy', 'New milestone', 'Hanukkah'],
+    occasions: ['Abstract', 'Sympathy', 'Hanukkah', 'Congratulations'],
     category: 'classic',
     theme: 'twilight',
     image: 'abstract-bluesoft.png',
@@ -3619,7 +3757,7 @@ const CARD_HEADERS = [
   {
     id: 'toy-img-stars',
     label: 'Stars',
-    occasions: ['Thinking of you', 'New milestone', 'Hanukkah'],
+    occasions: ['Thinking of you', 'Hanukkah', 'Congratulations'],
     category: 'classic',
     theme: 'twilight',
     image: 'thinkingofyou-stars.png',
@@ -3832,7 +3970,7 @@ const CARD_HEADERS = [
   {
     id: 'grad-img-fun',
     label: 'Garden Stars',
-    occasions: ['Graduation', 'New milestone', 'Thank you', 'Congratulations'],
+    occasions: ['Graduation', 'Thank you', 'Congratulations'],
     category: 'fun',
     theme: 'sage',
     image: 'graduation-fun.png',
@@ -3844,7 +3982,7 @@ const CARD_HEADERS = [
   {
     id: 'grad-img-fun2',
     label: 'Confetti',
-    occasions: ['Graduation', 'Congratulations', 'New milestone'],
+    occasions: ['Graduation', 'Congratulations'],
     category: 'fun',
     theme: 'twilight',
     image: 'graduation-fun2.png',
@@ -4041,7 +4179,7 @@ const CARD_HEADERS = [
   {
     id: 'getwell-img-sunset',
     label: 'Sunrise Horizon',
-    occasions: ['Get well', 'New milestone', 'Apology'],
+    occasions: ['Get well', 'Apology', 'Congratulations'],
     category: 'classic',
     theme: 'warm',
     image: 'getwell-sunset.png',
@@ -4878,7 +5016,7 @@ const CARD_HEADERS = [
   {
     id: 'milestone-classic-1',
     label: 'Milestone',
-    occasions: ["New milestone", "Other"],
+    occasions: ["Other"],
     category: 'classic',
     theme: 'gold',
     render(w, h) {
@@ -4909,7 +5047,7 @@ const CARD_HEADERS = [
   {
     id: 'milestone-fun-1',
     label: 'Next Chapter',
-    occasions: ["New milestone", "Other"],
+    occasions: ["Other"],
     category: 'fun',
     theme: 'twilight',
     render(w, h) {
@@ -5066,6 +5204,141 @@ let activeHeaderCat = 'classic';
 const OWN_HEADERS_FIRST = ['hanukkah', 'apology'];
 // These occasions show their headers as one list, without Classic and Fun sections.
 const SINGLE_HEADER_LIST = ['apology', 'sympathy'];
+
+// ── ELEGANT DESIGNS ──────────────────────────────────────────────────────────
+// No picture: the occasion's title and a fine ornament, on a soft color the sender picks.
+// The tops are transparent PNGs in /public/elegant/ (made by tools/make-elegant.py), so the same
+// top sits on the tinted card on screen and on white paper in the PDF. Classic, Soft frame and
+// Corners also get a frame, drawn by the site in every view (frameHtml, drawFrameCanvas, drawFramePdf,
+// and api/send.js for email). Ids look like 'el-script-blush-birthday' and are built on demand (findHeader).
+const EL_DESIGNS = [
+  { id: 'script',    label: 'Script' },
+  { id: 'fine',      label: 'Fine line' },
+  { id: 'botanical', label: 'Botanical' },
+  { id: 'classic',   label: 'Classic',    frame: 'double' },
+  { id: 'soft',      label: 'Soft frame', frame: 'single' },
+  { id: 'corners',   label: 'Corners',    frame: 'corners' },
+];
+const EL_COLORS = {
+  white: { label: 'White', bg: '#FFFFFF', line: '#2A4A80' },
+  ivory: { label: 'Ivory', bg: '#FBF7EE', line: '#B8963E' },
+  blush: { label: 'Blush', bg: '#F8ECEC', line: '#C99A9E' },
+  sage:  { label: 'Sage',  bg: '#EEF3EC', line: '#9DB39A' },
+  dusk:  { label: 'Dusk',  bg: '#ECEEF6', line: '#9AA3C8' },
+  slate: { label: 'Slate', bg: '#EEF1F4', line: '#8C9AA8' },
+};
+// Occasion (chip spelling, lowercased) -> image key. Typed "Other" occasions use 'other' (ornament only).
+const EL_OCC_KEY = {
+  'birthday': 'birthday', 'anniversary': 'anniversary', 'congratulations': 'congratulations', 'wedding': 'wedding',
+  'thank you': 'thankyou', 'get well': 'getwell', 'thinking of you': 'thinkingofyou', 'sympathy': 'sympathy',
+  'apology': 'apology', "valentine's day": 'valentines', 'easter': 'easter',
+  'passover': 'passover', 'eid': 'eid', 'national nurses day': 'nursesday', "mother's day": 'mothersday',
+  'graduation': 'graduation', "father's day": 'fathersday', '4th of july': 'july4', 'halloween': 'halloween',
+  'diwali': 'diwali', 'thanksgiving': 'thanksgiving', 'hanukkah': 'hanukkah', 'christmas': 'christmas', 'new year': 'newyear',
+};
+// The color the Elegant tab starts on for each occasion (white if not listed). The sender can change it.
+const EL_OCC_COLOR = {
+  anniversary: 'ivory', wedding: 'ivory', sympathy: 'slate', getwell: 'sage', thinkingofyou: 'sage',
+  valentines: 'blush', mothersday: 'blush', fathersday: 'slate', easter: 'sage', diwali: 'ivory',
+  thanksgiving: 'ivory', hanukkah: 'dusk', christmas: 'ivory', newyear: 'dusk',
+};
+let elColor = null;   // the sender's color on the Elegant tab (reset when a new card reaches the design screen)
+
+function elOccKey() {
+  if (A.isOtherOccasion) return 'other';
+  return EL_OCC_KEY[(A.occasion || '').toLowerCase()] || 'other';
+}
+function makeElegantHeader(design, color, occKey) {
+  const d = EL_DESIGNS.find(x => x.id === design), c = EL_COLORS[color];
+  if (!d || !c || !(occKey === 'other' || Object.values(EL_OCC_KEY).includes(occKey))) return null;
+  const file = `${occKey}-el-${design}-${color}.png`;
+  return {
+    id: `el-${design}-${color}-${occKey}`, label: d.label, occasions: [], category: 'elegant', elegant: true,
+    design, color, theme: 'el-' + color, bodyBg: c.bg,
+    frame: d.frame ? { type: d.frame, color: c.line } : null,
+    image: file, imageSrc: '/public/elegant/' + file,
+    render(w, h) {
+      return `<div style="width:${w}px;height:${h}px;overflow:hidden;background:${c.bg};"><img src="/public/elegant/${file}" style="width:100%;height:100%;object-fit:contain;display:block;" alt="${d.label}"/></div>`;
+    }
+  };
+}
+// Look up any header by id, including Elegant ones.
+function findHeader(id) {
+  if (!id) return null;
+  const h = CARD_HEADERS.find(x => x.id === id);
+  if (h) return h;
+  const m = /^el-([a-z]+)-([a-z]+)-([a-z0-9]+)$/.exec(id);
+  return m ? makeElegantHeader(m[1], m[2], m[3]) : null;
+}
+function headerImgSrc(h) { return h.imageSrc || ('/public/headers/' + h.image); }
+
+// Frame overlay for HTML views; the parent must be position:relative.
+function frameHtml(h, inset) {
+  const f = h && h.frame;
+  if (!f) return '';
+  inset = inset || 10;
+  if (f.type === 'corners') {
+    const c = (pos, t) => `<svg width="30" height="30" viewBox="0 0 40 40" style="position:absolute;${pos};transform:${t};"><path d="M1 39 L1 1 L39 1" fill="none" stroke="${f.color}" stroke-width="1.5"/><path d="M7 27 Q7 7 27 7" fill="none" stroke="${f.color}" stroke-width="1.3"/><circle cx="13" cy="13" r="2.1" fill="${f.color}"/></svg>`;
+    return `<div class="el-frame" style="position:absolute;inset:${inset}px;pointer-events:none;z-index:2;">` +
+      c('top:0;left:0', 'none') + c('top:0;right:0', 'scaleX(-1)') + c('bottom:0;left:0', 'scaleY(-1)') + c('bottom:0;right:0', 'scale(-1,-1)') + `</div>`;
+  }
+  const border = f.type === 'double' ? `3px double ${f.color}` : `1px solid ${f.color}`;
+  return `<div class="el-frame" style="position:absolute;inset:${inset}px;border:${border};pointer-events:none;z-index:2;"></div>`;
+}
+function setFrame(surface, h) {
+  if (!surface) return;
+  surface.querySelectorAll(':scope > .el-frame').forEach(e => e.remove());
+  const html = frameHtml(h);
+  if (html) surface.insertAdjacentHTML('beforeend', html);
+  surface.querySelectorAll(':scope > .card-corner').forEach(e => e.style.display = (h && h.elegant) ? 'none' : '');
+  surface.classList.toggle('is-elegant', !!(h && h.elegant));
+  surface.classList.toggle('is-framed', !!(h && h.frame));
+}
+// Frame on a canvas or a PDF. u = size of one screen pixel in that drawing's units.
+function frameParts(f, x, y, w, h, u, insetPx) {
+  const inset = insetPx || 10 * u;
+  return { x0: x + inset, y0: y + inset, x1: x + w - inset, y1: y + h - inset, k: 0.75 * u };
+}
+function drawFrameCanvas(ctx, f, x, y, w, h, u, insetPx) {
+  if (!f) return;
+  const { x0, y0, x1, y1, k } = frameParts(f, x, y, w, h, u, insetPx);
+  ctx.save(); ctx.strokeStyle = f.color; ctx.fillStyle = f.color;
+  if (f.type === 'double') {
+    ctx.lineWidth = 1 * u; ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    ctx.lineWidth = 1 * u; ctx.strokeRect(x0 + 2 * u, y0 + 2 * u, x1 - x0 - 4 * u, y1 - y0 - 4 * u);
+  } else if (f.type === 'single') {
+    ctx.lineWidth = 1 * u; ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+  } else {
+    [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].forEach(([cx, cy, sx, sy]) => {
+      ctx.lineWidth = 1.5 * k;
+      ctx.beginPath(); ctx.moveTo(cx + sx * 1 * k, cy + sy * 39 * k); ctx.lineTo(cx + sx * 1 * k, cy + sy * 1 * k); ctx.lineTo(cx + sx * 39 * k, cy + sy * 1 * k); ctx.stroke();
+      ctx.lineWidth = 1.3 * k;
+      ctx.beginPath(); ctx.moveTo(cx + sx * 7 * k, cy + sy * 27 * k); ctx.quadraticCurveTo(cx + sx * 7 * k, cy + sy * 7 * k, cx + sx * 27 * k, cy + sy * 7 * k); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + sx * 13 * k, cy + sy * 13 * k, 2.1 * k, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+  ctx.restore();
+}
+function drawFramePdf(doc, f, x, y, w, h, u) {
+  if (!f) return;
+  const { x0, y0, x1, y1, k } = frameParts(f, x, y, w, h, u);
+  doc.setDrawColor(f.color); doc.setFillColor(f.color);
+  if (f.type === 'double') {
+    doc.setLineWidth(0.6 * u); doc.rect(x0, y0, x1 - x0, y1 - y0, 'S');
+    doc.rect(x0 + 2 * u, y0 + 2 * u, x1 - x0 - 4 * u, y1 - y0 - 4 * u, 'S');
+  } else if (f.type === 'single') {
+    doc.setLineWidth(0.7 * u); doc.rect(x0, y0, x1 - x0, y1 - y0, 'S');
+  } else {
+    [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].forEach(([cx, cy, sx, sy]) => {
+      doc.setLineWidth(1.2 * k);
+      doc.lines([[0, -38 * sy * k], [38 * sx * k, 0]], cx + sx * 1 * k, cy + sy * 39 * k);
+      doc.setLineWidth(1.0 * k);
+      // quarter curve from (7,27) to (27,7), as a cubic
+      doc.lines([[0, -13.33 * sy * k, 6.67 * sx * k, -20 * sy * k, 20 * sx * k, -20 * sy * k]], cx + sx * 7 * k, cy + sy * 27 * k);
+      doc.circle(cx + sx * 13 * k, cy + sy * 13 * k, 2.1 * k, 'F');
+    });
+  }
+}
 function ownFirst(list, occ) {
   const o = (occ || '').toLowerCase();
   if (!OWN_HEADERS_FIRST.includes(o)) return list;
@@ -5165,16 +5438,22 @@ function selectHeader(id) {
 function renderPrintPreview() {
   const container = document.getElementById('print-preview');
   if (!container) return;
-  const header = CARD_HEADERS.find(h => h.id === activeHeaderId);
+  syncPrintChips();
+  if (printStyle === 'folded') { renderFoldPreview(container); return; }
+  foldPreviewRun++;   // cancel any folded redraw still in progress
+  document.getElementById('print-long-note').style.display = 'none';
+  const header = findHeader(activeHeaderId);
   const theme = CARD_THEMES.find(t => t.id === activeTheme) || CARD_THEMES[0];
-  const bg = getHeaderBodyBg(header) || (typeof theme.bg === 'string' ? theme.bg : '#FFF8F0');
+  // Print is always on white paper; the picture or Elegant top keeps its colors.
+  const bg = '#FFFFFF';   // print is always on white, like the PDF
   const cardText = currentCardText || '';
   const w = container.offsetWidth || 320;
+  const ph = header && header.elegant ? header.render(w, Math.round(w / 3)).replace('background:' + header.bodyBg, 'background:#FFFFFF') : (header ? header.render(w, Math.round(w / 3)) : '');
   container.innerHTML = `
-    <div style="background:${bg};font-family:'Playfair Display',Georgia,serif;border-radius:6px;overflow:hidden;">
-      ${header ? header.render(w, Math.round(w / 3)) : ''}
+    <div style="background:${bg};font-family:'Playfair Display',Georgia,serif;border-radius:6px;overflow:hidden;position:relative;">${frameHtml(header, 8)}
+      ${ph}
       <div style="padding:1.5rem 1.75rem 1.25rem;font-size:14px;line-height:1.9;color:#1A2A3A;white-space:pre-wrap;">${cardText}</div>
-      <div style="text-align:right;padding:0.5rem 1.25rem 0.75rem;font-size:11px;color:#7A9CC0;font-style:italic;letter-spacing:0.06em;font-family:'Playfair Display',Georgia,serif;">Heartpenned</div>
+      <div style="text-align:right;padding:0.5rem ${header && header.frame ? '2.4rem 1.4rem' : '1.25rem 0.75rem'};font-size:11px;color:#7A9CC0;font-style:italic;letter-spacing:0.06em;font-family:'Playfair Display',Georgia,serif;">Heartpenned</div>
     </div>`;
 }
 
@@ -5264,7 +5543,7 @@ function selectDigitalHeader(id) {
 function renderDigitalCardPreview() {
   const container = document.getElementById('digital-card-preview');
   if (!container) return;
-  const header = CARD_HEADERS.find(h => h.id === activeDigitalHeaderId);
+  const header = findHeader(activeDigitalHeaderId);
   const theme = CARD_THEMES.find(t => t.id === activeTheme) || CARD_THEMES[0];
   const bg = header ? getHeaderBodyBg(header) : (typeof theme.bg === 'string' ? theme.bg : '#FFF8F0');
   const cardText = currentCardText || '';
@@ -5272,7 +5551,7 @@ function renderDigitalCardPreview() {
   // Escape card text for safe HTML insertion
   const escapeHtml = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   container.innerHTML = `
-    <div style="font-family:'Playfair Display',Georgia,serif;border-radius:6px;overflow:hidden;">
+    <div style="font-family:'Playfair Display',Georgia,serif;border-radius:6px;overflow:hidden;position:relative;">${frameHtml(header, 8)}
       ${header ? header.render(w, Math.round(w / 3)) : ''}
       <div style="padding:1.25rem 1.5rem 1rem;font-size:14px;line-height:1.85;color:#1A2A3A;white-space:pre-wrap;background:${bg};">${escapeHtml(cardText)}</div>
       <div style="text-align:right;padding:0.25rem 1rem 0.6rem;font-size:11px;color:#7A9CC0;font-style:italic;background:${bg};font-family:'Playfair Display',Georgia,serif;">Heartpenned</div>
@@ -5281,6 +5560,7 @@ function renderDigitalCardPreview() {
 
 function getHeaderBodyBg(header) {
   if (!header) return '#FFF8F0';
+  if (header.bodyBg) return header.bodyBg;
   const bgMap = {
     warm: '#FFF8F0', blush: '#FFF0F4', sage: '#F2F8F2',
     twilight: '#F0F2FF', gold: '#FFFFF0', slate: '#F4F6F8', dusk: '#FDF4FF'
@@ -5351,11 +5631,11 @@ async function sendCardEmail() {
   statusEl.className = 'email-status';
   statusEl.textContent = '';
 
-  const headerImgFn = CARD_HEADERS.find(h => h.id === activeDigitalHeaderId);
+  const headerImgFn = findHeader(activeDigitalHeaderId);
   const headerImageUrl = headerImgFn && headerImgFn.image
-    ? 'https://heartpenned.com/public/headers/' + headerImgFn.image
+    ? 'https://heartpenned.com' + headerImgSrc(headerImgFn)
     : null;
-  const themeId = activeDigitalHeaderCat === 'color' ? activeTheme : (CARD_HEADERS.find(h => h.id === activeDigitalHeaderId) || {}).theme || activeTheme;
+  const themeId = activeDigitalHeaderCat === 'color' ? activeTheme : (findHeader(activeDigitalHeaderId) || {}).theme || activeTheme;
 
   try {
     const sends = recipients.map(r =>
@@ -5372,6 +5652,8 @@ async function sendCardEmail() {
           headerStyle:    activeDigitalHeaderCat || 'classic',
           themeId,
           headerImageUrl,
+          bodyBg: headerImgFn && headerImgFn.elegant ? headerImgFn.bodyBg : undefined,
+          frame:  headerImgFn && headerImgFn.frame ? headerImgFn.frame : undefined,
         }),
       }).then(r => r.json())
     );
@@ -5390,6 +5672,8 @@ async function sendCardEmail() {
             headerStyle:    activeDigitalHeaderCat || 'classic',
             themeId,
             headerImageUrl,
+            bodyBg: headerImgFn && headerImgFn.elegant ? headerImgFn.bodyBg : undefined,
+            frame:  headerImgFn && headerImgFn.frame ? headerImgFn.frame : undefined,
             isSenderCopy:   true,
           }),
         }).then(r => r.json())
@@ -5418,7 +5702,154 @@ async function sendCardEmail() {
   }
 }
 
+// ── FOLDED PRINT CARD ────────────────────────────────────────────────────────
+// One letter sheet, printed on one side, folded in quarters into a 4¼ × 5½ card (fits an A2 envelope).
+// Sheet layout (portrait): top-left = front, top-right = back (both upside down, so they read right after
+// folding and the card opens like a book); bottom-right = the message (inside right); bottom-left stays blank.
+// Each panel is drawn on a canvas at 300 dpi with the site's fonts, then placed in the PDF, so the preview
+// and the PDF are the same drawing. Everything prints on white; the design keeps its colors.
+const FOLD = { W: 1275, H: 1650 };   // one panel at 300 dpi
+let printStyle = 'folded';           // 'folded' | 'full'
+let printFont = null;                // 'cursive' | 'print' once the sender taps one; null = follow the design
+// Front titles (same wording as the Elegant tops, tools/make-elegant.py TITLES). '' = no words.
+const FOLD_TITLES = {
+  birthday: 'Happy Birthday', anniversary: 'Happy Anniversary', congratulations: 'Congratulations',
+  wedding: 'On Your Wedding Day', thankyou: 'Thank You', getwell: 'Get Well Soon', thinkingofyou: 'Thinking of You',
+  sympathy: 'With Sympathy', apology: "I'm Sorry", valentines: "Happy Valentine's Day", easter: 'Happy Easter',
+  passover: 'Happy Passover', eid: 'Eid Mubarak', nursesday: 'Happy Nurses Day', mothersday: "Happy Mother's Day",
+  graduation: 'Congratulations, Graduate', fathersday: "Happy Father's Day", july4: 'Happy Fourth of July',
+  halloween: 'Happy Halloween', diwali: 'Happy Diwali', thanksgiving: 'Happy Thanksgiving', hanukkah: 'Happy Hanukkah',
+  christmas: 'Merry Christmas', newyear: 'Happy New Year', other: '',
+};
+function currentPrintFont(h) { return printFont || (h && h.elegant ? 'cursive' : 'print'); }
+function pickPrintStyle(v) { printStyle = v; renderPrintPreview(); }
+function pickPrintFont(v) { printFont = v; renderPrintPreview(); }
+function syncPrintChips() {
+  const h = findHeader(activeHeaderId), font = currentPrintFont(h);
+  document.querySelectorAll('#print-style-chips .chip').forEach(c => c.classList.toggle('selected', c.dataset.val === printStyle));
+  document.querySelectorAll('#print-font-chips .chip').forEach(c => c.classList.toggle('selected', c.dataset.val === font));
+  const folded = printStyle === 'folded';
+  document.getElementById('print-font-row').style.display = folded ? '' : 'none';
+  document.getElementById('print-fold-tip').style.display = folded ? '' : 'none';
+  document.getElementById('print-style-sub').textContent = folded
+    ? 'A 4¼ × 5½ card from one sheet. Fits a standard A2 envelope.'
+    : 'Your card on a full sheet.';
+}
+async function foldFontsReady() {
+  try {
+    await Promise.all([document.fonts.load('italic 96px "Playfair Display"'), document.fonts.load('48px "Playfair Display"'),
+      document.fonts.load('500 64px "Dancing Script"')]);
+  } catch (e) {}
+}
+function foldCanvas() {
+  const c = document.createElement('canvas'); c.width = FOLD.W; c.height = FOLD.H;
+  const ctx = c.getContext('2d'); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, FOLD.W, FOLD.H);
+  return [c, ctx];
+}
+async function drawFoldFront(h) {
+  const [c, ctx] = foldCanvas(), W = FOLD.W, H = FOLD.H;
+  const title = FOLD_TITLES[elOccKey()] || '';
+  if (h && h.elegant) {
+    // The Elegant top (title + ornament) centered on the panel, with the design's frame if it has one.
+    try { const img = await loadCardImg(headerImgSrc(h)); const iw = W + 40, ih = iw / 3; ctx.drawImage(img, -20, H * 0.46 - ih / 2, iw, ih); } catch (e) {}   // a little wider than the panel: the top's own side margins are empty
+    if (h.frame) drawFrameCanvas(ctx, h.frame, 0, 0, W, H, 3.2, 95);
+    return c;
+  }
+  // Picture designs (or a plain color): thin border, the picture across the top, the title below.
+  ctx.strokeStyle = '#2A4A80'; ctx.lineWidth = 3; ctx.strokeRect(95, 95, W - 190, H - 190);
+  let titleY = H * 0.5;
+  if (h && h.image) {
+    try { const img = await loadCardImg(headerImgSrc(h)); const iw = W - 290, ih = iw / 3; drawImageCover(ctx, img, 145, 170, iw, ih); titleY = 170 + ih + (H - 170 - ih) * 0.42; } catch (e) {}
+  }
+  if (title) {
+    let size = 96; ctx.font = `italic ${size}px "Playfair Display", Georgia, serif`;
+    while (ctx.measureText(title).width > W - 300 && size > 50) { size -= 4; ctx.font = `italic ${size}px "Playfair Display", Georgia, serif`; }
+    ctx.fillStyle = '#1F3A66'; ctx.textAlign = 'center'; ctx.fillText(title, W / 2, titleY);
+    ctx.strokeStyle = '#2A4A80'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(W / 2 - 75, titleY + 45); ctx.lineTo(W / 2 + 75, titleY + 45); ctx.stroke();
+  }
+  return c;
+}
+// The message, centered on the panel. Cursive that won't fit at a readable size falls back to print.
+function drawFoldInside(text, font) {
+  const [c, ctx] = foldCanvas(), W = FOLD.W, H = FOLD.H, maxW = W - 260, maxH = H - 300;
+  const styles = { cursive: { face: '500 SIZEpx "Dancing Script", cursive', sizes: [66, 62, 58, 54], lead: 1.38, ink: '#1A2E55' },
+                   print:   { face: 'SIZEpx "Playfair Display", Georgia, serif', sizes: [48, 45, 42, 39, 36, 33], lead: 1.6, ink: '#1A2A3A' } };
+  const tryFit = (st) => {
+    for (const size of st.sizes) {
+      ctx.font = st.face.replace('SIZE', size);
+      const lines = wrapCardLines(ctx, text, maxW);
+      const lh = size * st.lead, hgt = lines.reduce((a, l) => a + (l ? lh : lh * 0.55), 0);
+      if (hgt <= maxH) return { size, lines, lh, hgt };
+    }
+    return null;
+  };
+  let used = font, fit = tryFit(styles[font]);
+  if (!fit && font === 'cursive') { used = 'print'; fit = tryFit(styles.print); }
+  const st = styles[used];
+  if (!fit) { const size = st.sizes[st.sizes.length - 1]; ctx.font = st.face.replace('SIZE', size); const lines = wrapCardLines(ctx, text, maxW); fit = { size, lines, lh: size * st.lead, hgt: 0 }; }
+  ctx.font = st.face.replace('SIZE', fit.size); ctx.fillStyle = st.ink; ctx.textBaseline = 'alphabetic';
+  let y = Math.max(150, (H - fit.hgt) / 2) + fit.size;
+  fit.lines.forEach(l => { if (l) { ctx.fillText(l, 130, y); y += fit.lh; } else y += fit.lh * 0.55; });
+  return { canvas: c, fellBack: used !== font };
+}
+function drawFoldBack() {
+  const [c, ctx] = foldCanvas();
+  ctx.textAlign = 'center'; ctx.fillStyle = '#8AA4C4';
+  ctx.font = 'italic 40px "Playfair Display", Georgia, serif'; ctx.fillText('Heartpenned', FOLD.W / 2, FOLD.H - 190);
+  ctx.font = '28px "Playfair Display", Georgia, serif'; ctx.fillText('heartpenned.com', FOLD.W / 2, FOLD.H - 145);
+  return c;
+}
+function rotate180(src) {
+  const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+  const ctx = c.getContext('2d'); ctx.translate(c.width, c.height); ctx.rotate(Math.PI); ctx.drawImage(src, 0, 0);
+  return c;
+}
+let foldPreviewRun = 0;   // only the newest redraw may show (taps can overlap while fonts and pictures load)
+async function renderFoldPreview(container) {
+  const run = ++foldPreviewRun;
+  const h = findHeader(activeHeaderId), font = currentPrintFont(h);
+  if (!container.querySelector('.fold-prev')) {
+    container.innerHTML = '<div class="fold-prev"><figure><div id="fp-front"></div><figcaption>Front</figcaption></figure><figure><div id="fp-inside"></div><figcaption>Inside</figcaption></figure></div>';
+  }
+  await foldFontsReady();
+  const front = await drawFoldFront(h), inside = drawFoldInside(currentCardText || '', font);
+  if (run !== foldPreviewRun) return;   // a newer tap is drawing; drop this one
+  const f = document.getElementById('fp-front'), i = document.getElementById('fp-inside');
+  if (f) f.replaceChildren(front);
+  if (i) i.replaceChildren(inside.canvas);
+  document.getElementById('print-long-note').style.display = inside.fellBack ? '' : 'none';
+}
+async function downloadFoldedPDF() {
+  noteSendTried('pdf');
+  const btn = document.getElementById('btn-download-pdf');
+  btn.disabled = true; btn.textContent = 'Generating...';
+  try {
+    const h = findHeader(activeHeaderId), font = currentPrintFont(h);
+    if (window.gtag) gtag('event', 'print_pdf', { event_category: 'delivery', style: 'folded', font: font, design: h && h.elegant ? 'elegant' : 'picture' });
+    await foldFontsReady();
+    const front = rotate180(await drawFoldFront(h)), back = rotate180(drawFoldBack()), inside = drawFoldInside(currentCardText || '', font).canvas;
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'letter' });
+    const PW = 306, PH = 396;
+    doc.addImage(front.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, PW, PH, '', 'FAST');
+    doc.addImage(back.toDataURL('image/jpeg', 0.92), 'JPEG', PW, 0, PW, PH, '', 'FAST');
+    doc.addImage(inside.toDataURL('image/jpeg', 0.92), 'JPEG', PW, PH, PW, PH, '', 'FAST');
+    // Small grey ticks at the paper edges show where to fold.
+    doc.setDrawColor('#BBBBBB'); doc.setLineWidth(0.5);
+    doc.line(PW, 14, PW, 26); doc.line(PW, 2 * PH - 26, PW, 2 * PH - 14); doc.line(14, PH, 26, PH); doc.line(2 * PW - 26, PH, 2 * PW - 14, PH);
+    doc.save('heartpenned-folded-card.pdf');
+    showFeedbackPrompt('pdf');
+  } catch (err) {
+    console.error('Folded PDF failed:', err);
+    alert('Sorry, PDF generation failed. Please try again.');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Download PDF';
+  }
+}
+
 async function downloadPDF() {
+  if (printStyle === 'folded') return downloadFoldedPDF();
+  if (window.gtag) gtag('event', 'print_pdf', { event_category: 'delivery', style: 'full' });
   noteSendTried('pdf');
   const btn = document.getElementById('btn-download-pdf');
   btn.disabled = true;
@@ -5430,7 +5861,7 @@ async function downloadPDF() {
     const margin = 48;
     const cardW = pageW - margin * 2;
     const headerZoneH = Math.round(cardW / 3); // matches 3:1 header images
-    const header = CARD_HEADERS.find(h => h.id === activeHeaderId);
+    const header = findHeader(activeHeaderId);
     const isColorOnly = !activeHeaderId; // color swatch selected, no image
     let headerDrawn = false;
     if (!isColorOnly && header && header.image) {
@@ -5455,7 +5886,7 @@ async function downloadPDF() {
             resolve(canvas.toDataURL('image/png'));
           };
           img.onerror = reject;
-          img.src = '/public/headers/' + header.image;
+          img.src = headerImgSrc(header);
         });
         doc.addImage(imgData, 'PNG', margin, margin, cardW, headerZoneH, '', 'FAST');
         headerDrawn = true;
@@ -5471,7 +5902,8 @@ async function downloadPDF() {
     const themePdfBg = theme.bg.includes('gradient')
       ? theme.bg.match(/#[0-9A-Fa-f]{6}/)?.[0] || '#F4F8FF'
       : theme.bg;
-    const bodyBg = isColorOnly ? themePdfBg : (getHeaderBodyBg(header) || '#FFF8F0');
+    // Print is always on white paper; the picture or Elegant top keeps its colors.
+    const bodyBg = '#FFFFFF';   // print is always on white; the picture or Elegant top keeps its colors
     const bodyTop = isColorOnly ? margin : margin + headerZoneH;
     const cardText = currentCardText || '';
     const bodyPadX = 24; const bodyPadY = 28;
@@ -5480,14 +5912,16 @@ async function downloadPDF() {
     doc.setTextColor('#1A2A3A');
     const textLines = doc.splitTextToSize(cardText, cardW - bodyPadX * 2);
     const lineH = 22;
-    const bodyH = textLines.length * lineH + bodyPadY * 2 + 24;
+    const framePad = header && header.frame ? 16 : 0;   // room so the mark sits inside the frame
+    const bodyH = textLines.length * lineH + bodyPadY * 2 + 24 + framePad;
     doc.setFillColor(bodyBg);
     doc.rect(margin, bodyTop, cardW, bodyH, 'F');
     doc.text(textLines, margin + bodyPadX, bodyTop + bodyPadY + 13, { lineHeightFactor: 1.6 });
     doc.setFont('Times', 'italic');
     doc.setFontSize(10);
     doc.setTextColor('#7A9CC0');
-    doc.text('Heartpenned', margin + cardW - bodyPadX, bodyTop + bodyH - 12, { align: 'right' });
+    doc.text('Heartpenned', margin + cardW - bodyPadX - framePad, bodyTop + bodyH - 12 - framePad, { align: 'right' });
+    if (header && header.frame) drawFramePdf(doc, header.frame, margin, margin, cardW, bodyTop + bodyH - margin, cardW / 330);
     doc.save('heartpenned-card.pdf');
     showFeedbackPrompt('pdf');
   } catch(err) {

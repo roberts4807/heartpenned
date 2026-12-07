@@ -97,7 +97,13 @@ HeartPenned (heartpenned.com) is an AI greeting-card web app owned by Robert. Th
 - They are not in `CARD_HEADERS`. Ids look like `el-script-blush-birthday` and `findHeader(id)` builds them (`makeElegantHeader`). Always look headers up with `findHeader`, and build image paths with `headerImgSrc(h)`.
 - The top is a **transparent PNG** in `public/elegant/` (`OCCKEY-el-DESIGN-COLOR.png`, 1200x400), made by `tools/make-elegant.py` (titles per occasion in `TITLES`; keep in step with `EL_OCC_KEY`). Typed "Other" occasions use `other` (ornament, no words). These are real PNGs on purpose (transparency); the `vercel.json` .png-to-.jpg rewrite only covers `/public/headers/`.
 - The card color (`bodyBg`) and the frame (Classic: double, Soft frame: single, Corners) are drawn by the site: `setFrame`/`frameHtml` on screen and in previews, `drawFrameCanvas` in the text picture, `drawFramePdf` in the PDF, and `api/send.js` (`bodyBg`, `frame`, `el-*` theme colors; Corners show as a single line in email).
-- Print (PDF and print preview) puts Elegant designs on white; the color stays in the title, lines and frame.
+- Print (PDF and print preview) is always on white; the picture or Elegant top keeps its colors.
+
+### Print at home (folded card)
+
+- The print panel asks **Card style**: Folded card (default) or Full page, and for the folded card **Message**: Cursive (Dancing Script) or Print (Playfair). The message follows the design (Elegant: cursive; picture: print) until the sender taps one (`printFont`); both reset for a new card.
+- Folded card: one letter sheet, one side, quarter-fold, 4¼ × 5½ (A2 envelope). Top-left panel = front, top-right = back (both drawn upside down so the card opens like a book), bottom-right = message, bottom-left blank. Each panel is a 300 dpi canvas (`drawFoldFront`, `drawFoldInside`, `drawFoldBack`, `FOLD`), used for both the preview and the PDF (`downloadFoldedPDF`). Fronts: Elegant designs use their top and frame; picture designs get a thin border, the picture and the title (`FOLD_TITLES`, same wording as the Elegant tops). A cursive message too long to fit falls back to print with a note.
+- Full page is the older one-page PDF (`downloadPDF`). GA event `print_pdf` records style, font and design type.
 
 ### Midjourney prompt format
 

@@ -21,7 +21,7 @@
   })();
 </script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500;600&family=Dancing+Script:wght@500&display=swap');
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 .app{min-height:600px;}
@@ -283,6 +283,12 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 
 /* ── Print panel ─────────────────────────────────────── */
 .print-panel{margin-top:1.25rem;background:#F4F6FA;border:1px solid #D0D8E8;border-radius:12px;padding:1.25rem;}
+.print-chips{margin-bottom:0.35rem;}
+.print-sub{font-size:12.5px;color:#5A6A7A;line-height:1.5;font-family:'Inter',sans-serif;}
+.fold-prev{display:flex;gap:10px;padding:10px;background:#EEF1F6;}
+.fold-prev figure{flex:1;margin:0;text-align:center;}
+.fold-prev canvas{width:100%;height:auto;display:block;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,0.15);}
+.fold-prev figcaption{font-size:11px;color:#888;margin-top:6px;font-family:'Inter',sans-serif;text-transform:uppercase;letter-spacing:0.05em;}
 .print-panel-label{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.85rem;}
 .header-category-tabs{display:flex;gap:6px;margin-bottom:0.85rem;}
 .hcat-tab{padding:5px 16px;border:0.5px solid #C0CCE0;border-radius:20px;font-size:12px;color:#3A4A5A;cursor:pointer;background:white;transition:all 0.15s;font-family:'Inter',sans-serif;}
@@ -894,9 +900,24 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
     <!-- Print at Home panel -->
     <div id="print-panel" style="display:none;">
       <div class="print-panel">
-        <div class="print-panel-label">Preview</div>
+        <div class="print-panel-label">Card style</div>
+        <div class="chips print-chips" id="print-style-chips">
+          <div class="chip selected" data-val="folded" onclick="pickPrintStyle('folded')">Folded card</div>
+          <div class="chip" data-val="full" onclick="pickPrintStyle('full')">Full page</div>
+        </div>
+        <div class="print-sub" id="print-style-sub">A 4¼ × 5½ card from one sheet. Fits a standard A2 envelope.</div>
+        <div id="print-font-row">
+          <div class="print-panel-label" style="margin-top:0.9rem;">Message</div>
+          <div class="chips print-chips" id="print-font-chips">
+            <div class="chip" data-val="cursive" onclick="pickPrintFont('cursive')" style="font-family:'Dancing Script',cursive;font-size:17px;">Cursive</div>
+            <div class="chip" data-val="print" onclick="pickPrintFont('print')" style="font-family:'Playfair Display',Georgia,serif;">Print</div>
+          </div>
+        </div>
+        <div class="print-panel-label" style="margin-top:0.9rem;">Preview</div>
         <div class="print-preview-wrap" id="print-preview"></div>
+        <div class="print-sub" id="print-long-note" style="display:none;margin:-0.4rem 0 0.8rem;">Your message is long, so it's in print to fit nicely.</div>
         <button class="btn-download-pdf" id="btn-download-pdf" onclick="downloadPDF()">Download PDF</button>
+        <div class="print-sub" id="print-fold-tip" style="margin-top:0.75rem;">Print on one side at <b>Actual size</b> (100%). Fold in half top to bottom, printed side out, then in half again so the front is on the outside.</div>
       </div>
     </div>
 
@@ -1033,6 +1054,7 @@ function applyDefaultHeader(occ) {
     if (delSurface) delSurface.style.background = bodyBg;
     setFrame(delSurface, header);
     elColor = null;
+    printStyle = 'folded'; printFont = null;
     activeTheme = header.theme;
   });
 }
@@ -5273,13 +5295,13 @@ function setFrame(surface, h) {
   surface.classList.toggle('is-framed', !!(h && h.frame));
 }
 // Frame on a canvas or a PDF. u = size of one screen pixel in that drawing's units.
-function frameParts(f, x, y, w, h, u) {
-  const inset = 10 * u;
+function frameParts(f, x, y, w, h, u, insetPx) {
+  const inset = insetPx || 10 * u;
   return { x0: x + inset, y0: y + inset, x1: x + w - inset, y1: y + h - inset, k: 0.75 * u };
 }
-function drawFrameCanvas(ctx, f, x, y, w, h, u) {
+function drawFrameCanvas(ctx, f, x, y, w, h, u, insetPx) {
   if (!f) return;
-  const { x0, y0, x1, y1, k } = frameParts(f, x, y, w, h, u);
+  const { x0, y0, x1, y1, k } = frameParts(f, x, y, w, h, u, insetPx);
   ctx.save(); ctx.strokeStyle = f.color; ctx.fillStyle = f.color;
   if (f.type === 'double') {
     ctx.lineWidth = 1 * u; ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
@@ -5416,6 +5438,9 @@ function selectHeader(id) {
 function renderPrintPreview() {
   const container = document.getElementById('print-preview');
   if (!container) return;
+  syncPrintChips();
+  if (printStyle === 'folded') { renderFoldPreview(container); return; }
+  document.getElementById('print-long-note').style.display = 'none';
   const header = findHeader(activeHeaderId);
   const theme = CARD_THEMES.find(t => t.id === activeTheme) || CARD_THEMES[0];
   // Print is always on white paper; the picture or Elegant top keeps its colors.
@@ -5427,7 +5452,7 @@ function renderPrintPreview() {
     <div style="background:${bg};font-family:'Playfair Display',Georgia,serif;border-radius:6px;overflow:hidden;position:relative;">${frameHtml(header, 8)}
       ${ph}
       <div style="padding:1.5rem 1.75rem 1.25rem;font-size:14px;line-height:1.9;color:#1A2A3A;white-space:pre-wrap;">${cardText}</div>
-      <div style="text-align:right;padding:0.5rem 1.25rem 0.75rem;font-size:11px;color:#7A9CC0;font-style:italic;letter-spacing:0.06em;font-family:'Playfair Display',Georgia,serif;">Heartpenned</div>
+      <div style="text-align:right;padding:0.5rem ${header && header.frame ? '2.4rem 1.4rem' : '1.25rem 0.75rem'};font-size:11px;color:#7A9CC0;font-style:italic;letter-spacing:0.06em;font-family:'Playfair Display',Georgia,serif;">Heartpenned</div>
     </div>`;
 }
 
@@ -5676,7 +5701,149 @@ async function sendCardEmail() {
   }
 }
 
+// ── FOLDED PRINT CARD ────────────────────────────────────────────────────────
+// One letter sheet, printed on one side, folded in quarters into a 4¼ × 5½ card (fits an A2 envelope).
+// Sheet layout (portrait): top-left = front, top-right = back (both upside down, so they read right after
+// folding and the card opens like a book); bottom-right = the message (inside right); bottom-left stays blank.
+// Each panel is drawn on a canvas at 300 dpi with the site's fonts, then placed in the PDF, so the preview
+// and the PDF are the same drawing. Everything prints on white; the design keeps its colors.
+const FOLD = { W: 1275, H: 1650 };   // one panel at 300 dpi
+let printStyle = 'folded';           // 'folded' | 'full'
+let printFont = null;                // 'cursive' | 'print' once the sender taps one; null = follow the design
+// Front titles (same wording as the Elegant tops, tools/make-elegant.py TITLES). '' = no words.
+const FOLD_TITLES = {
+  birthday: 'Happy Birthday', anniversary: 'Happy Anniversary', congratulations: 'Congratulations',
+  wedding: 'On Your Wedding Day', thankyou: 'Thank You', getwell: 'Get Well Soon', thinkingofyou: 'Thinking of You',
+  sympathy: 'With Sympathy', apology: "I'm Sorry", valentines: "Happy Valentine's Day", easter: 'Happy Easter',
+  passover: 'Happy Passover', eid: 'Eid Mubarak', nursesday: 'Happy Nurses Day', mothersday: "Happy Mother's Day",
+  graduation: 'Congratulations, Graduate', fathersday: "Happy Father's Day", july4: 'Happy Fourth of July',
+  halloween: 'Happy Halloween', diwali: 'Happy Diwali', thanksgiving: 'Happy Thanksgiving', hanukkah: 'Happy Hanukkah',
+  christmas: 'Merry Christmas', newyear: 'Happy New Year', other: '',
+};
+function currentPrintFont(h) { return printFont || (h && h.elegant ? 'cursive' : 'print'); }
+function pickPrintStyle(v) { printStyle = v; renderPrintPreview(); }
+function pickPrintFont(v) { printFont = v; renderPrintPreview(); }
+function syncPrintChips() {
+  const h = findHeader(activeHeaderId), font = currentPrintFont(h);
+  document.querySelectorAll('#print-style-chips .chip').forEach(c => c.classList.toggle('selected', c.dataset.val === printStyle));
+  document.querySelectorAll('#print-font-chips .chip').forEach(c => c.classList.toggle('selected', c.dataset.val === font));
+  const folded = printStyle === 'folded';
+  document.getElementById('print-font-row').style.display = folded ? '' : 'none';
+  document.getElementById('print-fold-tip').style.display = folded ? '' : 'none';
+  document.getElementById('print-style-sub').textContent = folded
+    ? 'A 4¼ × 5½ card from one sheet. Fits a standard A2 envelope.'
+    : 'Your card on a full sheet.';
+}
+async function foldFontsReady() {
+  try {
+    await Promise.all([document.fonts.load('italic 96px "Playfair Display"'), document.fonts.load('48px "Playfair Display"'),
+      document.fonts.load('500 64px "Dancing Script"')]);
+  } catch (e) {}
+}
+function foldCanvas() {
+  const c = document.createElement('canvas'); c.width = FOLD.W; c.height = FOLD.H;
+  const ctx = c.getContext('2d'); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, FOLD.W, FOLD.H);
+  return [c, ctx];
+}
+async function drawFoldFront(h) {
+  const [c, ctx] = foldCanvas(), W = FOLD.W, H = FOLD.H;
+  const title = FOLD_TITLES[elOccKey()] || '';
+  if (h && h.elegant) {
+    // The Elegant top (title + ornament) centered on the panel, with the design's frame if it has one.
+    try { const img = await loadCardImg(headerImgSrc(h)); const iw = W + 40, ih = iw / 3; ctx.drawImage(img, -20, H * 0.46 - ih / 2, iw, ih); } catch (e) {}   // a little wider than the panel: the top's own side margins are empty
+    if (h.frame) drawFrameCanvas(ctx, h.frame, 0, 0, W, H, 3.2, 95);
+    return c;
+  }
+  // Picture designs (or a plain color): thin border, the picture across the top, the title below.
+  ctx.strokeStyle = '#2A4A80'; ctx.lineWidth = 3; ctx.strokeRect(95, 95, W - 190, H - 190);
+  let titleY = H * 0.5;
+  if (h && h.image) {
+    try { const img = await loadCardImg(headerImgSrc(h)); const iw = W - 290, ih = iw / 3; drawImageCover(ctx, img, 145, 170, iw, ih); titleY = 170 + ih + (H - 170 - ih) * 0.42; } catch (e) {}
+  }
+  if (title) {
+    let size = 96; ctx.font = `italic ${size}px "Playfair Display", Georgia, serif`;
+    while (ctx.measureText(title).width > W - 300 && size > 50) { size -= 4; ctx.font = `italic ${size}px "Playfair Display", Georgia, serif`; }
+    ctx.fillStyle = '#1F3A66'; ctx.textAlign = 'center'; ctx.fillText(title, W / 2, titleY);
+    ctx.strokeStyle = '#2A4A80'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(W / 2 - 75, titleY + 45); ctx.lineTo(W / 2 + 75, titleY + 45); ctx.stroke();
+  }
+  return c;
+}
+// The message, centered on the panel. Cursive that won't fit at a readable size falls back to print.
+function drawFoldInside(text, font) {
+  const [c, ctx] = foldCanvas(), W = FOLD.W, H = FOLD.H, maxW = W - 260, maxH = H - 300;
+  const styles = { cursive: { face: '500 SIZEpx "Dancing Script", cursive', sizes: [66, 62, 58, 54], lead: 1.38, ink: '#1A2E55' },
+                   print:   { face: 'SIZEpx "Playfair Display", Georgia, serif', sizes: [48, 45, 42, 39, 36, 33], lead: 1.6, ink: '#1A2A3A' } };
+  const tryFit = (st) => {
+    for (const size of st.sizes) {
+      ctx.font = st.face.replace('SIZE', size);
+      const lines = wrapCardLines(ctx, text, maxW);
+      const lh = size * st.lead, hgt = lines.reduce((a, l) => a + (l ? lh : lh * 0.55), 0);
+      if (hgt <= maxH) return { size, lines, lh, hgt };
+    }
+    return null;
+  };
+  let used = font, fit = tryFit(styles[font]);
+  if (!fit && font === 'cursive') { used = 'print'; fit = tryFit(styles.print); }
+  const st = styles[used];
+  if (!fit) { const size = st.sizes[st.sizes.length - 1]; ctx.font = st.face.replace('SIZE', size); const lines = wrapCardLines(ctx, text, maxW); fit = { size, lines, lh: size * st.lead, hgt: 0 }; }
+  ctx.font = st.face.replace('SIZE', fit.size); ctx.fillStyle = st.ink; ctx.textBaseline = 'alphabetic';
+  let y = Math.max(150, (H - fit.hgt) / 2) + fit.size;
+  fit.lines.forEach(l => { if (l) { ctx.fillText(l, 130, y); y += fit.lh; } else y += fit.lh * 0.55; });
+  return { canvas: c, fellBack: used !== font };
+}
+function drawFoldBack() {
+  const [c, ctx] = foldCanvas();
+  ctx.textAlign = 'center'; ctx.fillStyle = '#8AA4C4';
+  ctx.font = 'italic 40px "Playfair Display", Georgia, serif'; ctx.fillText('Heartpenned', FOLD.W / 2, FOLD.H - 190);
+  ctx.font = '28px "Playfair Display", Georgia, serif'; ctx.fillText('heartpenned.com', FOLD.W / 2, FOLD.H - 145);
+  return c;
+}
+function rotate180(src) {
+  const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+  const ctx = c.getContext('2d'); ctx.translate(c.width, c.height); ctx.rotate(Math.PI); ctx.drawImage(src, 0, 0);
+  return c;
+}
+async function renderFoldPreview(container) {
+  const h = findHeader(activeHeaderId), font = currentPrintFont(h);
+  container.innerHTML = '<div class="fold-prev"><figure><div id="fp-front"></div><figcaption>Front</figcaption></figure><figure><div id="fp-inside"></div><figcaption>Inside</figcaption></figure></div>';
+  await foldFontsReady();
+  const front = await drawFoldFront(h), inside = drawFoldInside(currentCardText || '', font);
+  const f = document.getElementById('fp-front'), i = document.getElementById('fp-inside');
+  if (f) f.appendChild(front);
+  if (i) i.appendChild(inside.canvas);
+  document.getElementById('print-long-note').style.display = inside.fellBack ? '' : 'none';
+}
+async function downloadFoldedPDF() {
+  noteSendTried('pdf');
+  const btn = document.getElementById('btn-download-pdf');
+  btn.disabled = true; btn.textContent = 'Generating...';
+  try {
+    const h = findHeader(activeHeaderId), font = currentPrintFont(h);
+    if (window.gtag) gtag('event', 'print_pdf', { event_category: 'delivery', style: 'folded', font: font, design: h && h.elegant ? 'elegant' : 'picture' });
+    await foldFontsReady();
+    const front = rotate180(await drawFoldFront(h)), back = rotate180(drawFoldBack()), inside = drawFoldInside(currentCardText || '', font).canvas;
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'letter' });
+    const PW = 306, PH = 396;
+    doc.addImage(front.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, PW, PH, '', 'FAST');
+    doc.addImage(back.toDataURL('image/jpeg', 0.92), 'JPEG', PW, 0, PW, PH, '', 'FAST');
+    doc.addImage(inside.toDataURL('image/jpeg', 0.92), 'JPEG', PW, PH, PW, PH, '', 'FAST');
+    // Small grey ticks at the paper edges show where to fold.
+    doc.setDrawColor('#BBBBBB'); doc.setLineWidth(0.5);
+    doc.line(PW, 14, PW, 26); doc.line(PW, 2 * PH - 26, PW, 2 * PH - 14); doc.line(14, PH, 26, PH); doc.line(2 * PW - 26, PH, 2 * PW - 14, PH);
+    doc.save('heartpenned-folded-card.pdf');
+    showFeedbackPrompt('pdf');
+  } catch (err) {
+    console.error('Folded PDF failed:', err);
+    alert('Sorry, PDF generation failed. Please try again.');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Download PDF';
+  }
+}
+
 async function downloadPDF() {
+  if (printStyle === 'folded') return downloadFoldedPDF();
+  if (window.gtag) gtag('event', 'print_pdf', { event_category: 'delivery', style: 'full' });
   noteSendTried('pdf');
   const btn = document.getElementById('btn-download-pdf');
   btn.disabled = true;

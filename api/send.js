@@ -79,6 +79,8 @@ const PER_RECIPIENT_PER_DAY = 10;  // cards to the same address
 const GLOBAL_PER_DAY = 300;       // emergency brake for the whole site
 const MAX_CARD_CHARS = 4000;
 const HEADER_PREFIX = 'https://heartpenned.com/public/headers/';
+const ELEGANT_PREFIX = 'https://heartpenned.com/public/elegant/';
+const HEX = /^#[0-9A-Fa-f]{6}$/;
 
 // Colors keyed by occasion (fallback when no themeId passed)
 const occasionColors = {
@@ -101,6 +103,13 @@ const themeIdColors = {
   gold:     { from: '#E8C84A', to: '#C8A020', accent: '#7A6010' },
   slate:    { from: '#8A9BB0', to: '#6A7A90', accent: '#3A5060' },
   dusk:     { from: '#C090D0', to: '#9060B0', accent: '#602080' },
+  // Elegant designs (EL_COLORS in index.html): a thin bar in the design's line color
+  'el-white': { from: '#2A4A80', to: '#2A4A80', accent: '#2A4A80' },
+  'el-ivory': { from: '#B8963E', to: '#B8963E', accent: '#8A6E2A' },
+  'el-blush': { from: '#C99A9E', to: '#C99A9E', accent: '#7A3E48' },
+  'el-sage':  { from: '#9DB39A', to: '#9DB39A', accent: '#3F5A44' },
+  'el-dusk':  { from: '#9AA3C8', to: '#9AA3C8', accent: '#3B4377' },
+  'el-slate': { from: '#8C9AA8', to: '#8C9AA8', accent: '#3D4A57' },
 };
 
 function getColors(occasion, themeId) {
@@ -113,7 +122,8 @@ function getColors(occasion, themeId) {
   return occasionColors.default;
 }
 
-function buildCardEmail({ recipientName, senderName, cardText, occasion, themeId, headerImageUrl, isSenderCopy, unsubUrl }) {
+function buildCardEmail({ recipientName, senderName, cardText, occasion, themeId, headerImageUrl, bodyBg, frame, isSenderCopy, unsubUrl }) {
+  const cardBg = bodyBg || '#ffffff';
   const colors = getColors(occasion, themeId);
   const occasionLabel = escapeHtml(occasion
     ? occasion.charAt(0).toUpperCase() + occasion.slice(1)
@@ -128,7 +138,7 @@ function buildCardEmail({ recipientName, senderName, cardText, occasion, themeId
   // Build header — image if available, gradient fallback otherwise
   const headerHtml = headerImageUrl
     ? `<tr>
-        <td style="border-radius:16px 16px 0 0;overflow:hidden;line-height:0;font-size:0;">
+        <td style="border-radius:16px 16px 0 0;overflow:hidden;line-height:0;font-size:0;background-color:${cardBg};">
           <img src="${headerImageUrl}" alt="${occasionLabel}" width="560" style="width:100%;max-width:560px;height:auto;display:block;border-radius:16px 16px 0 0;" />
         </td>
       </tr>`
@@ -138,6 +148,20 @@ function buildCardEmail({ recipientName, senderName, cardText, occasion, themeId
           <h1 style="margin:0;font-family:Georgia,serif;font-size:28px;font-weight:normal;color:#ffffff;">${occasionLabel}</h1>
         </td>
       </tr>`;
+
+  // Elegant designs with a frame: the picture and message sit inside a thin border.
+  // Corners can't be drawn in email, so they show as a single thin line.
+  function framedCard() {
+    const border = frame.type === 'double' ? `3px double ${frame.color}` : `1px solid ${frame.color}`;
+    return `<tr>
+        <td style="background-color:${cardBg};padding:12px;border-radius:16px 16px 0 0;">
+          <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border:${border};">
+            <tr><td style="line-height:0;font-size:0;"><img src="${headerImageUrl}" alt="${occasionLabel}" width="530" style="width:100%;max-width:530px;height:auto;display:block;" /></td></tr>
+            <tr><td style="padding:32px 36px 32px;"><div style="font-size:17px;line-height:1.8;color:#2d2d2d;">${paragraphs}</div></td></tr>
+          </table>
+        </td>
+      </tr>`;
+  }
 
   // Confirmation banner shown only to sender
   const recipientDisplay = escapeHtml(recipientName || 'your recipient');
@@ -164,12 +188,12 @@ function buildCardEmail({ recipientName, senderName, cardText, occasion, themeId
     <tr><td style="padding:40px 20px;">
       <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="max-width:560px;margin:0 auto;">
         ${confirmationBanner}
-        ${headerHtml}
+        ${frame && headerImageUrl ? framedCard() : `${headerHtml}
         <tr>
-          <td style="background-color:#ffffff;padding:48px 48px 40px;border-left:1px solid #e8e8e8;border-right:1px solid #e8e8e8;">
+          <td style="background-color:${cardBg};padding:48px 48px 40px;border-left:1px solid #e8e8e8;border-right:1px solid #e8e8e8;">
             <div style="font-size:17px;line-height:1.8;color:#2d2d2d;">${paragraphs}</div>
           </td>
-        </tr>
+        </tr>`}
         <tr>
           <td style="background:linear-gradient(135deg,${colors.from} 0%,${colors.to} 100%);height:6px;border-radius:0 0 16px 16px;"></td>
         </tr>
@@ -203,8 +227,13 @@ module.exports = async function handler(req, res) {
   const occasion       = cleanLine(body.occasion, 60);
   const themeId        = cleanLine(body.themeId, 30);
   const cardText       = typeof body.cardText === 'string' ? body.cardText : '';
-  const headerImageUrl = typeof body.headerImageUrl === 'string' && body.headerImageUrl.startsWith(HEADER_PREFIX)
+  const headerImageUrl = typeof body.headerImageUrl === 'string'
+    && (body.headerImageUrl.startsWith(HEADER_PREFIX) || body.headerImageUrl.startsWith(ELEGANT_PREFIX))
     && !body.headerImageUrl.includes('..') ? body.headerImageUrl : null;
+  // Elegant designs: card color and optional frame (validated; anything else is ignored)
+  const bodyBg = typeof body.bodyBg === 'string' && HEX.test(body.bodyBg) ? body.bodyBg : null;
+  const frame = body.frame && ['double', 'single', 'corners'].includes(body.frame.type) && HEX.test(body.frame.color || '')
+    ? { type: body.frame.type, color: body.frame.color } : null;
 
   if (!recipientEmail || !cardText.trim()) {
     return res.status(400).json({ error: 'Recipient email and card text are required.' });
@@ -258,7 +287,7 @@ module.exports = async function handler(req, res) {
       subject,
       ...(replyTo ? { reply_to: replyTo } : {}),
       ...(unsubUrl ? { headers: { 'List-Unsubscribe': `<${unsubUrl}>` } } : {}),
-      html: buildCardEmail({ recipientName, senderName, cardText, occasion, themeId, headerImageUrl, isSenderCopy, unsubUrl }),
+      html: buildCardEmail({ recipientName, senderName, cardText, occasion, themeId, headerImageUrl, bodyBg, frame, isSenderCopy, unsubUrl }),
     });
     if (error) throw new Error(error.message || JSON.stringify(error));
 

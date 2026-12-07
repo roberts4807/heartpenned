@@ -101,6 +101,11 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 .card-header-zone{margin:-2rem -1.75rem 1.5rem;overflow:hidden;border-radius:14px 14px 0 0;aspect-ratio:3/1;height:auto;}
 .card-header-zone > div,.card-header-zone > svg{width:100% !important;height:100% !important;}
 .card-corner{position:absolute;opacity:0.15;}
+.card-surface.is-elegant .card-header-zone{margin-bottom:0.5rem;}
+.card-surface.is-framed .card-mark{bottom:20px;right:26px;}
+.el-dots{display:flex;flex-wrap:wrap;gap:10px;margin:0.2rem 0 0.5rem;}
+.el-dot{width:30px;height:30px;border-radius:50%;border:3px solid;cursor:pointer;padding:0;box-shadow:0 1px 3px rgba(0,0,0,0.12);}
+.el-dot.selected{box-shadow:0 0 0 2px #fff,0 0 0 4px #1A3A6A;}
 .card-text{font-family:'Playfair Display',serif;font-size:16px;line-height:1.95;color:#1A2A3A;white-space:pre-wrap;position:relative;z-index:1;}
 .swatch-row{display:flex;gap:8px;justify-content:center;margin-bottom:1.1rem;flex-wrap:wrap;}
 .swatch{width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all 0.15s;flex-shrink:0;}
@@ -789,6 +794,7 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
       <div class="print-panel-label" id="del-design-top">Card Design</div>
       <div class="header-category-tabs">
         <div class="hcat-tab active" id="delcat-suggested" onclick="switchDeliveryStyle('suggested')">Suggested</div>
+        <div class="hcat-tab" id="delcat-elegant" onclick="switchDeliveryStyle('elegant')">Elegant</div>
         <div class="hcat-tab" id="delcat-browseall" onclick="switchDeliveryStyle('browseall')">Browse All</div>
         <div class="hcat-tab" id="delcat-color" onclick="switchDeliveryStyle('color')">Color</div>
       </div>
@@ -1024,6 +1030,8 @@ function applyDefaultHeader(occ) {
     const bodyBg = getHeaderBodyBg(header);
     const delSurface = document.querySelector('#screen-style .card-surface');
     if (delSurface) delSurface.style.background = bodyBg;
+    setFrame(delSurface, header);
+    elColor = null;
     activeTheme = header.theme;
   });
 }
@@ -1378,7 +1386,7 @@ function wrapCardLines(ctx, text, maxW) {
 
 async function renderCardImageBlob() {
   const W = 1200, PAD = 90, FONT = 42, LINE_H = 74, FOOTER_H = 130;
-  const header = CARD_HEADERS.find(h => h.id === activeHeaderId);
+  const header = findHeader(activeHeaderId);
   const HEADER_H = header ? 400 : 0;
 
   let bodyBg;
@@ -1398,7 +1406,9 @@ async function renderCardImageBlob() {
   measure.font = FONT + 'px "Playfair Display", Georgia, serif';
   const lines = wrapCardLines(measure, currentCardText || '', W - PAD * 2);
   const textH = lines.reduce((sum, l) => sum + (l ? LINE_H : LINE_H * 0.6), 0);
-  const H = Math.round(HEADER_H + PAD + textH + PAD * 0.5 + FOOTER_H);
+  const TOP_GAP = header && header.elegant ? PAD * 0.35 : PAD;   // Elegant tops already have space built in
+  const FRAME_PAD = header && header.frame ? 50 : 0;              // keeps the footer inside the frame
+  const H = Math.round(HEADER_H + TOP_GAP + textH + PAD * 0.5 + FOOTER_H + FRAME_PAD);
 
   const canvas = document.createElement('canvas');
   canvas.width = W;
@@ -1410,7 +1420,7 @@ async function renderCardImageBlob() {
   if (header) {
     try {
       const src = header.image
-        ? '/public/headers/' + header.image
+        ? headerImgSrc(header)
         : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(header.render(W, HEADER_H));
       const img = await loadCardImg(src);
       drawImageCover(ctx, img, 0, 0, W, HEADER_H);
@@ -1419,13 +1429,15 @@ async function renderCardImageBlob() {
 
   ctx.font = measure.font;
   ctx.fillStyle = '#1A2A3A';
-  let y = HEADER_H + PAD + FONT;
+  let y = HEADER_H + TOP_GAP + FONT;
   lines.forEach(l => {
     if (l) { ctx.fillText(l, PAD, y); y += LINE_H; }
     else { y += LINE_H * 0.6; }
   });
 
-  const footerTop = H - FOOTER_H;
+  if (header && header.frame) drawFrameCanvas(ctx, header.frame, 0, 0, W, H, W / 330);
+
+  const footerTop = H - FOOTER_H - FRAME_PAD;
   ctx.strokeStyle = 'rgba(122,156,192,0.45)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
@@ -2110,6 +2122,7 @@ function switchDeliveryStyle(cat) {
         activeHeaderId = null;
         activeDigitalHeaderId = null;
         applyTheme(t.id, [document.querySelector('#screen-style .card-surface')]);
+        setFrame(document.querySelector('#screen-style .card-surface'), null);
         const dz = document.getElementById('del-card-header-zone');
         if (dz) { dz.innerHTML = ''; dz.style.display = 'none'; }
         colorSwatches.querySelectorAll('div').forEach(sw => sw.style.border = '2px solid transparent');
@@ -2166,6 +2179,58 @@ function switchDeliveryStyle(cat) {
       const first = thumbs.querySelector('.header-thumb');
       if (first) { _autoPickingHeader = true; first.click(); _autoPickingHeader = false; }
     }
+
+  } else if (cat === 'elegant') {
+    thumbs.style.display = 'block';
+    colorSwatches.style.display = 'none';
+    thumbs.innerHTML = '';
+    const dze = document.getElementById('del-card-header-zone');
+    if (dze) dze.style.display = '';
+    const occKey = elOccKey();
+    const cur = findHeader(activeHeaderId);
+    if (!elColor) elColor = (cur && cur.elegant) ? cur.color : (EL_OCC_COLOR[occKey] || 'white');
+
+    const row = document.createElement('div');
+    row.className = 'header-thumbs';
+    row.style.margin = '0.6rem 0 0.25rem';
+    EL_DESIGNS.forEach(d => {
+      const h = makeElegantHeader(d.id, elColor, occKey);
+      const wrap = document.createElement('div');
+      wrap.className = 'header-thumb' + (h.id === activeHeaderId ? ' selected' : '');
+      wrap.dataset.design = d.id;
+      wrap.innerHTML = h.render(120, 40) + `<div class="header-thumb-label">${h.label}</div>`;
+      wrap.onclick = () => selectDeliveryHeader(h, wrap, 'elegant');
+      row.appendChild(wrap);
+    });
+    thumbs.appendChild(row);
+
+    const colorLabel = document.createElement('div');
+    colorLabel.style.cssText = 'font-size:11px;color:#888;text-transform:uppercase;letter-spacing:0.06em;margin:0.75rem 0 0.4rem;';
+    colorLabel.textContent = 'Color';
+    thumbs.appendChild(colorLabel);
+    const dots = document.createElement('div');
+    dots.className = 'el-dots';
+    Object.entries(EL_COLORS).forEach(([key, c]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'el-dot' + (key === elColor ? ' selected' : '');
+      b.style.background = c.bg;
+      b.style.borderColor = c.line;
+      b.title = c.label;
+      b.setAttribute('aria-label', c.label);
+      b.onclick = () => {
+        elColor = key;
+        const now = findHeader(activeHeaderId);
+        switchDeliveryStyle('elegant');
+        // If an Elegant design is on the card, recolor it right away.
+        if (now && now.elegant) {
+          const t = thumbs.querySelector(`.header-thumb[data-design="${now.design}"]`);
+          if (t) t.click();
+        }
+      };
+      dots.appendChild(b);
+    });
+    thumbs.appendChild(dots);
 
   } else if (cat === 'browseall') {
     thumbs.style.display = 'block';
@@ -2234,6 +2299,7 @@ function selectDeliveryHeader(h, wrap, fromCat) {
   if (delZone) { delZone.style.display = ''; delZone.innerHTML = h.render(delZone.offsetWidth || 320, 140); }
   applyTheme(h.theme, [document.querySelector('#screen-style .card-surface')]);
   document.querySelector('#screen-style .card-surface').style.background = bodyBg;
+  setFrame(document.querySelector('#screen-style .card-surface'), h);
 
   if (!_autoPickingHeader) scrollToDelCard();
 }
@@ -5066,6 +5132,141 @@ let activeHeaderCat = 'classic';
 const OWN_HEADERS_FIRST = ['hanukkah', 'apology'];
 // These occasions show their headers as one list, without Classic and Fun sections.
 const SINGLE_HEADER_LIST = ['apology', 'sympathy'];
+
+// ── ELEGANT DESIGNS ──────────────────────────────────────────────────────────
+// No picture: the occasion's title and a fine ornament, on a soft color the sender picks.
+// The tops are transparent PNGs in /public/elegant/ (made by tools/make-elegant.py), so the same
+// top sits on the tinted card on screen and on white paper in the PDF. Classic, Soft frame and
+// Corners also get a frame, drawn by the site in every view (frameHtml, drawFrameCanvas, drawFramePdf,
+// and api/send.js for email). Ids look like 'el-script-blush-birthday' and are built on demand (findHeader).
+const EL_DESIGNS = [
+  { id: 'script',    label: 'Script' },
+  { id: 'fine',      label: 'Fine line' },
+  { id: 'botanical', label: 'Botanical' },
+  { id: 'classic',   label: 'Classic',    frame: 'double' },
+  { id: 'soft',      label: 'Soft frame', frame: 'single' },
+  { id: 'corners',   label: 'Corners',    frame: 'corners' },
+];
+const EL_COLORS = {
+  white: { label: 'White', bg: '#FFFFFF', line: '#2A4A80' },
+  ivory: { label: 'Ivory', bg: '#FBF7EE', line: '#B8963E' },
+  blush: { label: 'Blush', bg: '#F8ECEC', line: '#C99A9E' },
+  sage:  { label: 'Sage',  bg: '#EEF3EC', line: '#9DB39A' },
+  dusk:  { label: 'Dusk',  bg: '#ECEEF6', line: '#9AA3C8' },
+  slate: { label: 'Slate', bg: '#EEF1F4', line: '#8C9AA8' },
+};
+// Occasion (chip spelling, lowercased) -> image key. Typed "Other" occasions use 'other' (ornament only).
+const EL_OCC_KEY = {
+  'birthday': 'birthday', 'anniversary': 'anniversary', 'congratulations': 'congratulations', 'wedding': 'wedding',
+  'thank you': 'thankyou', 'get well': 'getwell', 'thinking of you': 'thinkingofyou', 'sympathy': 'sympathy',
+  'apology': 'apology', 'new milestone': 'newmilestone', "valentine's day": 'valentines', 'easter': 'easter',
+  'passover': 'passover', 'eid': 'eid', 'national nurses day': 'nursesday', "mother's day": 'mothersday',
+  'graduation': 'graduation', "father's day": 'fathersday', '4th of july': 'july4', 'halloween': 'halloween',
+  'diwali': 'diwali', 'thanksgiving': 'thanksgiving', 'hanukkah': 'hanukkah', 'christmas': 'christmas', 'new year': 'newyear',
+};
+// The color the Elegant tab starts on for each occasion (white if not listed). The sender can change it.
+const EL_OCC_COLOR = {
+  anniversary: 'ivory', wedding: 'ivory', sympathy: 'slate', getwell: 'sage', thinkingofyou: 'sage',
+  valentines: 'blush', mothersday: 'blush', fathersday: 'slate', easter: 'sage', diwali: 'ivory',
+  thanksgiving: 'ivory', hanukkah: 'dusk', christmas: 'ivory', newyear: 'dusk',
+};
+let elColor = null;   // the sender's color on the Elegant tab (reset when a new card reaches the design screen)
+
+function elOccKey() {
+  if (A.isOtherOccasion) return 'other';
+  return EL_OCC_KEY[(A.occasion || '').toLowerCase()] || 'other';
+}
+function makeElegantHeader(design, color, occKey) {
+  const d = EL_DESIGNS.find(x => x.id === design), c = EL_COLORS[color];
+  if (!d || !c || !(occKey === 'other' || Object.values(EL_OCC_KEY).includes(occKey))) return null;
+  const file = `${occKey}-el-${design}-${color}.png`;
+  return {
+    id: `el-${design}-${color}-${occKey}`, label: d.label, occasions: [], category: 'elegant', elegant: true,
+    design, color, theme: 'el-' + color, bodyBg: c.bg,
+    frame: d.frame ? { type: d.frame, color: c.line } : null,
+    image: file, imageSrc: '/public/elegant/' + file,
+    render(w, h) {
+      return `<div style="width:${w}px;height:${h}px;overflow:hidden;background:${c.bg};"><img src="/public/elegant/${file}" style="width:100%;height:100%;object-fit:contain;display:block;" alt="${d.label}"/></div>`;
+    }
+  };
+}
+// Look up any header by id, including Elegant ones.
+function findHeader(id) {
+  if (!id) return null;
+  const h = CARD_HEADERS.find(x => x.id === id);
+  if (h) return h;
+  const m = /^el-([a-z]+)-([a-z]+)-([a-z0-9]+)$/.exec(id);
+  return m ? makeElegantHeader(m[1], m[2], m[3]) : null;
+}
+function headerImgSrc(h) { return h.imageSrc || ('/public/headers/' + h.image); }
+
+// Frame overlay for HTML views; the parent must be position:relative.
+function frameHtml(h, inset) {
+  const f = h && h.frame;
+  if (!f) return '';
+  inset = inset || 10;
+  if (f.type === 'corners') {
+    const c = (pos, t) => `<svg width="30" height="30" viewBox="0 0 40 40" style="position:absolute;${pos};transform:${t};"><path d="M1 39 L1 1 L39 1" fill="none" stroke="${f.color}" stroke-width="1.5"/><path d="M7 27 Q7 7 27 7" fill="none" stroke="${f.color}" stroke-width="1.3"/><circle cx="13" cy="13" r="2.1" fill="${f.color}"/></svg>`;
+    return `<div class="el-frame" style="position:absolute;inset:${inset}px;pointer-events:none;z-index:2;">` +
+      c('top:0;left:0', 'none') + c('top:0;right:0', 'scaleX(-1)') + c('bottom:0;left:0', 'scaleY(-1)') + c('bottom:0;right:0', 'scale(-1,-1)') + `</div>`;
+  }
+  const border = f.type === 'double' ? `3px double ${f.color}` : `1px solid ${f.color}`;
+  return `<div class="el-frame" style="position:absolute;inset:${inset}px;border:${border};pointer-events:none;z-index:2;"></div>`;
+}
+function setFrame(surface, h) {
+  if (!surface) return;
+  surface.querySelectorAll(':scope > .el-frame').forEach(e => e.remove());
+  const html = frameHtml(h);
+  if (html) surface.insertAdjacentHTML('beforeend', html);
+  surface.querySelectorAll(':scope > .card-corner').forEach(e => e.style.display = (h && h.elegant) ? 'none' : '');
+  surface.classList.toggle('is-elegant', !!(h && h.elegant));
+  surface.classList.toggle('is-framed', !!(h && h.frame));
+}
+// Frame on a canvas or a PDF. u = size of one screen pixel in that drawing's units.
+function frameParts(f, x, y, w, h, u) {
+  const inset = 10 * u;
+  return { x0: x + inset, y0: y + inset, x1: x + w - inset, y1: y + h - inset, k: 0.75 * u };
+}
+function drawFrameCanvas(ctx, f, x, y, w, h, u) {
+  if (!f) return;
+  const { x0, y0, x1, y1, k } = frameParts(f, x, y, w, h, u);
+  ctx.save(); ctx.strokeStyle = f.color; ctx.fillStyle = f.color;
+  if (f.type === 'double') {
+    ctx.lineWidth = 1 * u; ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    ctx.lineWidth = 1 * u; ctx.strokeRect(x0 + 2 * u, y0 + 2 * u, x1 - x0 - 4 * u, y1 - y0 - 4 * u);
+  } else if (f.type === 'single') {
+    ctx.lineWidth = 1 * u; ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+  } else {
+    [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].forEach(([cx, cy, sx, sy]) => {
+      ctx.lineWidth = 1.5 * k;
+      ctx.beginPath(); ctx.moveTo(cx + sx * 1 * k, cy + sy * 39 * k); ctx.lineTo(cx + sx * 1 * k, cy + sy * 1 * k); ctx.lineTo(cx + sx * 39 * k, cy + sy * 1 * k); ctx.stroke();
+      ctx.lineWidth = 1.3 * k;
+      ctx.beginPath(); ctx.moveTo(cx + sx * 7 * k, cy + sy * 27 * k); ctx.quadraticCurveTo(cx + sx * 7 * k, cy + sy * 7 * k, cx + sx * 27 * k, cy + sy * 7 * k); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + sx * 13 * k, cy + sy * 13 * k, 2.1 * k, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+  ctx.restore();
+}
+function drawFramePdf(doc, f, x, y, w, h, u) {
+  if (!f) return;
+  const { x0, y0, x1, y1, k } = frameParts(f, x, y, w, h, u);
+  doc.setDrawColor(f.color); doc.setFillColor(f.color);
+  if (f.type === 'double') {
+    doc.setLineWidth(0.6 * u); doc.rect(x0, y0, x1 - x0, y1 - y0, 'S');
+    doc.rect(x0 + 2 * u, y0 + 2 * u, x1 - x0 - 4 * u, y1 - y0 - 4 * u, 'S');
+  } else if (f.type === 'single') {
+    doc.setLineWidth(0.7 * u); doc.rect(x0, y0, x1 - x0, y1 - y0, 'S');
+  } else {
+    [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].forEach(([cx, cy, sx, sy]) => {
+      doc.setLineWidth(1.2 * k);
+      doc.lines([[0, -38 * sy * k], [38 * sx * k, 0]], cx + sx * 1 * k, cy + sy * 39 * k);
+      doc.setLineWidth(1.0 * k);
+      // quarter curve from (7,27) to (27,7), as a cubic
+      doc.lines([[0, -13.33 * sy * k, 6.67 * sx * k, -20 * sy * k, 20 * sx * k, -20 * sy * k]], cx + sx * 7 * k, cy + sy * 27 * k);
+      doc.circle(cx + sx * 13 * k, cy + sy * 13 * k, 2.1 * k, 'F');
+    });
+  }
+}
 function ownFirst(list, occ) {
   const o = (occ || '').toLowerCase();
   if (!OWN_HEADERS_FIRST.includes(o)) return list;
@@ -5165,14 +5366,16 @@ function selectHeader(id) {
 function renderPrintPreview() {
   const container = document.getElementById('print-preview');
   if (!container) return;
-  const header = CARD_HEADERS.find(h => h.id === activeHeaderId);
+  const header = findHeader(activeHeaderId);
   const theme = CARD_THEMES.find(t => t.id === activeTheme) || CARD_THEMES[0];
-  const bg = getHeaderBodyBg(header) || (typeof theme.bg === 'string' ? theme.bg : '#FFF8F0');
+  // Elegant designs print on white paper (the color stays in the title, lines and frame).
+  const bg = (header && header.elegant) ? '#FFFFFF' : (getHeaderBodyBg(header) || (typeof theme.bg === 'string' ? theme.bg : '#FFF8F0'));
   const cardText = currentCardText || '';
   const w = container.offsetWidth || 320;
+  const ph = header && header.elegant ? header.render(w, Math.round(w / 3)).replace('background:' + header.bodyBg, 'background:#FFFFFF') : (header ? header.render(w, Math.round(w / 3)) : '');
   container.innerHTML = `
-    <div style="background:${bg};font-family:'Playfair Display',Georgia,serif;border-radius:6px;overflow:hidden;">
-      ${header ? header.render(w, Math.round(w / 3)) : ''}
+    <div style="background:${bg};font-family:'Playfair Display',Georgia,serif;border-radius:6px;overflow:hidden;position:relative;">${frameHtml(header, 8)}
+      ${ph}
       <div style="padding:1.5rem 1.75rem 1.25rem;font-size:14px;line-height:1.9;color:#1A2A3A;white-space:pre-wrap;">${cardText}</div>
       <div style="text-align:right;padding:0.5rem 1.25rem 0.75rem;font-size:11px;color:#7A9CC0;font-style:italic;letter-spacing:0.06em;font-family:'Playfair Display',Georgia,serif;">Heartpenned</div>
     </div>`;
@@ -5264,7 +5467,7 @@ function selectDigitalHeader(id) {
 function renderDigitalCardPreview() {
   const container = document.getElementById('digital-card-preview');
   if (!container) return;
-  const header = CARD_HEADERS.find(h => h.id === activeDigitalHeaderId);
+  const header = findHeader(activeDigitalHeaderId);
   const theme = CARD_THEMES.find(t => t.id === activeTheme) || CARD_THEMES[0];
   const bg = header ? getHeaderBodyBg(header) : (typeof theme.bg === 'string' ? theme.bg : '#FFF8F0');
   const cardText = currentCardText || '';
@@ -5272,7 +5475,7 @@ function renderDigitalCardPreview() {
   // Escape card text for safe HTML insertion
   const escapeHtml = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   container.innerHTML = `
-    <div style="font-family:'Playfair Display',Georgia,serif;border-radius:6px;overflow:hidden;">
+    <div style="font-family:'Playfair Display',Georgia,serif;border-radius:6px;overflow:hidden;position:relative;">${frameHtml(header, 8)}
       ${header ? header.render(w, Math.round(w / 3)) : ''}
       <div style="padding:1.25rem 1.5rem 1rem;font-size:14px;line-height:1.85;color:#1A2A3A;white-space:pre-wrap;background:${bg};">${escapeHtml(cardText)}</div>
       <div style="text-align:right;padding:0.25rem 1rem 0.6rem;font-size:11px;color:#7A9CC0;font-style:italic;background:${bg};font-family:'Playfair Display',Georgia,serif;">Heartpenned</div>
@@ -5281,6 +5484,7 @@ function renderDigitalCardPreview() {
 
 function getHeaderBodyBg(header) {
   if (!header) return '#FFF8F0';
+  if (header.bodyBg) return header.bodyBg;
   const bgMap = {
     warm: '#FFF8F0', blush: '#FFF0F4', sage: '#F2F8F2',
     twilight: '#F0F2FF', gold: '#FFFFF0', slate: '#F4F6F8', dusk: '#FDF4FF'
@@ -5351,11 +5555,11 @@ async function sendCardEmail() {
   statusEl.className = 'email-status';
   statusEl.textContent = '';
 
-  const headerImgFn = CARD_HEADERS.find(h => h.id === activeDigitalHeaderId);
+  const headerImgFn = findHeader(activeDigitalHeaderId);
   const headerImageUrl = headerImgFn && headerImgFn.image
-    ? 'https://heartpenned.com/public/headers/' + headerImgFn.image
+    ? 'https://heartpenned.com' + headerImgSrc(headerImgFn)
     : null;
-  const themeId = activeDigitalHeaderCat === 'color' ? activeTheme : (CARD_HEADERS.find(h => h.id === activeDigitalHeaderId) || {}).theme || activeTheme;
+  const themeId = activeDigitalHeaderCat === 'color' ? activeTheme : (findHeader(activeDigitalHeaderId) || {}).theme || activeTheme;
 
   try {
     const sends = recipients.map(r =>
@@ -5372,6 +5576,8 @@ async function sendCardEmail() {
           headerStyle:    activeDigitalHeaderCat || 'classic',
           themeId,
           headerImageUrl,
+          bodyBg: headerImgFn && headerImgFn.elegant ? headerImgFn.bodyBg : undefined,
+          frame:  headerImgFn && headerImgFn.frame ? headerImgFn.frame : undefined,
         }),
       }).then(r => r.json())
     );
@@ -5390,6 +5596,8 @@ async function sendCardEmail() {
             headerStyle:    activeDigitalHeaderCat || 'classic',
             themeId,
             headerImageUrl,
+            bodyBg: headerImgFn && headerImgFn.elegant ? headerImgFn.bodyBg : undefined,
+            frame:  headerImgFn && headerImgFn.frame ? headerImgFn.frame : undefined,
             isSenderCopy:   true,
           }),
         }).then(r => r.json())
@@ -5430,7 +5638,7 @@ async function downloadPDF() {
     const margin = 48;
     const cardW = pageW - margin * 2;
     const headerZoneH = Math.round(cardW / 3); // matches 3:1 header images
-    const header = CARD_HEADERS.find(h => h.id === activeHeaderId);
+    const header = findHeader(activeHeaderId);
     const isColorOnly = !activeHeaderId; // color swatch selected, no image
     let headerDrawn = false;
     if (!isColorOnly && header && header.image) {
@@ -5455,7 +5663,7 @@ async function downloadPDF() {
             resolve(canvas.toDataURL('image/png'));
           };
           img.onerror = reject;
-          img.src = '/public/headers/' + header.image;
+          img.src = headerImgSrc(header);
         });
         doc.addImage(imgData, 'PNG', margin, margin, cardW, headerZoneH, '', 'FAST');
         headerDrawn = true;
@@ -5471,7 +5679,8 @@ async function downloadPDF() {
     const themePdfBg = theme.bg.includes('gradient')
       ? theme.bg.match(/#[0-9A-Fa-f]{6}/)?.[0] || '#F4F8FF'
       : theme.bg;
-    const bodyBg = isColorOnly ? themePdfBg : (getHeaderBodyBg(header) || '#FFF8F0');
+    // Elegant designs print on white paper (the color stays in the title, lines and frame).
+    const bodyBg = isColorOnly ? themePdfBg : (header && header.elegant) ? '#FFFFFF' : (getHeaderBodyBg(header) || '#FFF8F0');
     const bodyTop = isColorOnly ? margin : margin + headerZoneH;
     const cardText = currentCardText || '';
     const bodyPadX = 24; const bodyPadY = 28;
@@ -5480,14 +5689,16 @@ async function downloadPDF() {
     doc.setTextColor('#1A2A3A');
     const textLines = doc.splitTextToSize(cardText, cardW - bodyPadX * 2);
     const lineH = 22;
-    const bodyH = textLines.length * lineH + bodyPadY * 2 + 24;
+    const framePad = header && header.frame ? 16 : 0;   // room so the mark sits inside the frame
+    const bodyH = textLines.length * lineH + bodyPadY * 2 + 24 + framePad;
     doc.setFillColor(bodyBg);
     doc.rect(margin, bodyTop, cardW, bodyH, 'F');
     doc.text(textLines, margin + bodyPadX, bodyTop + bodyPadY + 13, { lineHeightFactor: 1.6 });
     doc.setFont('Times', 'italic');
     doc.setFontSize(10);
     doc.setTextColor('#7A9CC0');
-    doc.text('Heartpenned', margin + cardW - bodyPadX, bodyTop + bodyH - 12, { align: 'right' });
+    doc.text('Heartpenned', margin + cardW - bodyPadX - framePad, bodyTop + bodyH - 12 - framePad, { align: 'right' });
+    if (header && header.frame) drawFramePdf(doc, header.frame, margin, margin, cardW, bodyTop + bodyH - margin, cardW / 330);
     doc.save('heartpenned-card.pdf');
     showFeedbackPrompt('pdf');
   } catch(err) {

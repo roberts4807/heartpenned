@@ -90,6 +90,14 @@ HeartPenned (heartpenned.com) is an AI greeting-card web app owned by Robert. Th
 - Code still references `.png`. `vercel.json` rewrites `/public/headers/NAME.png` to `NAME.jpg`. **`vercel.json` must stay.** Never add a real `.png` header.
 - Name files `occasion-subject.jpg`, lowercase, no spaces (e.g. `getwell-rainbow.jpg`), so the name shows where the image is used. Header ids follow the same pattern with `-img-` (e.g. `getwell-img-rainbow`).
 
+### Elegant designs
+
+- The design screen's **Elegant** tab (after Suggested) shows 6 no-picture designs (`EL_DESIGNS`: Script, Fine line, Botanical, Classic, Soft frame, Corners) and 6 color dots (`EL_COLORS`: white, ivory, blush, sage, dusk, slate). The sender picks the color; each occasion starts on `EL_OCC_COLOR` (white if not listed). `elColor` resets when a new card reaches the design screen.
+- They are not in `CARD_HEADERS`. Ids look like `el-script-blush-birthday` and `findHeader(id)` builds them (`makeElegantHeader`). Always look headers up with `findHeader`, and build image paths with `headerImgSrc(h)`.
+- The top is a **transparent PNG** in `public/elegant/` (`OCCKEY-el-DESIGN-COLOR.png`, 1200x400), made by `tools/make-elegant.py` (titles per occasion in `TITLES`; keep in step with `EL_OCC_KEY`). Typed "Other" occasions use `other` (ornament, no words). These are real PNGs on purpose (transparency); the `vercel.json` .png-to-.jpg rewrite only covers `/public/headers/`.
+- The card color (`bodyBg`) and the frame (Classic: double, Soft frame: single, Corners) are drawn by the site: `setFrame`/`frameHtml` on screen and in previews, `drawFrameCanvas` in the text picture, `drawFramePdf` in the PDF, and `api/send.js` (`bodyBg`, `frame`, `el-*` theme colors; Corners show as a single line in email).
+- Print (PDF and print preview) puts Elegant designs on white; the color stays in the title, lines and frame.
+
 ### Midjourney prompt format
 
 Robert generates images himself. When drafting prompts, use this format:

@@ -929,6 +929,13 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
       <div id="feedback-inline" style="display:none;margin-top:0.85rem;text-align:left;"></div>
     </div>
 
+    <!-- Tip card: only after sending (shows with the feedback prompt), never for Prolific, hidden until TIP_URL is set -->
+    <div id="tip-card" style="display:none;margin-top:0.9rem;padding:1rem 1.25rem;background:#F4F6FA;border:1px solid #D0D8E8;border-radius:12px;text-align:center;font-family:'Inter',sans-serif;">
+      <div style="font-size:15px;font-weight:600;color:#0A1A2A;margin-bottom:4px;">HeartPenned is free.</div>
+      <div style="font-size:13px;color:#5A6A7A;margin-bottom:0.85rem;line-height:1.5;">If it helped you say something that mattered, a small tip keeps it going.</div>
+      <a id="tip-link" href="#" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','tip_click',{event_category:'delivery'})" style="display:inline-block;padding:0.65rem 1.3rem;background:white;color:#1A3A6A;border:1.5px solid #1A3A6A;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;">Leave a tip ♥</a>
+    </div>
+
     <!-- Prolific study bar: card progress, "Would you send this card?", then on to the next card or the exit questions -->
     <div id="study-bar" style="display:none;margin-top:1.5rem;padding:1.1rem 1.25rem;background:#FFF8EE;border:1px solid #EBD9B8;border-radius:12px;text-align:center;">
       <div id="study-progress" style="font-size:15px;font-weight:600;color:#0A1A2A;margin-bottom:0.75rem;font-family:'Inter',sans-serif;"></div>
@@ -2381,6 +2388,7 @@ function showSendOptions(){
   document.querySelectorAll('.soon-thanks').forEach(t=>t.style.display='none');
   document.querySelectorAll('.d-btn').forEach(b => b.classList.remove('active'));
   const fb=document.getElementById('feedback-prompt'); if(fb) fb.style.display='none';
+  const tc=document.getElementById('tip-card'); if(tc) tc.style.display='none';
   const fbi=document.getElementById('feedback-inline'); if(fbi) fbi.style.display='none';
   const fbb=document.querySelector('#feedback-prompt button'); if(fbb) fbb.style.display='';
   showStudyBar();
@@ -2714,11 +2722,15 @@ function sendRateDetail(){
   document.getElementById('rate-thanks').textContent = 'Thanks, that helps.';
   if (PROLIFIC && st.rating === 'down') document.getElementById('rate-nudge').style.display = 'block';
 }
+// Ko-fi tip page. Empty = the tip card never shows.
+const TIP_URL = '';
 function showFeedbackPrompt(source){
   if (PROLIFIC) return; // Prolific participants finish through the study bar instead
   const fb = document.getElementById('feedback-prompt');
   if (!fb || fb.style.display === 'block') return;
   fb.style.display = 'block';
+  const tc = document.getElementById('tip-card');
+  if (tc && TIP_URL) { document.getElementById('tip-link').href = TIP_URL; tc.style.display = 'block'; }
   if (window.gtag) gtag('event', 'feedback_prompt_shown', { event_category: 'feedback', event_label: source || '', tester: IS_TESTER ? 'yes' : 'no' });
   if (IS_TESTER) {
     // Testers: show the form right on the page (no popup, so nothing can block it)

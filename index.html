@@ -1406,7 +1406,7 @@ async function renderCardImageBlob() {
   measure.font = FONT + 'px "Playfair Display", Georgia, serif';
   const lines = wrapCardLines(measure, currentCardText || '', W - PAD * 2);
   const textH = lines.reduce((sum, l) => sum + (l ? LINE_H : LINE_H * 0.6), 0);
-  const TOP_GAP = header && header.elegant ? PAD * 0.35 : PAD;   // Elegant tops already have space built in
+  const TOP_GAP = header && header.elegant ? -40 : PAD;   // Elegant tops have empty space at the bottom; start the text just under the ornament
   const FRAME_PAD = header && header.frame ? 50 : 0;              // keeps the footer inside the frame
   const H = Math.round(HEADER_H + TOP_GAP + textH + PAD * 0.5 + FOOTER_H + FRAME_PAD);
 

@@ -157,7 +157,7 @@ function buildCardEmail({ recipientName, senderName, cardText, occasion, themeId
         <td style="background-color:${cardBg};padding:12px;border-radius:16px 16px 0 0;">
           <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border:${border};">
             <tr><td style="line-height:0;font-size:0;"><img src="${headerImageUrl}" alt="${occasionLabel}" width="530" style="width:100%;max-width:530px;height:auto;display:block;" /></td></tr>
-            <tr><td style="padding:32px 36px 32px;"><div style="font-size:17px;line-height:1.8;color:#2d2d2d;">${paragraphs}</div></td></tr>
+            <tr><td style="padding:4px 36px 32px;"><div style="font-size:17px;line-height:1.8;color:#2d2d2d;">${paragraphs}</div></td></tr>
           </table>
         </td>
       </tr>`;
@@ -190,7 +190,7 @@ function buildCardEmail({ recipientName, senderName, cardText, occasion, themeId
         ${confirmationBanner}
         ${frame && headerImageUrl ? framedCard() : `${headerHtml}
         <tr>
-          <td style="background-color:${cardBg};padding:48px 48px 40px;border-left:1px solid #e8e8e8;border-right:1px solid #e8e8e8;">
+          <td style="background-color:${cardBg};padding:${bodyBg ? '6px' : '48px'} 48px 40px;${bodyBg ? '' : 'border-left:1px solid #e8e8e8;border-right:1px solid #e8e8e8;'}">
             <div style="font-size:17px;line-height:1.8;color:#2d2d2d;">${paragraphs}</div>
           </td>
         </tr>`}

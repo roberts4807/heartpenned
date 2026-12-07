@@ -5440,6 +5440,7 @@ function renderPrintPreview() {
   if (!container) return;
   syncPrintChips();
   if (printStyle === 'folded') { renderFoldPreview(container); return; }
+  foldPreviewRun++;   // cancel any folded redraw still in progress
   document.getElementById('print-long-note').style.display = 'none';
   const header = findHeader(activeHeaderId);
   const theme = CARD_THEMES.find(t => t.id === activeTheme) || CARD_THEMES[0];
@@ -5803,14 +5804,19 @@ function rotate180(src) {
   const ctx = c.getContext('2d'); ctx.translate(c.width, c.height); ctx.rotate(Math.PI); ctx.drawImage(src, 0, 0);
   return c;
 }
+let foldPreviewRun = 0;   // only the newest redraw may show (taps can overlap while fonts and pictures load)
 async function renderFoldPreview(container) {
+  const run = ++foldPreviewRun;
   const h = findHeader(activeHeaderId), font = currentPrintFont(h);
-  container.innerHTML = '<div class="fold-prev"><figure><div id="fp-front"></div><figcaption>Front</figcaption></figure><figure><div id="fp-inside"></div><figcaption>Inside</figcaption></figure></div>';
+  if (!container.querySelector('.fold-prev')) {
+    container.innerHTML = '<div class="fold-prev"><figure><div id="fp-front"></div><figcaption>Front</figcaption></figure><figure><div id="fp-inside"></div><figcaption>Inside</figcaption></figure></div>';
+  }
   await foldFontsReady();
   const front = await drawFoldFront(h), inside = drawFoldInside(currentCardText || '', font);
+  if (run !== foldPreviewRun) return;   // a newer tap is drawing; drop this one
   const f = document.getElementById('fp-front'), i = document.getElementById('fp-inside');
-  if (f) f.appendChild(front);
-  if (i) i.appendChild(inside.canvas);
+  if (f) f.replaceChildren(front);
+  if (i) i.replaceChildren(inside.canvas);
   document.getElementById('print-long-note').style.display = inside.fellBack ? '' : 'none';
 }
 async function downloadFoldedPDF() {

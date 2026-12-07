@@ -26,7 +26,7 @@ TITLES = {  # occasion key -> front title ('' = ornament only)
   'birthday': 'Happy Birthday', 'anniversary': 'Happy Anniversary', 'congratulations': 'Congratulations',
   'wedding': 'On Your Wedding Day', 'thankyou': 'Thank You', 'getwell': 'Get Well Soon',
   'thinkingofyou': 'Thinking of You', 'sympathy': 'With Sympathy', 'apology': "I'm Sorry",
-  'newmilestone': 'Congratulations', 'valentines': "Happy Valentine's Day", 'easter': 'Happy Easter',
+  'valentines': "Happy Valentine's Day", 'easter': 'Happy Easter',
   'passover': 'Happy Passover', 'eid': 'Eid Mubarak', 'nursesday': 'Happy Nurses Day',
   'mothersday': "Happy Mother's Day", 'graduation': 'Congratulations, Graduate', 'fathersday': "Happy Father's Day",
   'july4': 'Happy Fourth of July', 'halloween': 'Happy Halloween', 'diwali': 'Happy Diwali',

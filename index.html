@@ -832,7 +832,7 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
     <!-- 2x2 delivery grid -->
     <div class="del-grid">
       <div class="d-btn" id="dbtn-digital" onclick="handleDel('digital')"><div class="d-btn-title">Send digitally</div><div class="d-btn-sub">Email or text</div></div>
-      <div class="d-btn" onclick="handleDel('print')"><div class="d-btn-title">Print at home</div><div class="d-btn-sub">Download as PDF</div></div>
+      <div class="d-btn" onclick="handleDel('print')"><div class="d-btn-title">Print at home</div><div class="d-btn-sub">PDF, white background</div></div>
       <div class="d-btn" id="dbtn-mail" onclick="gtag('event', 'mail_it_click', {'event_category': 'delivery', 'event_label': 'Mail it - Coming Soon'}); handleDel('mail')"><div class="d-btn-title">Mail it</div><div class="d-btn-sub">Coming soon</div></div>
       <div class="d-btn" id="dbtn-copytext" onclick="handleDel('copytext')"><div class="d-btn-title">Copy text</div><div class="d-btn-sub">Paste anywhere</div></div>
     </div>
@@ -1728,9 +1728,10 @@ function detailsNext(){
 }
 // Open-and-sign chips. Tapping any chip shows its box (always editable), so most people never type.
 // Greeting: "Dear NAME," and "NAME," (only when a name was given), Nickname (called Name when none was given), None.
-// Sign-off: From, / Love, / Sincerely, / Just my name / None; switching keeps the typed name.
+// Sign-off: From, / Love, / Sincerely, / All the best, / Just my name / Type in; switching keeps the typed name.
+// Type in opens an empty box; left empty, the card has no sign-off (no "isn't signed" pop-up).
 var greetPick='', signPick='';
-const SIGN_WORDS=['From,','Love,','Sincerely,'];
+const SIGN_WORDS=['From,','Love,','Sincerely,','All the best,'];
 function makeChip(val, onTap){
   const c=document.createElement('div');
   c.className='chip'; c.dataset.val=val; c.textContent=val.replace(/,$/,''); c.onclick=onTap;
@@ -1787,21 +1788,21 @@ function buildSignChips(){
   wrap.innerHTML='';
   SIGN_WORDS.forEach(function(w){ wrap.appendChild(makeChip(w,function(){pickSign(w);})); });
   wrap.appendChild(makeChip('Just my name',function(){pickSign('name');}));
-  wrap.appendChild(makeChip('None',function(){pickSign('none');}));
+  wrap.appendChild(makeChip('Type in',function(){pickSign('type');}));
   const box=document.getElementById('t-signoff');
   if(signPick||box.value.trim()) box.style.display='block'; else box.style.display='none';
   markSignChips();
 }
 function pickSign(kind){
   const box=document.getElementById('t-signoff');
-  const name=kind==='none'?'':signNamePart(box.value);
+  const name=kind==='type'?'':signNamePart(box.value);
   signPick=kind;
-  if(kind==='none') box.value='';
+  if(kind==='type') box.value='';
   else if(kind==='name') box.value=name;
   else box.value=kind+' '+name;
-  box.placeholder=kind==='name'?'Your name':kind==='none'?'Leave empty, or type your own':'e.g. Love, Mom';
+  box.placeholder=kind==='name'?'Your name':kind==='type'?'Type your own, or leave it empty':'e.g. Love, Mom';
   A.signoff=box.value.trim();
-  showBox('t-signoff', kind!=='none');
+  showBox('t-signoff', true);
   markSignChips();
 }
 function markSignChips(){
@@ -1810,13 +1811,13 @@ function markSignChips(){
     const v=c.dataset.val; let on=false;
     if(SIGN_WORDS.includes(v)) on=!!cur&&cur.startsWith(v.toLowerCase());
     else if(v==='Just my name') on=signPick==='name'&&!SIGN_WORDS.some(function(w){return cur.startsWith(w.toLowerCase());});
-    else if(v==='None') on=signPick==='none'&&!cur;
+    else if(v==='Type in') on=signPick==='type'&&!SIGN_WORDS.some(function(w){return cur.startsWith(w.toLowerCase());});
     c.classList.toggle('selected',on);
   });
 }
 // Before writing: if the greeting or sign-off is blank, ask once whether that's OK.
 function finishCheck(){
-  const needGreet=!A.opening&&greetPick!=='none', needSign=!A.signoff&&signPick!=='none';
+  const needGreet=!A.opening&&greetPick!=='none', needSign=!A.signoff&&signPick!=='type';
   if(!needGreet&&!needSign){submitCard();return;}
   document.getElementById('fm-greet').style.display=needGreet?'block':'none';
   document.getElementById('fm-sign').style.display=needSign?'block':'none';
@@ -2231,6 +2232,12 @@ function switchDeliveryStyle(cat) {
       dots.appendChild(b);
     });
     thumbs.appendChild(dots);
+
+    // Coming from a picture design: put the first Elegant design on the card right away.
+    if (!cur || !cur.elegant) {
+      const first = row.querySelector('.header-thumb');
+      if (first) { _autoPickingHeader = true; first.click(); _autoPickingHeader = false; }
+    }
 
   } else if (cat === 'browseall') {
     thumbs.style.display = 'block';
@@ -5393,8 +5400,8 @@ function renderPrintPreview() {
   if (!container) return;
   const header = findHeader(activeHeaderId);
   const theme = CARD_THEMES.find(t => t.id === activeTheme) || CARD_THEMES[0];
-  // Elegant designs print on white paper (the color stays in the title, lines and frame).
-  const bg = (header && header.elegant) ? '#FFFFFF' : (getHeaderBodyBg(header) || (typeof theme.bg === 'string' ? theme.bg : '#FFF8F0'));
+  // Print is always on white paper; the picture or Elegant top keeps its colors.
+  const bg = '#FFFFFF';   // print is always on white, like the PDF
   const cardText = currentCardText || '';
   const w = container.offsetWidth || 320;
   const ph = header && header.elegant ? header.render(w, Math.round(w / 3)).replace('background:' + header.bodyBg, 'background:#FFFFFF') : (header ? header.render(w, Math.round(w / 3)) : '');
@@ -5704,8 +5711,8 @@ async function downloadPDF() {
     const themePdfBg = theme.bg.includes('gradient')
       ? theme.bg.match(/#[0-9A-Fa-f]{6}/)?.[0] || '#F4F8FF'
       : theme.bg;
-    // Elegant designs print on white paper (the color stays in the title, lines and frame).
-    const bodyBg = isColorOnly ? themePdfBg : (header && header.elegant) ? '#FFFFFF' : (getHeaderBodyBg(header) || '#FFF8F0');
+    // Print is always on white paper; the picture or Elegant top keeps its colors.
+    const bodyBg = '#FFFFFF';   // print is always on white; the picture or Elegant top keeps its colors
     const bodyTop = isColorOnly ? margin : margin + headerZoneH;
     const cardText = currentCardText || '';
     const bodyPadX = 24; const bodyPadY = 28;

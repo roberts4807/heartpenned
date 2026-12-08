@@ -203,6 +203,7 @@ function buildCardEmail({ recipientName, senderName, cardText, occasion, themeId
               Sent with <a href="https://heartpenned.com" style="color:${colors.accent};text-decoration:none;">HeartPenned</a><br>
               <strong style="color:#666666;">Simply reply to respond to sender.</strong>
             </p>
+            ${isSenderCopy ? `<p style="margin:10px 0 0;font-family:Arial,sans-serif;font-size:12px;color:#888888;">HeartPenned is free. If it helped, <a href="https://ko-fi.com/heartpenned" style="color:${colors.accent};text-decoration:underline;">leave a tip</a> &#9829;</p>` : ''}
             ${unsubUrl ? `<p style="margin:8px 0 0;font-family:Arial,sans-serif;font-size:11px;color:#bbbbbb;">Don't want cards sent through HeartPenned? <a href="${unsubUrl}" style="color:#bbbbbb;text-decoration:underline;">Unsubscribe</a></p>` : ''}
           </td>
         </tr>

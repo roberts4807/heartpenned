@@ -335,7 +335,6 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
     </div>
     <div style="margin-top:2rem;font-size:12px;color:#8A9AAA;text-align:center;line-height:1.7;">
       <a href="/privacy.html" style="color:#8A9AAA;text-decoration:none;">Privacy</a>
-      &nbsp;·&nbsp; Free to use, kept going by <a href="https://ko-fi.com/heartpenned" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','tip_click',{event_category:'home'})" style="color:#8A9AAA;text-decoration:underline;">tips</a> &#9829;
     </div>
   </div>
 </div>
@@ -933,13 +932,11 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
       <div style="font-size:13px;color:#5A6A7A;margin-bottom:0.85rem;font-family:'Inter',sans-serif;">Tell us what worked and what didn't. Under a minute.</div>
       <button onclick="openFeedback()" style="padding:0.7rem 1.4rem;background:#1A3A6A;color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;">Give feedback</button>
       <div id="feedback-inline" style="display:none;margin-top:0.85rem;text-align:left;"></div>
-    </div>
-
-    <!-- Tip card: only after sending (shows with the feedback prompt), never for Prolific, hidden until TIP_URL is set -->
-    <div id="tip-card" style="display:none;margin-top:0.9rem;padding:1rem 1.25rem;background:#F4F6FA;border:1px solid #D0D8E8;border-radius:12px;text-align:center;font-family:'Inter',sans-serif;">
-      <div style="font-size:15px;font-weight:600;color:#0A1A2A;margin-bottom:4px;">HeartPenned is free.</div>
-      <div style="font-size:13px;color:#5A6A7A;margin-bottom:0.85rem;line-height:1.5;">If it helped you say something that mattered, a small tip keeps it going.</div>
-      <a id="tip-link" href="#" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','tip_click',{event_category:'delivery'})" style="display:inline-block;padding:0.65rem 1.3rem;background:white;color:#1A3A6A;border:1.5px solid #1A3A6A;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;">Leave a tip ♥</a>
+      <!-- Tip line: same box, below a thin divider; never for Prolific; hidden until TIP_URL is set -->
+      <div id="tip-card" style="display:none;margin-top:1rem;padding-top:1rem;border-top:1px solid #EBD9B8;font-family:'Inter',sans-serif;">
+        <div style="font-size:13px;color:#5A6A7A;margin-bottom:0.75rem;line-height:1.5;">If HeartPenned helped, a tip helps keep the lights on. Always optional, always appreciated.</div>
+        <a id="tip-link" href="#" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','tip_click',{event_category:'delivery'})" style="display:inline-block;padding:0.65rem 1.3rem;background:white;color:#1A3A6A;border:1.5px solid #1A3A6A;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;">Leave a tip ♥</a>
+      </div>
     </div>
 
     <!-- Prolific study bar: card progress, "Would you send this card?", then on to the next card or the exit questions -->
@@ -5739,7 +5736,9 @@ const FOLD_TITLES = {
   halloween: 'Happy Halloween', diwali: 'Happy Diwali', thanksgiving: 'Happy Thanksgiving', hanukkah: 'Happy Hanukkah',
   christmas: 'Merry Christmas', newyear: 'Happy New Year', other: '',
 };
-function currentPrintFont(h) { return printFont || (h && h.elegant ? 'cursive' : 'print'); }
+// The folded card is print only (Dec 2026: cursive was too small to read at folded-card size). Cursive is kept in
+// drawFoldInside for a later Full page option.
+function currentPrintFont(h) { return 'print'; }
 function pickPrintStyle(v) { printStyle = v; renderPrintPreview(); }
 function pickPrintFont(v) { printFont = v; renderPrintPreview(); }
 function syncPrintChips() {
@@ -5747,7 +5746,7 @@ function syncPrintChips() {
   document.querySelectorAll('#print-style-chips .chip').forEach(c => c.classList.toggle('selected', c.dataset.val === printStyle));
   document.querySelectorAll('#print-font-chips .chip').forEach(c => c.classList.toggle('selected', c.dataset.val === font));
   const folded = printStyle === 'folded';
-  document.getElementById('print-font-row').style.display = folded ? '' : 'none';
+  document.getElementById('print-font-row').style.display = 'none';   // no Message choice: the folded card is print only
   document.getElementById('print-fold-tip').style.display = folded ? '' : 'none';
   document.getElementById('print-style-sub').textContent = folded
     ? 'A 4¼ × 5½ card from one sheet. Fits a standard A2 envelope.'
@@ -5787,11 +5786,12 @@ async function drawFoldFront(h) {
   }
   return c;
 }
-// The message, centered on the panel. Cursive that won't fit at a readable size falls back to print.
+// The message, centered on the panel, as large as it fits (print: 14pt down to 8pt; 1/3 in margins).
+// Cursive that won't fit at a readable size falls back to print.
 function drawFoldInside(text, font) {
-  const [c, ctx] = foldCanvas(), W = FOLD.W, H = FOLD.H, maxW = W - 260, maxH = H - 300;
+  const [c, ctx] = foldCanvas(), W = FOLD.W, H = FOLD.H, MX = 100, MY = 100, maxW = W - 2 * MX, maxH = H - 2 * MY;
   const styles = { cursive: { face: '500 SIZEpx "Dancing Script", cursive', sizes: [66, 62, 58, 54], lead: 1.38, ink: '#1A2E55' },
-                   print:   { face: 'SIZEpx "Playfair Display", Georgia, serif', sizes: [48, 45, 42, 39, 36, 33], lead: 1.6, ink: '#1A2A3A' } };
+                   print:   { face: 'SIZEpx "Playfair Display", Georgia, serif', sizes: [58, 56, 54, 52, 50, 48, 46, 44, 42, 40, 38, 36, 33], lead: 1.45, ink: '#1A2A3A' } };
   const tryFit = (st) => {
     for (const size of st.sizes) {
       ctx.font = st.face.replace('SIZE', size);
@@ -5806,8 +5806,8 @@ function drawFoldInside(text, font) {
   const st = styles[used];
   if (!fit) { const size = st.sizes[st.sizes.length - 1]; ctx.font = st.face.replace('SIZE', size); const lines = wrapCardLines(ctx, text, maxW); fit = { size, lines, lh: size * st.lead, hgt: 0 }; }
   ctx.font = st.face.replace('SIZE', fit.size); ctx.fillStyle = st.ink; ctx.textBaseline = 'alphabetic';
-  let y = Math.max(150, (H - fit.hgt) / 2) + fit.size;
-  fit.lines.forEach(l => { if (l) { ctx.fillText(l, 130, y); y += fit.lh; } else y += fit.lh * 0.55; });
+  let y = Math.max(MY, (H - fit.hgt) / 2) + fit.size;
+  fit.lines.forEach(l => { if (l) { ctx.fillText(l, MX, y); y += fit.lh; } else y += fit.lh * 0.55; });
   return { canvas: c, fellBack: used !== font };
 }
 function drawFoldBack() {

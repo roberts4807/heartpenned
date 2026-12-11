@@ -7,10 +7,10 @@ the site, so one image works on a tinted card on screen and on white paper in th
 Needs: reportlab, Pillow, pdftocairo (poppler), and these fonts as TTF files in FONT_DIR:
   PlayfairDisplay-Italic.ttf, DancingScript-SemiBold.ttf
 (from Google Fonts; @fontsource woff2 files converted with fontTools also work).
-Run:  python3 tools/make-elegant.py FONT_DIR
+Run:  python3 tools/make-elegant.py FONT_DIR [occasion,keys]   (e.g. christmas to remake only those)
 Keep TITLES, DESIGNS and COLORS in step with EL_TITLES, EL_DESIGNS and EL_COLORS in index.html.
 """
-import os, sys, subprocess, tempfile, glob
+import os, sys, subprocess, tempfile, glob, math
 from reportlab.pdfgen import canvas
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfbase import pdfmetrics
@@ -100,16 +100,121 @@ def draw(c, design, text, line, ttl):
         title(c, text, 'PFI', 84, 195, T)
         diamond(c, W / 2, 145 if text else 200, 10, L)
 
+
+# --- Christmas: the same six layouts with Christmas ornaments in place of the plain lines (Dec 2026).
+# Accents are fixed (red berries, bows and bulbs, green leaves, gold stars); lines and title follow the color.
+RED, GREEN, GOLD, BULBS = '#A3313B', '#3E6B4C', '#B8963E', ['#A3313B', '#3E6B4C', '#B8963E']
+
+def bezier(t, p0, p1, p2, p3):
+    u = 1 - t
+    return (u**3 * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t**3 * p3[0],
+            u**3 * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t**3 * p3[1])
+
+def bulb(c, x, y, wire, col, s=1.0):
+    c.setFillColorRGB(*wire); c.rect(x - 4 * s, y - 9 * s, 8 * s, 9 * s, stroke=0, fill=1)
+    c.setFillColorRGB(*col); p = c.beginPath(); p.moveTo(x, y - 9 * s)
+    p.curveTo(x + 10 * s, y - 12 * s, x + 9 * s, y - 26 * s, x, y - 32 * s)
+    p.curveTo(x - 9 * s, y - 26 * s, x - 10 * s, y - 12 * s, x, y - 9 * s); p.close()
+    c.drawPath(p, stroke=0, fill=1)
+
+def light_swag(c, cx, y, w, wire, n=9, sag=42):
+    pts = ((cx - w, y), (cx - w * 0.4, y - sag), (cx + w * 0.4, y - sag), (cx + w, y))
+    c.setStrokeColorRGB(*wire); c.setLineWidth(2.6)
+    p = c.beginPath(); p.moveTo(*pts[0]); p.curveTo(*pts[1], *pts[2], *pts[3]); c.drawPath(p, stroke=1, fill=0)
+    for i in range(n):
+        x, yy = bezier((i + 0.5) / n, *pts); bulb(c, x, yy, wire, rgb(BULBS[i % 3]))
+
+def xstar(c, x, y, r, col):
+    c.setFillColorRGB(*col); p = c.beginPath()
+    for i in range(10):
+        a = math.pi / 2 + i * math.pi / 5; rr = r if i % 2 == 0 else r * 0.45
+        (p.moveTo if i == 0 else p.lineTo)(x + rr * math.cos(a), y + rr * math.sin(a))
+    p.close(); c.drawPath(p, stroke=0, fill=1)
+
+def north_star(c, x, y, r, col, tail=1.1):
+    """The nativity star: four long points (the bottom one longest) with four short ones between."""
+    c.setFillColorRGB(*col); p = c.beginPath()
+    for i in range(16):
+        a = math.pi / 2 - i * math.pi / 8
+        rr = r * (1 + tail if i == 8 else 1) if i % 4 == 0 else (r * 0.42 if i % 2 == 0 else r * 0.17)
+        (p.moveTo if i == 0 else p.lineTo)(x + rr * math.cos(a), y + rr * math.sin(a))
+    p.close(); c.drawPath(p, stroke=0, fill=1)
+
+def holly_leaf(c, ang, L, col):
+    """A holly leaf from (0,0) pointing at angle ang: three scallops a side, filled."""
+    c.saveState(); c.rotate(ang); c.setFillColorRGB(*col); c.setStrokeColorRGB(*col); c.setLineWidth(1)
+    w = L * 0.26; tips = [(L * 0.22, w * 0.85), (L * 0.5, w), (L * 0.78, w * 0.8)]
+    p = c.beginPath(); p.moveTo(0, 0); prev = (0, 0)
+    for tx, ty in tips + [(L, 0)]:
+        p.curveTo(prev[0] + (tx - prev[0]) * 0.35, ty * 0.55, prev[0] + (tx - prev[0]) * 0.75, ty * 0.5, tx, ty); prev = (tx, ty)
+    for tx, ty in [(x, -yv) for x, yv in reversed(tips)] + [(0, 0)]:
+        p.curveTo(prev[0] - (prev[0] - tx) * 0.35, ty * 0.5 if ty else prev[1] * 0.5, prev[0] - (prev[0] - tx) * 0.75, ty * 0.55 if ty else prev[1] * 0.3, tx, ty); prev = (tx, ty)
+    p.close(); c.drawPath(p, stroke=1, fill=1)
+    c.setStrokeColorRGB(1, 1, 1); c.setLineWidth(1.6); c.line(L * 0.08, 0, L * 0.86, 0)
+    c.restoreState()
+
+def holly(c, cx, y, s=1.0):
+    for ang in (168, 12):
+        c.saveState(); c.translate(cx, y); holly_leaf(c, ang, 110 * s, rgb(GREEN)); c.restoreState()
+    c.setFillColorRGB(*rgb(RED))
+    for dx, dy in [(-12, -4), (12, -4), (0, 13)]: c.circle(cx + dx * s, y + dy * s, 11 * s, stroke=0, fill=1)
+
+def bow(c, cx, y, col, lw=3.0, s=1.0):
+    c.setStrokeColorRGB(*col); c.setFillColorRGB(*col); c.setLineWidth(lw)
+    for sg in (-1, 1):
+        p = c.beginPath(); p.moveTo(cx, y)
+        p.curveTo(cx + sg * 30 * s, y + 34 * s, cx + sg * 62 * s, y + 22 * s, cx + sg * 50 * s, y + 2 * s)
+        p.curveTo(cx + sg * 42 * s, y - 12 * s, cx + sg * 18 * s, y - 6 * s, cx, y); c.drawPath(p, stroke=1, fill=0)
+        t = c.beginPath(); t.moveTo(cx, y); t.curveTo(cx + sg * 10 * s, y - 16 * s, cx + sg * 22 * s, y - 30 * s, cx + sg * 34 * s, y - 44 * s)
+        c.drawPath(t, stroke=1, fill=0)
+    c.circle(cx, y, 7.5 * s, stroke=0, fill=1)
+
+def wreath(c, cx, cy, r):
+    g = rgb(GREEN); c.setStrokeColorRGB(*g); c.setLineWidth(2.4); c.circle(cx, cy, r, stroke=1, fill=0)
+    for i in range(18):
+        a = 2 * math.pi * i / 18; x, y = cx + r * math.cos(a), cy + r * math.sin(a)
+        for off in (-30, 30):
+            c.saveState(); c.translate(x, y); c.rotate(math.degrees(a) + 90 + off)
+            p = c.beginPath(); p.moveTo(0, 0); p.curveTo(6, 5, 13, 5, 19, 0); p.curveTo(13, -5, 6, -5, 0, 0)
+            c.setFillColorRGB(*g); c.drawPath(p, stroke=0, fill=1); c.restoreState()
+    c.setFillColorRGB(*rgb(RED))
+    for a in (40, 140, 200, 340): ar = math.radians(a); c.circle(cx + r * math.cos(ar), cy + r * math.sin(ar), 5, stroke=0, fill=1)
+    bow(c, cx, cy - r, rgb(RED), 2.6, 0.6)
+
+def draw_christmas(c, design, text, line, ttl):
+    L, T = rgb(line), rgb(ttl)
+    if design == 'script':        # Lights: a swag of lights under the title
+        title(c, text, 'DS', 110, 195, T); light_swag(c, W / 2, 152, 270, L)
+    elif design == 'fine':        # Lights and star: lights along the top line, a star in the bottom line
+        c.setStrokeColorRGB(*L); c.setLineWidth(2.6); c.line(150, 342, W - 150, 342)
+        for i in range(13): bulb(c, 150 + (W - 300) * (i + 0.5) / 13, 342, L, rgb(BULBS[i % 3]), 0.8)
+        title(c, text, 'PFI', 82, 188, T)
+        c.line(150, 128, W / 2 - 44, 128); c.line(W / 2 + 44, 128, W - 150, 128); xstar(c, W / 2, 128, 24, rgb(GOLD))
+    elif design == 'botanical':   # Holly
+        title(c, text, 'PFI', 82, 205, T); holly(c, W / 2, 122)
+    elif design == 'classic':     # Bow on a short line
+        title(c, text, 'PFI', 84, 200, T)
+        c.setStrokeColorRGB(*L); c.setLineWidth(2.4)
+        c.line(W / 2 - 160, 132, W / 2 - 64, 132); c.line(W / 2 + 64, 132, W / 2 + 160, 132)
+        bow(c, W / 2, 134, rgb(RED))
+    elif design == 'soft':        # Wreath
+        title(c, text, 'PFI', 84, 215, T); wreath(c, W / 2, 112, 50)
+    elif design == 'corners':     # North star above the title
+        north_star(c, W / 2, 322, 36, rgb(GOLD)); title(c, text, 'PFI', 82, 172, T)
+
+DESIGN_SETS = {'christmas': draw_christmas}   # occasions with their own ornaments
+
 def main():
     os.makedirs(OUT, exist_ok=True)
-    keys = list(TITLES)
+    only = sys.argv[2].split(',') if len(sys.argv) > 2 else None   # optional: just these occasion keys
+    keys = [k for k in TITLES if not only or k in only]
     for d in DESIGNS:
         for col, (line, ttl) in COLORS.items():
             tmp = tempfile.mkdtemp()
             pdf = os.path.join(tmp, 'p.pdf')
             c = canvas.Canvas(pdf, pagesize=(W, H))
             for k in keys:
-                draw(c, d, TITLES[k], line, ttl); c.showPage()
+                DESIGN_SETS.get(k, draw)(c, d, TITLES[k], line, ttl); c.showPage()
             c.save()
             subprocess.run(['pdftocairo', '-png', '-transp', '-r', '72', pdf, os.path.join(tmp, 'pg')], check=True)
             pages = sorted(glob.glob(os.path.join(tmp, 'pg-*.png')))

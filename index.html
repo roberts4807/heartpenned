@@ -5257,6 +5257,10 @@ const EL_OCC_COLOR = {
   valentines: 'blush', mothersday: 'blush', fathersday: 'slate', easter: 'sage', diwali: 'ivory',
   thanksgiving: 'ivory', hanukkah: 'dusk', christmas: 'ivory', newyear: 'dusk',
 };
+// Occasions whose Elegant tops have their own ornaments get their own tile names (tools/make-elegant.py, DESIGN_SETS).
+const EL_OCC_LABELS = {
+  christmas: { script: 'Lights', fine: 'Lights and star', botanical: 'Holly', classic: 'Bow', soft: 'Wreath', corners: 'North star' },
+};
 let elColor = null;   // the sender's color on the Elegant tab (reset when a new card reaches the design screen)
 
 function elOccKey() {
@@ -5267,13 +5271,14 @@ function makeElegantHeader(design, color, occKey) {
   const d = EL_DESIGNS.find(x => x.id === design), c = EL_COLORS[color];
   if (!d || !c || !(occKey === 'other' || Object.values(EL_OCC_KEY).includes(occKey))) return null;
   const file = `${occKey}-el-${design}-${color}.png`;
+  const label = (EL_OCC_LABELS[occKey] || {})[design] || d.label;
   return {
-    id: `el-${design}-${color}-${occKey}`, label: d.label, occasions: [], category: 'elegant', elegant: true,
+    id: `el-${design}-${color}-${occKey}`, label, occasions: [], category: 'elegant', elegant: true,
     design, color, theme: 'el-' + color, bodyBg: c.bg,
     frame: d.frame ? { type: d.frame, color: c.line } : null,
     image: file, imageSrc: '/public/elegant/' + file,
     render(w, h) {
-      return `<div style="width:${w}px;height:${h}px;overflow:hidden;background:${c.bg};"><img src="/public/elegant/${file}" style="width:100%;height:100%;object-fit:contain;display:block;" alt="${d.label}"/></div>`;
+      return `<div style="width:${w}px;height:${h}px;overflow:hidden;background:${c.bg};"><img src="/public/elegant/${file}" style="width:100%;height:100%;object-fit:contain;display:block;" alt="${label}"/></div>`;
     }
   };
 }

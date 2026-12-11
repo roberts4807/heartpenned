@@ -52,6 +52,7 @@ tr.item:hover td{background:#F8FAFD;}
     <span id="del-msg" class="muted"></span>
   </div>
   <div class="muted" id="keepnote" style="display:none;font-size:12px;margin:-0.25rem 0 1rem;">Ratings, consents and exit answers older than 12 months are deleted automatically when this page loads.</div>
+  <div id="daily" style="display:none;margin:0 0 1.2rem;padding:0.8rem 1rem;background:#F4F6FA;border:1px solid #DDE3EC;border-radius:10px;font-size:13px;"></div>
   <div class="stats" id="stats"></div>
   <div id="msg"></div>
   <table id="tbl" style="display:none;">
@@ -87,8 +88,17 @@ async function load(){
     const occs=[...new Set(items.map(i=>i.choices&&i.choices.occasion).filter(Boolean))].sort();
     occSel.innerHTML='<option value="">All occasions</option>'+occs.map(o=>'<option'+(o===cur?' selected':'')+'>'+esc(o)+'</option>').join('');
     const rs=document.getElementById('f-reason');if(rs.options.length===1)rs.innerHTML+=REASONS.map(r=>'<option>'+esc(r)+'</option>').join('');
-    render();renderExits();
+    renderDaily(d);render();renderExits();
   }catch(e){msg.textContent='Could not load ratings.';}
+}
+function renderDaily(d){
+  const el=document.getElementById('daily');if(!d.daily)return;
+  const fmt=s=>new Date(s+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  el.innerHTML='<div style="font-weight:600;margin-bottom:6px;">Cards written (all visitors, New York days)</div>'+
+    '<table style="width:auto;border:none;margin:0;"><tr><th style="text-align:left;padding:2px 14px 2px 0;">Day</th><th style="text-align:right;padding:2px 14px;">Cards started</th><th style="text-align:right;padding:2px 0 2px 14px;">All writes (incl. revisions)</th></tr>'+
+    d.daily.map((x,i)=>'<tr><td style="padding:2px 14px 2px 0;">'+(i===0?'<b>Today</b>':fmt(x.date))+'</td><td style="text-align:right;padding:2px 14px;">'+x.cards+'</td><td style="text-align:right;padding:2px 0 2px 14px;">'+x.writes+'</td></tr>').join('')+'</table>'+
+    '<div class="muted" style="margin-top:6px;">Daily cap: '+d.capUsed+' of '+d.cap.toLocaleString()+' writes used (the cap day resets at 7 pm New York time). Press Refresh to update.</div>';
+  el.style.display='block';
 }
 function render(){
   const fo=document.getElementById('f-occ').value,fr=document.getElementById('f-rating').value,fs=document.getElementById('f-source').value,fx=document.getElementById('f-reason').value;

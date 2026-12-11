@@ -43,6 +43,9 @@ async function readHash(hash, cutoff) {
 const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const strList = (v, max, n) => (Array.isArray(v) ? v.filter(x => typeof x === 'string').slice(0, n).map(x => x.trim().slice(0, max)) : []);
 
+// Keep in step with GLOBAL_PER_DAY in api/generate.js (shown on /feedback.html only).
+const GEN_CAP = 1000;
+
 module.exports = async function handler(req, res) {
   try {
     if (req.method === 'GET') {
@@ -52,7 +55,15 @@ module.exports = async function handler(req, res) {
       const items = (await readHash(HASH, cutoff)).sort((a, b) => (b.ts || 0) - (a.ts || 0));
       await readHash(CONSENT_HASH, cutoff);
       const exits = await readHash(EXIT_HASH, cutoff);
-      return res.status(200).json({ items, exits });
+      // Cards written per day (New York dates, last 7 days; counted in api/generate.js) and today's cap use.
+      const daily = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(Date.now() - i * 86400000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+        const [cards, writes] = await Promise.all([redis(['GET', `stat:new:${d}`]), redis(['GET', `stat:gen:${d}`])]);
+        daily.push({ date: d, cards: +cards || 0, writes: +writes || 0 });
+      }
+      const capUsed = +(await redis(['GET', `rl:gen:global:${new Date().toISOString().slice(0, 10)}`])) || 0;
+      return res.status(200).json({ items, exits, daily, capUsed, cap: GEN_CAP });
     }
 
     if (req.method === 'DELETE') {

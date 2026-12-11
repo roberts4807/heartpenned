@@ -59,6 +59,16 @@ function clientIp(req) {
   return (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
 }
 function today() { return new Date().toISOString().slice(0, 10); }
+// Daily counts for /feedback.html, by New York date, kept 9 days: first drafts and all card writes (incl. revisions).
+function nyDay() { return new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); }
+async function countCard(action) {
+  try {
+    const d = nyDay();
+    for (const k of [`stat:gen:${d}`].concat(action === 'new' ? [`stat:new:${d}`] : [])) {
+      if ((await redis(['INCR', k])) === 1) await redis(['EXPIRE', k, 9 * 86400]);
+    }
+  } catch (e) {}
+}
 // ---------------------------------------------------------------------------
 
 // ===========================================================================
@@ -707,6 +717,7 @@ export default async function handler(req, res) {
     const soft = SOFT_PHRASES.map(re => (text.match(re) || [])[0]).filter(Boolean);
     if (soft.length) console.log('Card phrase watch:', JSON.stringify({ occasion: answers.occasion, tones: answers.tones, soft }));
 
+    await countCard(action);
     res.status(200).json({ text });
   } catch (e) {
     console.error('Generate error:', e);

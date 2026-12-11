@@ -928,16 +928,17 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
     </div>
 
     <!-- Feedback prompt ("How did it go?") — appears after the card is sent, printed, shared, or copied -->
-    <div id="feedback-prompt" style="display:none;margin-top:1.5rem;padding:1.1rem 1.25rem;background:#FFF8EE;border:1px solid #EBD9B8;border-radius:12px;text-align:center;">
-      <div style="font-size:15px;font-weight:600;color:#0A1A2A;margin-bottom:4px;font-family:'Inter',sans-serif;">How did it go?</div>
-      <div style="font-size:13px;color:#5A6A7A;margin-bottom:0.85rem;font-family:'Inter',sans-serif;">Tell us what worked and what didn't. Under a minute.</div>
-      <button onclick="openFeedback()" style="padding:0.7rem 1.4rem;background:#1A3A6A;color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;">Give feedback</button>
-      <div id="feedback-inline" style="display:none;margin-top:0.85rem;text-align:left;"></div>
-      <!-- Tip line: same box, below a thin divider; never for Prolific; hidden until TIP_URL is set -->
-      <div id="tip-card" style="display:none;margin-top:1rem;padding-top:1rem;border-top:1px solid #EBD9B8;font-family:'Inter',sans-serif;">
-        <div style="font-size:13px;color:#5A6A7A;margin-bottom:0.75rem;line-height:1.5;">If HeartPenned helped, a tip helps keep the lights on. Always optional, always appreciated.</div>
-        <a id="tip-link" href="#" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','tip_click',{event_category:'delivery'})" style="display:inline-block;padding:0.65rem 1.3rem;background:white;color:#1A3A6A;border:1.5px solid #1A3A6A;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;">Leave a tip ♥</a>
+    <div id="feedback-prompt" style="display:none;margin-top:1.5rem;padding:1.1rem 1.25rem;background:#FFF8EE;border:1px solid #EBD9B8;border-radius:12px;text-align:center;font-family:'Inter',sans-serif;">
+      <!-- Tip first (never for Prolific; hidden until TIP_URL is set), gold button -->
+      <div id="tip-card" style="display:none;margin-bottom:0.9rem;">
+        <div style="font-size:15px;font-weight:600;color:#0A1A2A;margin-bottom:4px;">Did HeartPenned help?</div>
+        <div style="font-size:13px;color:#5A6A7A;margin-bottom:0.85rem;line-height:1.5;">A tip helps keep the lights on. Always optional, always appreciated.</div>
+        <a id="tip-link" href="#" target="_blank" rel="noopener" onclick="if(window.gtag)gtag('event','tip_click',{event_category:'delivery'})" style="display:inline-block;padding:0.7rem 1.4rem;background:#B8963E;color:white;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;">Leave a tip ♥</a>
       </div>
+      <!-- Feedback: a quiet line with a link-style button -->
+      <div id="feedback-line" style="font-size:13px;color:#5A6A7A;line-height:1.5;">How did it go? <button onclick="openFeedback()" style="background:none;border:none;padding:0;font:inherit;font-weight:600;color:#1A3A6A;text-decoration:underline;cursor:pointer;">Give feedback</button> (under a minute)</div>
+      <div id="feedback-inline" style="display:none;margin-top:0.85rem;text-align:left;"></div>
+    </div>
     </div>
 
     <!-- Prolific study bar: card progress, "Would you send this card?", then on to the next card or the exit questions -->
@@ -2394,7 +2395,7 @@ function showSendOptions(){
   const fb=document.getElementById('feedback-prompt'); if(fb) fb.style.display='none';
   const tc=document.getElementById('tip-card'); if(tc) tc.style.display='none';
   const fbi=document.getElementById('feedback-inline'); if(fbi) fbi.style.display='none';
-  const fbb=document.querySelector('#feedback-prompt button'); if(fbb) fbb.style.display='';
+  const fbb=document.getElementById('feedback-line'); if(fbb) fbb.style.display='';
   showStudyBar();
   showScreen('delivery');
 }
@@ -2758,7 +2759,7 @@ function showInlineFeedback(){
     try { if (window.Tally && window.Tally.loadEmbeds) window.Tally.loadEmbeds(); } catch (e) {}
   }
   wrap.style.display = 'block';
-  const fbBtn = fb && fb.querySelector('button'); if (fbBtn) fbBtn.style.display = 'none';
+  const fbBtn = document.getElementById('feedback-line'); if (fbBtn) fbBtn.style.display = 'none';
   if (window.gtag) gtag('event', 'feedback_open', { event_category: 'feedback', tester: IS_TESTER ? 'yes' : 'no', method: 'inline' });
   try { (fb || wrap).scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
 }

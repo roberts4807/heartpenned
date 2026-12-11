@@ -5272,13 +5272,14 @@ function makeElegantHeader(design, color, occKey) {
   if (!d || !c || !(occKey === 'other' || Object.values(EL_OCC_KEY).includes(occKey))) return null;
   const file = `${occKey}-el-${design}-${color}.png`;
   const label = (EL_OCC_LABELS[occKey] || {})[design] || d.label;
+  const src = '/public/elegant/' + file + (EL_OCC_LABELS[occKey] ? '?v=2' : '');   // ?v=2: remade Dec 2026, so browsers and Gmail fetch the new image
   return {
     id: `el-${design}-${color}-${occKey}`, label, occasions: [], category: 'elegant', elegant: true,
     design, color, theme: 'el-' + color, bodyBg: c.bg,
     frame: d.frame ? { type: d.frame, color: c.line } : null,
-    image: file, imageSrc: '/public/elegant/' + file,
+    image: file, imageSrc: src,
     render(w, h) {
-      return `<div style="width:${w}px;height:${h}px;overflow:hidden;background:${c.bg};"><img src="/public/elegant/${file}" style="width:100%;height:100%;object-fit:contain;display:block;" alt="${label}"/></div>`;
+      return `<div style="width:${w}px;height:${h}px;overflow:hidden;background:${c.bg};"><img src="${src}" style="width:100%;height:100%;object-fit:contain;display:block;" alt="${label}"/></div>`;
     }
   };
 }

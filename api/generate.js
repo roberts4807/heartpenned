@@ -530,7 +530,7 @@ function cleanAnswers(raw) {
 }
 
 const PER_IP_PER_DAY = 50;      // generations (new cards, revisions, versions, shorten)
-const GLOBAL_PER_DAY = 1000;    // emergency brake for the whole site (~1-1.5¢ each, so at most ~$15/day)
+const GLOBAL_PER_DAY = 3000;    // emergency brake for the whole site (~1-1.5¢ each, so at most ~$45/day); 3000 from launch week, Dec 2026
 // "Something not right?" chip "Sounds like AI": the short note on screen becomes this checklist.
 const SOUNDS_LIKE_AI_NOTE = `SOUNDS LIKE AI: The sender feels this card sounds written by AI, not by them. Rewrite it so it sounds like a real person wrote it by hand:
 - Plainer words and shorter sentences, with uneven rhythm: mix short and longer sentences; one fragment is fine.

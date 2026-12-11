@@ -44,7 +44,7 @@ const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const strList = (v, max, n) => (Array.isArray(v) ? v.filter(x => typeof x === 'string').slice(0, n).map(x => x.trim().slice(0, max)) : []);
 
 // Keep in step with GLOBAL_PER_DAY in api/generate.js (shown on /feedback.html only).
-const GEN_CAP = 1000;
+const GEN_CAP = 3000;
 
 module.exports = async function handler(req, res) {
   try {

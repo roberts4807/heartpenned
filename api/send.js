@@ -122,7 +122,7 @@ function getColors(occasion, themeId) {
   return occasionColors.default;
 }
 
-function buildCardEmail({ recipientName, senderName, cardText, occasion, themeId, headerImageUrl, bodyBg, frame, isSenderCopy, unsubUrl }) {
+function buildCardEmail({ recipientName, senderName, cardText, occasion, themeId, headerImageUrl, bodyBg, frame, isSenderCopy, unsubUrl, canReply }) {
   const cardBg = bodyBg || '#ffffff';
   const colors = getColors(occasion, themeId);
   const occasionLabel = escapeHtml(occasion
@@ -200,8 +200,8 @@ function buildCardEmail({ recipientName, senderName, cardText, occasion, themeId
         <tr>
           <td style="padding:24px 0 0;text-align:center;">
             <p style="margin:0;font-family:Arial,sans-serif;font-size:12px;color:#999999;line-height:1.8;">
-              Sent with <a href="https://heartpenned.com" style="color:${colors.accent};text-decoration:none;">HeartPenned</a><br>
-              <strong style="color:#666666;">Simply reply to respond to sender.</strong>
+              Sent with <a href="https://heartpenned.com" style="color:${colors.accent};text-decoration:none;">HeartPenned</a>${canReply ? `<br>
+              <strong style="color:#666666;">Simply reply to respond to sender.</strong>` : ''}
             </p>
             ${isSenderCopy ? `<p style="margin:10px 0 0;font-family:Arial,sans-serif;font-size:12px;color:#888888;">If HeartPenned helped, a <a href="https://ko-fi.com/heartpenned" style="color:${colors.accent};text-decoration:underline;">tip</a> helps keep the lights on. Always optional, always appreciated.</p>` : ''}
             ${unsubUrl ? `<p style="margin:8px 0 0;font-family:Arial,sans-serif;font-size:11px;color:#bbbbbb;">Don't want cards sent through HeartPenned? <a href="${unsubUrl}" style="color:#bbbbbb;text-decoration:underline;">Unsubscribe</a></p>` : ''}
@@ -288,7 +288,7 @@ module.exports = async function handler(req, res) {
       subject,
       ...(replyTo ? { reply_to: replyTo } : {}),
       ...(unsubUrl ? { headers: { 'List-Unsubscribe': `<${unsubUrl}>` } } : {}),
-      html: buildCardEmail({ recipientName, senderName, cardText, occasion, themeId, headerImageUrl, bodyBg, frame, isSenderCopy, unsubUrl }),
+      html: buildCardEmail({ recipientName, senderName, cardText, occasion, themeId, headerImageUrl, bodyBg, frame, isSenderCopy, unsubUrl, canReply: !!replyTo }),
     });
     if (error) throw new Error(error.message || JSON.stringify(error));
 

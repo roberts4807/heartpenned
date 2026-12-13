@@ -3093,6 +3093,7 @@ function startEditing(){if(reasonBlocked())return;
   editMode.style.display = 'block';
   editBar.style.display = 'none';
   document.getElementById('screen-card').classList.add('editing');
+  document.getElementById('rev-box').classList.remove('open');
   // Show the whole card with no inner scrolling, cursor at the start.
   editField.style.height = 'auto';
   editField.style.height = (editField.scrollHeight + 4) + 'px';

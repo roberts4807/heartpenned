@@ -85,9 +85,16 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 .home-steps{display:flex;gap:8px;margin-bottom:22px;}
 .home-steps span{white-space:nowrap;font-size:13px;padding:7px 14px;border-radius:999px;border:1px solid #9AAAC4;color:#4A5568;background:#FFFFFF;transition:all 0.3s;}
 .home-steps span.on{padding:6px 13px;border:2px solid #1A3A6A;color:#1A3A6A;background:#E3EBF7;font-weight:600;}
+.home-sample-q{display:none;position:absolute;inset:0;padding:30px 32px;font-family:'Inter',sans-serif;background:#FFFFFF;}
+.home-sample.asking .home-sample-q{display:block;}
+.home-q-title{font-size:19px;font-weight:600;color:#0A1A2A;margin-bottom:16px;}
+.home-q-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.home-q-chips span{font-size:14px;padding:8px 15px;border-radius:20px;border:1px solid #9AAAC4;color:#0A1A2A;background:#FFFFFF;transition:all 0.2s;}
+.home-q-chips span.sel{padding:7px 14px;border:2px solid #1A3A6A;background:#E3EBF7;color:#1A3060;}
+.home-q-box{font-size:15px;line-height:1.5;color:#0A1A2A;border:2px solid #1A3A6A;box-shadow:0 0 0 1px #1A3A6A;background:#F3F7FC;border-radius:8px;padding:11px 13px;min-height:72px;}
 .home-replay{background:none;border:none;padding:0;font:inherit;color:#2A4A80;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
 .home-caret{display:inline-block;width:2px;height:1.05em;background:#1A3A6A;margin-left:1px;vertical-align:-0.15em;}
-.home-sample-text{padding:26px 32px 20px;font-family:'Playfair Display',serif;font-size:16px;line-height:1.6;color:#22252B;display:flex;flex-direction:column;}
+.home-sample-text{position:relative;padding:26px 32px 20px;font-family:'Playfair Display',serif;font-size:16px;line-height:1.6;color:#22252B;display:flex;flex-direction:column;}
 .home-sample-text p{margin:0 0 12px;}
 .home-sample-sig{align-self:flex-end;font-style:italic;font-size:13px;color:#8A93A6;}
 .home-sample figcaption{margin-top:22px;font-size:14px;color:#4A5568;}
@@ -407,6 +414,7 @@ body{background:#E8EFF8;}
       <div class="home-sample-card">
         <div class="home-sample-head"><img src="/public/headers/christmas-fireplace.png" alt="" loading="lazy" width="440" height="148"></div>
         <div class="home-sample-text">
+          <div class="home-sample-q" aria-hidden="true"></div>
           <p>Dear Sarah,</p>
           <p>Every Christmas pulls me back to our first one together. I was so nervous, and you said yes. I don't think I'll ever stop being glad you did.</p>
           <p>You believing in me even when I don't believe in myself is something I lean on and don't say nearly enough.</p>
@@ -6094,7 +6102,7 @@ async function downloadPDF() {
   </div>
 </div>
 <script>
-/* Desktop home sample card: plays once on load (steps light up, the card writes itself, the design fades in), then rests. "Watch it again" replays. Reduced motion: finished card only. */
+/* Desktop home sample card: plays once on load (steps light up, three quick questions get answered, the card writes itself, the design fades in), then rests. "Watch it again" replays. Reduced motion: finished card only. */
 (function(){
   var timers=[], texts=null;
   function clear(){ timers.forEach(clearTimeout); timers=[]; }
@@ -6107,12 +6115,26 @@ async function downloadPDF() {
     clear();
     box.style.minHeight=box.offsetHeight+'px';
     replay.hidden=true;
-    fig.classList.add('anim'); fig.classList.remove('designed');
+    fig.classList.add('anim'); fig.classList.remove('designed','asking');
     ps.forEach(function(p){ p.textContent=''; });
     function lit(n){ steps.forEach(function(s){ s.classList.toggle('on', +s.dataset.step===n); }); }
     lit(1);
-    var t=1300, speed=16;
-    later(function(){ lit(2); },t);
+    var q=box.querySelector('.home-sample-q');
+    function chips(title,list,pick,at){
+      later(function(){ q.innerHTML='<div class="home-q-title">'+title+'</div><div class="home-q-chips">'+list.map(function(c){return '<span>'+c+'</span>';}).join('')+'</div>'; },at);
+      later(function(){ q.querySelectorAll('.home-q-chips span')[pick].classList.add('sel'); },at+800);
+    }
+    fig.classList.add('asking');
+    chips("What's the occasion?",['Birthday','Christmas','Anniversary','Thank you','Get well'],1,0);
+    chips("What's your relationship like?",['Loving','Friendly',"It's complicated"],0,1700);
+    chips('Tone of card',['Warm and heartfelt','Funny and playful','Sentimental','Reserved but sincere'],0,3400);
+    chips('What do you most want them to feel?',['Deeply loved','Truly seen','Celebrated','Appreciated','Joyful'],0,5100);
+    later(function(){ q.querySelectorAll('.home-q-chips span')[3].classList.add('sel'); },6300);
+    var memory='We got engaged our first Christmas together';
+    later(function(){ q.innerHTML='<div class="home-q-title">A memory with them?</div><div class="home-q-box"></div>'; },7200);
+    for(var m=1;m<=memory.length;m++){ (function(m){ later(function(){ q.querySelector('.home-q-box').textContent=memory.slice(0,m); },7600+m*35); })(m); }
+    var t=7600+memory.length*35+800, speed=20;
+    later(function(){ fig.classList.remove('asking'); q.innerHTML=''; lit(2); },t);
     t+=300;
     texts.forEach(function(txt,i){
       var start=t;

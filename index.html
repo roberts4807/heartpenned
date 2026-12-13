@@ -358,6 +358,8 @@ body{background:#E8EFF8;}
 
 .ver-tab{padding:5px 14px;border:1px solid #9AAAC4;border-radius:20px;font-size:12px;color:#3A4A5A;cursor:pointer;background:white;transition:all 0.15s;font-family:'Inter',sans-serif;}
 .ver-tab.active{background:#1A3A6A;border-color:#1A3A6A;color:white;font-weight:600;}
+#screen-card.editing .shape-row .action-btn:disabled,#screen-card.editing .card-go-row button:disabled{opacity:0.4;cursor:default;}
+#screen-card.editing #version-tabs{opacity:0.4;pointer-events:none;}
 .edit-bar{margin-top:0.75rem;}
 .btn-edit-myself{width:100%;padding:0.85rem;background:white;border:1px solid #D0D8E8;border-radius:8px;color:#1A3A6A;font-size:15px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;text-align:center;transition:background 0.15s;}
 .btn-edit-myself:hover{background:#F4F6FA;}
@@ -1446,7 +1448,7 @@ function resetEmailSection(){
   const editBar = document.getElementById('edit-bar');
   if(editMode) editMode.style.display='none';
   if(editBar) editBar.style.display='block';
-  document.getElementById('screen-card').classList.remove('editing');
+  setEditLock(false);
 }
 
 function updateQ1Next(){
@@ -3092,7 +3094,7 @@ function startEditing(){if(reasonBlocked())return;
   editField.value = currentCardText;
   editMode.style.display = 'block';
   editBar.style.display = 'none';
-  document.getElementById('screen-card').classList.add('editing');
+  setEditLock(true);
   document.getElementById('rev-box').classList.remove('open');
   // Show the whole card with no inner scrolling, cursor at the start.
   editField.style.height = 'auto';
@@ -3103,9 +3105,17 @@ function startEditing(){if(reasonBlocked())return;
   try { editField.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
 }
 
+// While Edit myself is open, the other card buttons are greyed out and off (Cancel or Save turns them back on).
+function setEditLock(on){
+  const sc = document.getElementById('screen-card');
+  if(!sc) return;
+  sc.classList.toggle('editing', on);
+  sc.querySelectorAll('.shape-row button:not(#edit-bar), .card-go-row button').forEach(b => { b.disabled = on; });
+}
+
 function cancelEditing(){
   document.getElementById('edit-mode').style.display = 'none';
-  document.getElementById('screen-card').classList.remove('editing');
+  setEditLock(false);
   document.getElementById('edit-bar').style.display = 'block';
 }
 
@@ -3117,7 +3127,7 @@ function doneEditing(){
   document.getElementById('card-text').textContent = edited;
   document.getElementById('del-card-text').textContent = edited;
   document.getElementById('edit-mode').style.display = 'none';
-  document.getElementById('screen-card').classList.remove('editing');
+  setEditLock(false);
   document.getElementById('edit-bar').style.display = 'block';
   resetEmailSection();
 }

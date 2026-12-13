@@ -96,6 +96,28 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 }
 @media (min-width:1000px) and (max-width:1199px){.fan-stage{transform:scale(0.9);transform-origin:50% 0;margin-bottom:-60px;}}
 @media (prefers-reduced-motion:reduce){.fan-card{transition:none;}}
+/* Phone home deck of the same sample cards (Dec 13 2026, under 1000px only): swipe or tap the front card and it goes to the back; endless. */
+.home-deck{display:block;width:100%;max-width:330px;margin:1.5rem auto 0;}
+.deck-stage{max-width:330px;margin:0 auto;}
+@media (min-width:1000px){.home-deck{display:none;}}
+.deck-stage{position:relative;display:grid;padding-bottom:24px;touch-action:pan-y;-webkit-user-select:none;user-select:none;}
+.deck-card{grid-area:1 / 1;position:relative;display:flex;flex-direction:column;background:#FFFFFF;border:1px solid #D4DCEA;border-radius:14px;overflow:hidden;box-shadow:0 6px 18px rgba(31,53,103,0.13);transform-origin:50% 100%;transition:transform 0.35s ease,opacity 0.35s ease;outline:none;text-align:left;-webkit-tap-highlight-color:transparent;}
+.deck-card[data-card="xmas"]{background:#FFF8F0;}
+.deck-card.front{cursor:grab;box-shadow:0 12px 30px rgba(31,53,103,0.22);}
+.deck-card:focus-visible{box-shadow:0 0 0 3px #B8963E,0 12px 30px rgba(31,53,103,0.22);}
+.deck-card img{display:block;width:100%;aspect-ratio:3/1;height:auto;object-fit:cover;pointer-events:none;}
+.deck-card .fan-text{flex:1;padding:15px 20px 12px;font-family:'Playfair Display',serif;font-size:14px;line-height:1.55;color:#22252B;display:flex;flex-direction:column;}
+.deck-card .fan-text p{margin:0 0 9px;}
+.deck-card .fan-text > .fan-sig,.deck-card .fan-foot{margin-top:auto;}
+.deck-card .fan-sig{align-self:flex-end;font-style:italic;font-size:12px;color:#8A93A6;}
+.deck-card .fan-foot{display:flex;flex-direction:column;gap:4px;}
+.deck-card .fan-note{font-family:'Inter',sans-serif;font-size:12px;font-weight:600;color:#4A5568;}
+.deck-dots{display:flex;justify-content:center;gap:7px;margin-top:8px;}
+.deck-dot{width:7px;height:7px;border-radius:50%;background:#C3CEDF;transition:background 0.2s;}
+.deck-dot.on{background:#1A3A6A;}
+.deck-hint{text-align:center;margin:0 0 12px;font-size:15px;font-weight:700;color:#1A3A6A;}
+.deck-cap{text-align:center;margin-top:12px;font-size:14px;color:#4A5568;}
+@media (prefers-reduced-motion:reduce){.deck-card{transition:none;}}
 /* Pale blue pages with white panels (every screen after home) */
 body{background:#E8EFF8;}
 .screen:not(#screen-landing).active{display:flex;flex-direction:column;min-height:100vh;background:#E8EFF8;}
@@ -400,6 +422,21 @@ body{background-color:#1A3A6A;background-image:repeating-linear-gradient(45deg,r
 #screen-card .card-go-row .action-btn.primary{padding:15px;font-size:15px !important;}
 #screen-card .card-go-row .btn-back{align-self:center;}
 }
+/* Phone frame (Dec 13 2026, under 1000px): the desktop frame scaled for phones. A slim band of navy linen
+   with a bolder, tighter gold weave (so the gold still shows in a narrow strip), a gold-edged white window,
+   and the pale blue top bar with a gold line. Home is unchanged. */
+@media (max-width:999px){
+body{background-color:#1A3A6A;background-image:repeating-linear-gradient(45deg,rgba(222,186,98,0.55) 0px,rgba(222,186,98,0.55) 1px,transparent 1px,transparent 7px),repeating-linear-gradient(135deg,rgba(222,186,98,0.55) 0px,rgba(222,186,98,0.55) 1px,transparent 1px,transparent 7px),repeating-linear-gradient(0deg,rgba(255,255,255,0.08) 0px,rgba(255,255,255,0.08) 1px,transparent 1px,transparent 3px),repeating-linear-gradient(90deg,rgba(0,0,0,0.12) 0px,rgba(0,0,0,0.12) 1px,transparent 1px,transparent 4px);}
+.screen:not(#screen-landing).active{width:calc(100% - 20px);min-height:calc(100vh - 20px);margin:10px auto;background:#FFFFFF;border:2px solid #C9A54A;border-radius:16px;box-shadow:0 0 0 3px rgba(222,186,98,0.30),0 10px 28px rgba(0,0,0,0.35);overflow:hidden;}
+.screen:not(#screen-landing) > .top-nav{background:#E8EFF8;border-bottom:2px solid #B8963E;padding:0.8rem 1.1rem;}
+.screen:not(#screen-landing) .panel{box-shadow:none;border-radius:0;margin:0.5rem 0 0 !important;padding-left:1.1rem !important;padding-right:1.1rem !important;}
+}
+@media (min-width:600px) and (max-width:999px){
+.screen:not(#screen-landing).active{width:calc(100% - 40px);margin:20px auto;min-height:calc(100vh - 40px);}
+.screen:not(#screen-landing) .panel{max-width:600px;margin:1rem auto 0 !important;padding-left:2rem !important;padding-right:2rem !important;}
+}
+/* Edit myself edits right on the card on every screen size: the card hides and the edit box takes its place. */
+#screen-card.editing > .panel > .card-surface{display:none;}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
@@ -445,6 +482,12 @@ body{background-color:#1A3A6A;background-image:repeating-linear-gradient(45deg,r
         <div class="fan-hint">Click any card to read it</div>
         <div class="fan-cap">Cards written with HeartPenned</div>
       </figcaption>
+    </figure>
+    <figure class="home-deck" id="home-deck" aria-label="Sample cards written with HeartPenned">
+      <div class="deck-hint">Tap or swipe for more samples</div>
+      <div class="deck-stage"></div>
+      <div class="deck-dots" aria-hidden="true"></div>
+      <figcaption class="deck-cap">Cards written with HeartPenned</figcaption>
     </figure>
     <div class="home-foot">
       <a href="/privacy.html" style="color:#8A9AAA;text-decoration:none;">Privacy</a>
@@ -862,6 +905,13 @@ body{background-color:#1A3A6A;background-image:repeating-linear-gradient(45deg,r
       <div class="card-text" id="card-text"></div>
       <div class="card-mark">HeartPenned</div>
     </div>
+    <div id="edit-mode" style="display:none;margin-bottom:0.75rem;">
+      <textarea class="card-text-edit" id="card-text-edit"></textarea>
+      <div class="edit-done-row">
+        <button class="btn-edit-cancel" onclick="cancelEditing()">Cancel</button>
+        <button class="btn-edit-done" onclick="doneEditing()">Save as new version</button>
+      </div>
+    </div>
     <div id="version-tabs" style="display:none;justify-content:center;gap:6px;margin-bottom:0.75rem;flex-wrap:wrap;"></div>
     <div id="rate-row" class="rate-row" style="display:none;">
       <span>How did this one land?</span>
@@ -887,13 +937,6 @@ body{background-color:#1A3A6A;background-image:repeating-linear-gradient(45deg,r
       </div>
       <textarea class="text-input" id="rate-note" rows="2" onchange="saveRateNote()" placeholder="Anything else? e.g. The last line praises her, but she's upset with us."></textarea>
       <button class="rev-btn" onclick="sendRateDetail()">Send feedback</button>
-    </div>
-    <div id="edit-mode" style="display:none;margin-bottom:0.75rem;">
-      <textarea class="card-text-edit" id="card-text-edit"></textarea>
-      <div class="edit-done-row">
-        <button class="btn-edit-cancel" onclick="cancelEditing()">Cancel</button>
-        <button class="btn-edit-done" onclick="doneEditing()">Save as new version</button>
-      </div>
     </div>
     <div id="version-warn" style="display:none;text-align:center;font-size:12px;color:#9A6A20;background:#FFF8EC;border:0.5px solid #E8C97A;border-radius:6px;padding:8px 12px;margin-bottom:0.75rem;">One more version available. Generating another will remove your oldest saved version.</div>
     <!-- The three ways to shape the card. Shorten is still in the code (shortenCard) but has no button; "Something not right?" offers Too long / Too short. -->
@@ -6155,6 +6198,67 @@ async function downloadPDF() {
     c.addEventListener('click',function(){ bring(c.dataset.card); });
     c.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); bring(c.dataset.card); } });
   });
+  draw();
+})();
+</script>
+<script>
+/* Phone home deck (under 1000px): "Tap or swipe for more samples" above, the fan's five sample cards as a stack, Christmas on top. Tap or swipe the front card
+   (either way) and it slides off and goes to the back; the next one comes forward. Endless, no last card. */
+(function(){
+  var deck=document.getElementById('home-deck'); if(!deck) return;
+  var stage=deck.querySelector('.deck-stage'), dotsEl=deck.querySelector('.deck-dots');
+  var ORDER=['xmas','val','bday','grad','ty'];
+  var cards=ORDER.map(function(k){
+    var src=document.querySelector('#home-fan .fan-card[data-card="'+k+'"]');
+    var c=src.cloneNode(true); c.className='deck-card'; c.removeAttribute('aria-pressed');
+    var im=c.querySelector('img'); if(im) im.removeAttribute('loading');
+    stage.appendChild(c); return c;
+  });
+  ORDER.forEach(function(){ var d=document.createElement('span'); d.className='deck-dot'; dotsEl.appendChild(d); });
+  var dots=[].slice.call(dotsEl.children);
+  var order=cards.slice(); // order[0] is the front card
+  var POS=['translate(0,0) rotate(0deg)','translate(7px,9px) rotate(2.5deg) scale(0.97)','translate(-7px,16px) rotate(-2.5deg) scale(0.94)'];
+  function draw(){
+    order.forEach(function(c,i){
+      c.style.transform=POS[Math.min(i,2)]; c.style.zIndex=20-i; c.style.opacity=(i<3)?'1':'0';
+      c.classList.toggle('front',i===0);
+      c.setAttribute('tabindex',i===0?'0':'-1'); c.setAttribute('aria-hidden',i===0?'false':'true');
+      if(i===0) c.setAttribute('role','button');
+    });
+    var k=ORDER.indexOf(order[0].dataset.card); dots.forEach(function(d,i){ d.classList.toggle('on',i===k); });
+  }
+  // The cards share one grid cell, so the stack is always as tall as the tallest card (no measuring).
+  var busy=false;
+  function next(dir){
+    if(busy) return; busy=true;
+    var c=order[0];
+    c.style.transform='translateX('+(dir*120)+'%) rotate('+(dir*12)+'deg)'; c.style.opacity='0';
+    setTimeout(function(){
+      order.push(order.shift());
+      c.style.transition='none'; draw(); void c.offsetWidth; c.style.transition='';
+      busy=false;
+    },280);
+  }
+  var sx=null, sy=null, dx=0, dragging=false;
+  stage.addEventListener('pointerdown',function(e){
+    if(busy || e.target.closest('.deck-card')!==order[0]) return;
+    sx=e.clientX; sy=e.clientY; dx=0; dragging=false;
+  });
+  stage.addEventListener('pointermove',function(e){
+    if(sx===null) return;
+    dx=e.clientX-sx; var dy=e.clientY-sy;
+    if(!dragging && Math.abs(dx)>8 && Math.abs(dx)>Math.abs(dy)){ dragging=true; try{ stage.setPointerCapture(e.pointerId); }catch(_){} }
+    if(dragging){ var c=order[0]; c.style.transition='none'; c.style.transform='translateX('+dx+'px) rotate('+(dx/18)+'deg)'; }
+  });
+  function end(e){
+    if(sx===null) return;
+    var c=order[0], wasDrag=dragging; sx=null; dragging=false; c.style.transition='';
+    if(wasDrag){ if(Math.abs(dx)>60){ next(dx<0?-1:1); } else { draw(); } }
+    else if(e.type==='pointerup' && Math.abs(dx)<8){ next(-1); }
+  }
+  stage.addEventListener('pointerup',end);
+  stage.addEventListener('pointercancel',function(e){ if(sx!==null){ sx=null; dragging=false; order[0].style.transition=''; draw(); } });
+  stage.addEventListener('keydown',function(e){ if((e.key==='Enter'||e.key===' ') && e.target===order[0]){ e.preventDefault(); next(-1); } });
   draw();
 })();
 </script>

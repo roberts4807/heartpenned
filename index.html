@@ -387,6 +387,30 @@ body{background:#E8EFF8;}
 .print-preview-wrap{background:white;border:1px solid #D0D8E8;border-radius:8px;overflow:hidden;margin-bottom:1rem;}
 .btn-download-pdf{width:100%;padding:0.85rem;background:#1A3A6A;color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;letter-spacing:0.02em;}
 .btn-download-pdf:disabled{opacity:0.4;cursor:not-allowed;}
+/* Desktop frame (Dec 13 2026, screens 1000px and wider; phones unchanged): every screen after home
+   sits in a white "app window" with a gold border on navy linen with a diagonal gold weave.
+   The card screen is two columns: card (and the edit box) on the left, shaping on the right. */
+@media (min-width:1000px){
+body{background-color:#1A3A6A;background-image:repeating-linear-gradient(45deg,rgba(212,175,90,0.27) 0px,rgba(212,175,90,0.27) 1px,transparent 1px,transparent 11px),repeating-linear-gradient(135deg,rgba(212,175,90,0.27) 0px,rgba(212,175,90,0.27) 1px,transparent 1px,transparent 11px),repeating-linear-gradient(0deg,rgba(255,255,255,0.08) 0px,rgba(255,255,255,0.08) 1px,transparent 1px,transparent 3px),repeating-linear-gradient(90deg,rgba(255,255,255,0.06) 0px,rgba(255,255,255,0.06) 1px,transparent 1px,transparent 3px),repeating-linear-gradient(0deg,rgba(0,0,0,0.16) 0px,rgba(0,0,0,0.16) 1px,transparent 1px,transparent 5px),repeating-linear-gradient(90deg,rgba(0,0,0,0.10) 0px,rgba(0,0,0,0.10) 2px,transparent 2px,transparent 9px),repeating-linear-gradient(0deg,rgba(255,255,255,0.035) 0px,rgba(255,255,255,0.035) 3px,transparent 3px,transparent 23px);}
+.screen:not(#screen-landing).active{width:calc(100% - 64px);max-width:1120px;min-height:calc(100vh - 64px);margin:32px auto;background:#FFFFFF;border:2px solid #B8963E;border-radius:20px;box-shadow:0 0 0 6px rgba(184,150,62,0.18),0 24px 60px rgba(0,0,0,0.35);overflow:hidden;}
+.screen:not(#screen-landing) > .top-nav{background:#E8EFF8;border-bottom:2px solid #B8963E;padding:0.9rem 2rem;}
+.screen:not(#screen-landing) .nav-brand{font-size:24px;}
+.screen:not(#screen-landing) .nav-logo{width:34px;height:34px;border-radius:8px;}
+.screen:not(#screen-landing) .panel{width:100%;max-width:720px !important;margin:2rem auto 0 !important;box-shadow:none;border-radius:0;padding-left:2rem !important;padding-right:2rem !important;}
+.screen:not(#screen-landing) .question{font-size:24px;}
+#screen-card.active > .panel{max-width:1040px !important;display:grid;grid-template-columns:minmax(0,520px) minmax(300px,1fr);grid-template-rows:repeat(24,auto) 1fr;column-gap:56px;align-items:start;}
+#screen-card > .panel > *{grid-column:2;}
+#screen-card > .panel > .card-surface{grid-column:1;grid-row:1 / -1;margin-bottom:0;}
+#screen-card .draft-label{font-size:22px;margin:0 0 12px;}
+#screen-card #version-tabs{justify-content:flex-start !important;}
+#screen-card .rate-row{justify-content:flex-start;}
+#screen-card .draft-nudge{text-align:left;font-size:16px;margin:12px 0 16px;}
+#screen-card .shape-row{grid-template-columns:1fr;gap:12px;}
+#screen-card .action-btn.shape-btn{text-align:left;padding:14px 18px;font-size:14px;}
+#screen-card .card-go-row{flex-direction:column;align-items:stretch !important;gap:14px !important;margin-top:1.75rem !important;margin-bottom:1.25rem !important;}
+#screen-card .card-go-row .action-btn.primary{padding:15px;font-size:15px !important;}
+#screen-card .card-go-row .btn-back{align-self:center;}
+}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
@@ -893,7 +917,7 @@ body{background:#E8EFF8;}
       <button class="action-btn shape-btn" onclick="tryAnother()">Try new version<span class="shape-sub">A fresh take</span></button>
       <button class="action-btn shape-btn" id="edit-bar" onclick="startEditing()">Edit myself<span class="shape-sub">It's your card</span></button>
     </div>
-    <div style="margin-top:0.75rem;margin-bottom:0.25rem;display:flex;align-items:center;justify-content:center;gap:1.5rem;">
+    <div class="card-go-row" style="margin-top:0.75rem;margin-bottom:0.25rem;display:flex;align-items:center;justify-content:center;gap:1.5rem;">
       <button class="action-btn primary" onclick="showDelivery()" style="font-size:14px;line-height:1.35;">Love it!<span class="m-br"></span> Pick a design →</button>
       <button class="btn-back" onclick="showScreen('q');qGo(13)" style="font-size:13px;">← Back to questions</button>
     </div>

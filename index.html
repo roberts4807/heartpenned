@@ -176,13 +176,13 @@ body{background:#E8EFF8;}
 .gq-note{font-size:12px;color:#888;margin:-4px 0 8px;}
 /* "How personal should it be?" choice at the top of "Tell us about them". Make it personal keeps the yellow outline as a nudge; the check marks the selected one. */
 .pick-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0.25rem 0 1.25rem;}
-.pick{position:relative;border:0.5px solid #C0CCE0;border-radius:10px;padding:12px 14px;background:#fff;cursor:pointer;user-select:none;transition:background 0.15s;}
-.pick.selected{background:#EEF2FA;border:1.5px solid #2A4A80;padding:11px 13px;}
+.pick{position:relative;border:1px solid #9AAAC4;border-radius:10px;padding:11.5px 13.5px;background:#fff;cursor:pointer;user-select:none;transition:background 0.15s;}
+.pick.selected{background:#EEF2FA;border:2px solid #1A3A6A;padding:10.5px 12.5px;}
 .pick.pick-rec{border:2px solid #F2D545;padding:10.5px 12.5px;}
 .pick.pick-rec.selected{background:#EAF2FD;}
 .pick.selected::after{content:"✓";position:absolute;top:-9px;right:-9px;width:20px;height:20px;border-radius:50%;background:#1A3A6A;color:#fff;font-size:11px;line-height:20px;text-align:center;font-weight:700;border:2px solid #fff;}
 .pick-t{font-size:15px;font-weight:600;color:#0A1A2A;margin-bottom:3px;}
-@media (max-width:370px){.pick{padding:10px 10px;}.pick.selected{padding:9px 9px;}.pick.pick-rec{padding:8.5px 8.5px;}.pick-t{font-size:14px;}}
+@media (max-width:370px){.pick{padding:9.5px 9.5px;}.pick.selected{padding:8.5px 8.5px;}.pick.pick-rec{padding:8.5px 8.5px;}.pick-t{font-size:14px;}}
 .pick-s{font-size:12.5px;color:#3A4A5A;line-height:1.45;}
 .cmp-card{border:0.5px solid #D0D8E8;border-radius:10px;padding:14px 16px;background:#FFFDF8;margin-top:0.5rem;}
 .cmp-loading{font-size:14px;color:#5A6A7A;padding:1rem 0;text-align:center;}
@@ -213,8 +213,8 @@ body{background:#E8EFF8;}
 .rev-btn{width:100%;padding:10px;background:#1A3A6A !important;color:#FFFFFF !important;border:none !important;font-size:14px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;margin-top:0.75rem;border-radius:8px;}
 .rev-btn:disabled{opacity:0.35;cursor:not-allowed;}
 .del-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem;}
-.d-btn{padding:16px 14px;border:0.5px solid #C0CCE0;border-radius:8px;background:white;cursor:pointer;font-family:'Inter',sans-serif;transition:all 0.15s;text-align:left;}
-.d-btn:hover{border-color:#2A4A80;background:#EEF2FA;}.d-btn.active{border-color:#2A4A80;background:#EEF2FA;border-width:1.5px;}
+.d-btn{padding:16px 14px;border:1px solid #9AAAC4;border-radius:8px;background:white;cursor:pointer;font-family:'Inter',sans-serif;transition:all 0.15s;text-align:left;}
+.d-btn:hover{border-color:#2A4A80;background:#EEF2FA;}.d-btn.active{border-color:#1A3A6A;background:#EEF2FA;box-shadow:0 0 0 1px #1A3A6A;}
 .d-btn-title{font-size:14px;font-weight:500;color:#0A1A2A;margin-bottom:3px;}
 .d-btn-sub{font-size:12px;color:#888;}
 .reminder-btn{width:100%;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:#F4F6FA;border:0.5px solid #D0D8E8;border-radius:8px;cursor:pointer;font-family:'Inter',sans-serif;transition:all 0.15s;margin-bottom:8px;}

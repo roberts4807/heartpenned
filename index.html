@@ -99,8 +99,8 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 /* Phone home deck of the same sample cards (Dec 13 2026, under 1000px only): swipe or tap the front card and it goes to the back; endless. */
 .home-deck{display:block;width:100%;max-width:330px;margin:2rem auto 0;}
 @media (min-width:1000px){.home-deck{display:none;}}
-.deck-stage{position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none;}
-.deck-card{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;background:#FFFFFF;border:1px solid #D4DCEA;border-radius:14px;overflow:hidden;box-shadow:0 6px 18px rgba(31,53,103,0.13);transform-origin:50% 100%;transition:transform 0.35s ease,opacity 0.35s ease;outline:none;text-align:left;-webkit-tap-highlight-color:transparent;}
+.deck-stage{position:relative;display:grid;padding-bottom:24px;touch-action:pan-y;-webkit-user-select:none;user-select:none;}
+.deck-card{grid-area:1 / 1;position:relative;display:flex;flex-direction:column;background:#FFFFFF;border:1px solid #D4DCEA;border-radius:14px;overflow:hidden;box-shadow:0 6px 18px rgba(31,53,103,0.13);transform-origin:50% 100%;transition:transform 0.35s ease,opacity 0.35s ease;outline:none;text-align:left;-webkit-tap-highlight-color:transparent;}
 .deck-card[data-card="xmas"]{background:#FFF8F0;}
 .deck-card.front{cursor:grab;box-shadow:0 12px 30px rgba(31,53,103,0.22);}
 .deck-card:focus-visible{box-shadow:0 0 0 3px #B8963E,0 12px 30px rgba(31,53,103,0.22);}
@@ -6229,12 +6229,7 @@ async function downloadPDF() {
     });
     var k=ORDER.indexOf(order[0].dataset.card); dots.forEach(function(d,i){ d.classList.toggle('on',i===k); });
   }
-  function fit(){
-    var h=0; cards.forEach(function(c){ c.style.minHeight=''; });
-    cards.forEach(function(c){ h=Math.max(h,c.offsetHeight); });
-    cards.forEach(function(c){ c.style.minHeight=h+'px'; });
-    stage.style.height=(h+24)+'px';
-  }
+  // The cards share one grid cell, so the stack is always as tall as the tallest card (no measuring).
   var busy=false;
   function next(dir){
     if(busy) return; busy=true;
@@ -6267,8 +6262,6 @@ async function downloadPDF() {
   stage.addEventListener('pointercancel',function(e){ if(sx!==null){ sx=null; dragging=false; order[0].style.transition=''; draw(); } });
   stage.addEventListener('keydown',function(e){ if((e.key==='Enter'||e.key===' ') && e.target===order[0]){ e.preventDefault(); next(-1); } });
   draw();
-  fit(); window.addEventListener('resize',fit); window.addEventListener('load',fit);
-  if(document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 })();
 </script>
 </body>

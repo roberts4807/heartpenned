@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Heartpenned — Helping you say what you want to say</title>
+<title>HeartPenned — Helping you say what you want to say</title>
 <!-- Google tag (gtag.js). Not loaded for Prolific study participants (link has PROLIFIC_PID), as the consent screen promises. -->
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -31,6 +31,8 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 .top-nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;border-bottom:0.5px solid #D0D8E8;background:white;}
 .nav-brand{font-family:'Playfair Display',serif;font-size:22px;color:#2A4A80;cursor:pointer;}
 .nav-brand em{font-style:italic;}
+.nav-brand{display:flex;align-items:center;gap:10px;}
+.nav-logo{width:30px;height:30px;border-radius:7px;flex-shrink:0;}
 .nav-link{font-size:13px;color:#2A4A80;cursor:pointer;text-decoration:underline;text-underline-offset:2px;}
 .hero{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:520px;padding:3rem 2rem;text-align:center;background:#E8EFF8;}
 .hero-eyebrow{font-size:12px;color:#1A3A6A;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:1.25rem;font-weight:600;}
@@ -353,14 +355,14 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 
 <div class="screen" id="screen-about">
   <div class="top-nav">
-    <div class="nav-brand">Heart<em>penned</em></div>
+    <div class="nav-brand"><img class="nav-logo" src="/public/home-logo.png" alt=""><span>Heart<em>Penned</em></span></div>
     <div class="nav-link" onclick="showScreen('landing')">← Back</div>
   </div>
   <div class="about-wrap">
-    <div class="about-title">About Heartpenned</div>
+    <div class="about-title">About HeartPenned</div>
     <div class="about-body">
       <p>You know that feeling. Standing in the card aisle, reading one after another, shaking your head. Some say too much. Some too little.<br>The words just don't fit your relationship. It can be very frustrating.</p>
-      <p>You know what you feel. Heartpenned helps you find the words.</p>
+      <p>You know what you feel. HeartPenned helps you find the words.</p>
       <p>Answer a few honest questions and we'll help you write something personal, specific, and true. The kind of card people keep.</p>
       <div class="about-tagline">Real relationships deserve the right words.<br>For those the card aisle was not built for.</div>
     </div>
@@ -370,7 +372,7 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 
 <!-- Prolific study: consent after "Write my card", before the questions (only shown for links with PROLIFIC_PID) -->
 <div class="screen" id="screen-consent">
-  <div class="top-nav"><div class="nav-brand">Heart<em>penned</em></div></div>
+  <div class="top-nav"><div class="nav-brand"><img class="nav-logo" src="/public/home-logo.png" alt=""><span>Heart<em>Penned</em></span></div></div>
   <div class="about-wrap">
     <div class="about-title">Before you start</div>
     <div class="about-body">
@@ -388,7 +390,7 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 
 <!-- Prolific study: after one personal card, compare it with a general (classic) version written from the same answers -->
 <div class="screen" id="screen-compare">
-  <div class="top-nav"><div class="nav-brand">Heart<em>penned</em></div></div>
+  <div class="top-nav"><div class="nav-brand"><img class="nav-logo" src="/public/home-logo.png" alt=""><span>Heart<em>Penned</em></span></div></div>
   <div class="q-wrap">
     <div class="question">One quick comparison</div>
     <div class="subtext">Here's a classic version of the same card. Same occasion, tone and preferences, without the personalized details. Your personalized version is below to compare.</div>
@@ -414,7 +416,7 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 
 <!-- Prolific study: exit questions -->
 <div class="screen" id="screen-exit">
-  <div class="top-nav"><div class="nav-brand">Heart<em>penned</em></div></div>
+  <div class="top-nav"><div class="nav-brand"><img class="nav-logo" src="/public/home-logo.png" alt=""><span>Heart<em>Penned</em></span></div></div>
   <div class="about-wrap">
     <div class="about-title">A few quick questions</div>
     <div class="question" style="font-size:16px;margin-bottom:0.6rem;">Compared with a card from a store, yours were…</div>
@@ -456,7 +458,7 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 
 <!-- Prolific study: end of study, returns the participant to Prolific -->
 <div class="screen" id="screen-done">
-  <div class="top-nav"><div class="nav-brand">Heart<em>penned</em></div></div>
+  <div class="top-nav"><div class="nav-brand"><img class="nav-logo" src="/public/home-logo.png" alt=""><span>Heart<em>Penned</em></span></div></div>
   <div class="about-wrap" style="text-align:center;">
     <div class="about-title">All done, thank you!</div>
     <div class="about-body">
@@ -469,7 +471,7 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 
 <div class="screen" id="screen-q">
   <div class="top-nav">
-    <div class="nav-brand" onclick="showScreen('landing')">Heart<em>penned</em></div>
+    <div class="nav-brand" onclick="showScreen('landing')"><img class="nav-logo" src="/public/home-logo.png" alt=""><span>Heart<em>Penned</em></span></div>
     <div class="q-counter" id="q-counter"></div>
   </div>
   <div class="q-wrap">
@@ -742,14 +744,14 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 
 <div class="screen" id="screen-gen">
   <div class="gen-screen">
-    <div class="gen-brand">Heart<em>penned</em></div>
+    <div class="gen-brand">Heart<em>Penned</em></div>
     <div class="gen-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
     <div class="gen-label" id="gen-label">Finding the right words...</div>
   </div>
 </div>
 
 <div class="screen" id="screen-card">
-  <div class="top-nav"><div class="nav-brand" onclick="showScreen('landing')">Heart<em>penned</em></div></div>
+  <div class="top-nav"><div class="nav-brand" onclick="showScreen('landing')"><img class="nav-logo" src="/public/home-logo.png" alt=""><span>Heart<em>Penned</em></span></div></div>
   <div style="max-width:560px;margin:0 auto;padding:1.5rem 2rem;">
     <div class="draft-label"><span id="draft-name">Your first draft</span></div>
     <div class="card-surface">
@@ -814,7 +816,7 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 </div>
 
 <div class="screen" id="screen-style">
-  <div class="top-nav"><div class="nav-brand" onclick="showScreen('landing')">Heart<em>penned</em></div></div>
+  <div class="top-nav"><div class="nav-brand" onclick="showScreen('landing')"><img class="nav-logo" src="/public/home-logo.png" alt=""><span>Heart<em>Penned</em></span></div></div>
   <div style="max-width:560px;margin:0 auto;padding:1.5rem 2rem;">
 
     <!-- Style picker -->
@@ -850,7 +852,7 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 </div>
 
 <div class="screen" id="screen-delivery">
-  <div class="top-nav"><div class="nav-brand" onclick="showScreen('landing')">Heart<em>penned</em></div></div>
+  <div class="top-nav"><div class="nav-brand" onclick="showScreen('landing')"><img class="nav-logo" src="/public/home-logo.png" alt=""><span>Heart<em>Penned</em></span></div></div>
   <div style="max-width:560px;margin:0 auto;padding:1.5rem 2rem;">
     <div style="font-size:11px;color:#888;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:1rem;">How would you like to send it?</div>
     <!-- 2x2 delivery grid -->

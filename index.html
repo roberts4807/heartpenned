@@ -89,7 +89,8 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 .fan-card.front{cursor:default;box-shadow:0 18px 40px rgba(31,53,103,0.24);}
 .home-fan figcaption{text-align:center;}
 .fan-hint{margin-top:4px;font-size:15px;font-weight:700;color:#1A3A6A;}
-.fan-classic{margin-top:6px;font-size:13.5px;color:#6B7689;}
+.fan-foot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;}
+.fan-note{font-family:'Inter',sans-serif;font-size:12px;color:#6B7689;}
 .fan-cap{margin-top:6px;font-size:14px;color:#4A5568;}
 }
 @media (min-width:1000px) and (max-width:1199px){.fan-stage{transform:scale(0.9);transform-origin:50% 0;margin-bottom:-60px;}}
@@ -435,13 +436,12 @@ body{background-color:#1A3A6A;background-image:repeating-linear-gradient(45deg,r
       <div class="fan-stage">
         <div class="fan-card" data-card="val" role="button" tabindex="0" aria-label="Valentine&#39;s Day card"><img src="/public/headers/valentines-roses.png" alt="" loading="lazy" width="360" height="120"><div class="fan-text"><p>Dear Ben,</p><p>Every year I mean to plan something fancy, and every year we end up on the couch with takeout and an old movie. I wouldn&#39;t trade it.</p><p>You&#39;re still the one I want to tell everything to.</p><p>Happy Valentine&#39;s Day!</p><p>All my love, Claire</p><span class="fan-sig">HeartPenned</span></div></div>
         <div class="fan-card" data-card="bday" role="button" tabindex="0" aria-label="Birthday card"><img src="/public/headers/birthday-balloons.png" alt="" loading="lazy" width="360" height="120"><div class="fan-text"><p>Dear Dad,</p><p>I still think about those Saturday mornings at the lake, just the two of us and a thermos of cocoa. You never once rushed me, even when I took forever to cast.</p><p>I hope today is full of the people and things you love most.</p><p>Happy birthday!</p><p>Love, Emma</p><span class="fan-sig">HeartPenned</span></div></div>
-        <div class="fan-card" data-card="grad" role="button" tabindex="0" aria-label="Graduation (classic) card"><img src="/public/headers/graduation-classic.png" alt="" loading="lazy" width="360" height="120"><div class="fan-text"><p>Dear Olivia,</p><p>Congratulations on your graduation! This is a moment worth celebrating, and a milestone that deserves to be savored.</p><p>As you step into whatever comes next, may it bring new adventures, good friends and plenty to be proud of.</p><p>Congratulations, Graduate!</p><p>With love, Aunt Linda</p><span class="fan-sig">HeartPenned</span></div></div>
+        <div class="fan-card" data-card="grad" role="button" tabindex="0" aria-label="Graduation (classic) card"><img src="/public/headers/graduation-classic.png" alt="" loading="lazy" width="360" height="120"><div class="fan-text"><p>Dear Olivia,</p><p>Congratulations on your graduation! This is a moment worth celebrating, and a milestone that deserves to be savored.</p><p>As you step into whatever comes next, may it bring new adventures, good friends and plenty to be proud of.</p><p>Congratulations, Graduate!</p><p>With love, Aunt Linda</p><div class="fan-foot"><span class="fan-note">(Classic option chosen)</span><span class="fan-sig">HeartPenned</span></div></div></div>
         <div class="fan-card" data-card="ty" role="button" tabindex="0" aria-label="Thank you card"><img src="/public/headers/thankyou-sunflowers.png" alt="" loading="lazy" width="360" height="120"><div class="fan-text"><p>Dear Maria,</p><p>Thank you for taking the kids all week while I was away. I came home to happy kids, a clean kitchen and a note on the fridge, and I still don&#39;t know how you did it.</p><p>Having you close by makes everything feel lighter.</p><p>With love and thanks, Priya</p><span class="fan-sig">HeartPenned</span></div></div>
         <div class="fan-card" data-card="xmas" role="button" tabindex="0" aria-label="Christmas card"><img src="/public/headers/christmas-fireplace.png" alt="" loading="lazy" width="360" height="120"><div class="fan-text"><p>Dear Sarah,</p><p>Every Christmas pulls me back to our first one together. I was so nervous, and you said yes. I don&#39;t think I&#39;ll ever stop being glad you did.</p><p>You believing in me even when I don&#39;t believe in myself is something I lean on and don&#39;t say nearly enough.</p><p>Merry Christmas!</p><p>Love, Logan</p><span class="fan-sig">HeartPenned</span></div></div>
       </div>
       <figcaption>
         <div class="fan-hint">Click any card to read it</div>
-        <div class="fan-classic" id="fan-classic" hidden>A classic card, no personal details.</div>
         <div class="fan-cap">Cards written with HeartPenned</div>
       </figcaption>
     </figure>
@@ -6135,11 +6135,10 @@ async function downloadPDF() {
   </div>
 </div>
 <script>
-/* Desktop home fan of sample cards: Christmas in front, four behind. Clicking a card behind swaps it with the card in front (it stays in front until another card is clicked). The Graduation card is classic and shows a note while in front. */
+/* Desktop home fan of sample cards: Christmas in front, four behind. Clicking a card behind swaps it with the card in front (it stays in front until another card is clicked). The Graduation card is classic: "(Classic option chosen)" sits at its bottom left. */
 (function(){
   var stage=document.querySelector('#home-fan .fan-stage'); if(!stage) return;
   var cards=[].slice.call(stage.querySelectorAll('.fan-card'));
-  var classic=document.getElementById('fan-classic');
   var BACK=[-22,-8,8,22];
   var slot={}; cards.forEach(function(c,i){ slot[c.dataset.card]=(c.dataset.card==='xmas')?'front':i; });
   var front='xmas';
@@ -6149,7 +6148,6 @@ async function downloadPDF() {
       if(sl==='front'){ c.style.transform='translateY(118px) rotate(0deg)'; c.style.zIndex=20; c.classList.add('front'); c.setAttribute('aria-pressed','true'); }
       else { c.style.transform='scale(0.92) rotate('+BACK[sl]+'deg)'; c.style.zIndex=10-Math.round(Math.abs(BACK[sl])/7); c.classList.remove('front'); c.setAttribute('aria-pressed','false'); }
     });
-    classic.hidden=(front!=='grad');
   }
   function bring(key){ if(key===front) return; var s=slot[key]; slot[key]='front'; slot[front]=s; front=key; draw(); }
   cards.forEach(function(c){

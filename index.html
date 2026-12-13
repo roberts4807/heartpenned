@@ -78,7 +78,7 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 /* Desktop home fan of sample cards (Dec 13 2026): Christmas in front, five behind; click one to bring it forward. */
 @media (min-width:1000px){
 .home-fan{display:flex;flex-direction:column;align-items:center;}
-.fan-stage{position:relative;width:520px;height:515px;}
+.fan-stage{position:relative;width:520px;height:550px;}
 .fan-card{position:absolute;left:95px;top:20px;width:330px;background:#FFFFFF;border:1px solid #D4DCEA;border-radius:14px;overflow:hidden;box-shadow:0 8px 22px rgba(31,53,103,0.14);transform-origin:50% 140%;cursor:pointer;transition:transform 0.5s ease,box-shadow 0.5s ease;outline:none;}
 .fan-card:focus-visible{box-shadow:0 0 0 3px #B8963E,0 8px 22px rgba(31,53,103,0.14);}
 .fan-card[data-card="xmas"]{background:#FFF8F0;}
@@ -433,12 +433,9 @@ body{background-color:#1A3A6A;background-image:repeating-linear-gradient(45deg,r
     <figure class="home-fan" id="home-fan" aria-label="Sample cards written with HeartPenned">
       <div class="fan-stage">
         <div class="fan-card" data-card="val" role="button" tabindex="0" aria-label="Valentine&#39;s Day card"><img src="/public/headers/valentines-roses.png" alt="" loading="lazy" width="360" height="120"><div class="fan-text"><p>Dear Ben,</p><p>Every year I mean to plan something fancy, and every year we end up on the couch with takeout and an old movie. I wouldn&#39;t trade it.</p><p>You&#39;re still the one I want to tell everything to.</p><p>Happy Valentine&#39;s Day!</p><p>All my love, Claire</p><span class="fan-sig">HeartPenned</span></div></div>
-        <div class="fan-card" data-card="ann" role="button" tabindex="0" aria-label="Anniversary card"><img src="/public/headers/anniversary-candles.png" alt="" loading="lazy" width="360" height="120"><div class="fan-text"><p>Dear Michael,</p><p>Twenty years, and you still save me the last bite of dessert. Somewhere between our first apartment and this kitchen, you became my favorite part of every day.</p><p>Here&#39;s to the next twenty.</p><p>Happy anniversary!</p><p>Love, Anna</p><span class="fan-sig">HeartPenned</span></div></div>
         <div class="fan-card" data-card="bday" role="button" tabindex="0" aria-label="Birthday card"><img src="/public/headers/birthday-balloons.png" alt="" loading="lazy" width="360" height="120"><div class="fan-text"><p>Dear Dad,</p><p>I still think about those Saturday mornings at the lake, just the two of us and a thermos of cocoa. You never once rushed me, even when I took forever to cast.</p><p>I hope today is full of the people and things you love most.</p><p>Happy birthday!</p><p>Love, Emma</p><span class="fan-sig">HeartPenned</span></div></div>
         <div class="fan-card" data-card="grad" role="button" tabindex="0" aria-label="Graduation (classic) card"><img src="/public/headers/graduation-classic.png" alt="" loading="lazy" width="360" height="120"><div class="fan-text"><p>Dear Olivia,</p><p>Congratulations on your graduation! This is a moment worth celebrating, and a milestone that deserves to be savored.</p><p>As you step into whatever comes next, may it bring new adventures, good friends and plenty to be proud of.</p><p>Congratulations, Graduate!</p><p>With love, Aunt Linda</p><span class="fan-sig">HeartPenned</span></div></div>
         <div class="fan-card" data-card="ty" role="button" tabindex="0" aria-label="Thank you card"><img src="/public/headers/thankyou-sunflowers.png" alt="" loading="lazy" width="360" height="120"><div class="fan-text"><p>Dear Maria,</p><p>Thank you for taking the kids all week while I was away. I came home to happy kids, a clean kitchen and a note on the fridge, and I still don&#39;t know how you did it.</p><p>Having you close by makes everything feel lighter.</p><p>With love and thanks, Priya</p><span class="fan-sig">HeartPenned</span></div></div>
-        <div class="fan-card" data-card="gw" role="button" tabindex="0" aria-label="Get well card"><img src="/public/headers/getwell-tea.png" alt="" loading="lazy" width="360" height="120"><div class="fan-text"><p>Dear Jen,</p><p>Thinking of you and hoping each day feels a little easier than the last. Our Tuesday walks aren&#39;t the same without you. The dog keeps looking back to see if you&#39;re coming.</p><p>Take all the time you need. We&#39;ll be right here.</p><p>Get well soon.</p><p>Love, Kate</p><span class="fan-sig">HeartPenned</span></div></div>
-        <div class="fan-card" data-card="toy" role="button" tabindex="0" aria-label="Thinking of you card"><img src="/public/headers/thinkingofyou-window.png" alt="" loading="lazy" width="360" height="120"><div class="fan-text"><p>Dear Grace,</p><p>I was walking past the bakery on Main Street today and thought of you right away. It&#39;s been too long since our Sunday coffees.</p><p>I hope this month is treating you gently. Call me when you have a free afternoon.</p><p>Thinking of you,</p><p>Ruth</p><span class="fan-sig">HeartPenned</span></div></div>
         <div class="fan-card" data-card="xmas" role="button" tabindex="0" aria-label="Christmas card"><img src="/public/headers/christmas-fireplace.png" alt="" loading="lazy" width="360" height="120"><div class="fan-text"><p>Dear Sarah,</p><p>Every Christmas pulls me back to our first one together. I was so nervous, and you said yes. I don&#39;t think I&#39;ll ever stop being glad you did.</p><p>You believing in me even when I don&#39;t believe in myself is something I lean on and don&#39;t say nearly enough.</p><p>Merry Christmas!</p><p>Love, Logan</p><span class="fan-sig">HeartPenned</span></div></div>
       </div>
       <figcaption>
@@ -6137,19 +6134,19 @@ async function downloadPDF() {
   </div>
 </div>
 <script>
-/* Desktop home fan of sample cards: Christmas in front, seven behind. Clicking a card behind swaps it with the card in front (it stays in front until another card is clicked). The Graduation card is classic and shows a note while in front. */
+/* Desktop home fan of sample cards: Christmas in front, four behind. Clicking a card behind swaps it with the card in front (it stays in front until another card is clicked). The Graduation card is classic and shows a note while in front. */
 (function(){
   var stage=document.querySelector('#home-fan .fan-stage'); if(!stage) return;
   var cards=[].slice.call(stage.querySelectorAll('.fan-card'));
   var classic=document.getElementById('fan-classic');
-  var BACK=[-24,-16,-8,0,8,16,24], MID=3;
+  var BACK=[-22,-8,8,22];
   var slot={}; cards.forEach(function(c,i){ slot[c.dataset.card]=(c.dataset.card==='xmas')?'front':i; });
   var front='xmas';
   function draw(){
     cards.forEach(function(c){
       var sl=slot[c.dataset.card];
-      if(sl==='front'){ c.style.transform='translateY(80px) rotate(0deg)'; c.style.zIndex=20; c.classList.add('front'); c.setAttribute('aria-pressed','true'); }
-      else { c.style.transform='scale(0.92) rotate('+BACK[sl]+'deg)'; c.style.zIndex=10-Math.abs(sl-MID)*2; c.classList.remove('front'); c.setAttribute('aria-pressed','false'); }
+      if(sl==='front'){ c.style.transform='translateY(118px) rotate(0deg)'; c.style.zIndex=20; c.classList.add('front'); c.setAttribute('aria-pressed','true'); }
+      else { c.style.transform='scale(0.92) rotate('+BACK[sl]+'deg)'; c.style.zIndex=10-Math.round(Math.abs(BACK[sl])/7); c.classList.remove('front'); c.setAttribute('aria-pressed','false'); }
     });
     classic.hidden=(front!=='grad');
   }

@@ -772,7 +772,7 @@ body{background:#E8EFF8;}
       <svg class="card-corner" style="top:10px;left:10px;width:28px;height:28px;" viewBox="0 0 32 32"><path d="M2 16 Q2 2 16 2" stroke="#2A4A80" stroke-width="1" fill="none"/><path d="M2 22 Q2 2 22 2" stroke="#2A4A80" stroke-width="0.6" fill="none"/><circle cx="2" cy="2" r="2" fill="#2A4A80"/></svg>
       <svg class="card-corner" style="bottom:10px;right:10px;width:28px;height:28px;" viewBox="0 0 32 32"><path d="M30 16 Q30 30 16 30" stroke="#2A4A80" stroke-width="1" fill="none"/><path d="M30 10 Q30 30 10 30" stroke="#2A4A80" stroke-width="0.6" fill="none"/><circle cx="30" cy="30" r="2" fill="#2A4A80"/></svg>
       <div class="card-text" id="card-text"></div>
-      <div class="card-mark">Heartpenned</div>
+      <div class="card-mark">HeartPenned</div>
     </div>
     <div id="version-tabs" style="display:none;justify-content:center;gap:6px;margin-bottom:0.75rem;flex-wrap:wrap;"></div>
     <div id="rate-row" class="rate-row" style="display:none;">
@@ -853,7 +853,7 @@ body{background:#E8EFF8;}
       <svg class="card-corner" style="top:10px;left:10px;width:28px;height:28px;" viewBox="0 0 32 32"><path d="M2 16 Q2 2 16 2" stroke="#2A4A80" stroke-width="1" fill="none"/><circle cx="2" cy="2" r="2" fill="#2A4A80"/></svg>
       <svg class="card-corner" style="bottom:10px;right:10px;width:28px;height:28px;" viewBox="0 0 32 32"><path d="M30 16 Q30 30 16 30" stroke="#2A4A80" stroke-width="1" fill="none"/><circle cx="30" cy="30" r="2" fill="#2A4A80"/></svg>
       <div class="card-text" id="del-card-text" style="font-size:14px;"></div>
-      <div class="card-mark">Heartpenned</div>
+      <div class="card-mark">HeartPenned</div>
     </div>
     <div class="m-only" style="text-align:center;margin:-0.5rem 0 1rem;">
       <button onclick="scrollToDesignOptions()" style="background:none;border:none;color:#2A4A80;font-size:13px;font-family:'Inter',sans-serif;cursor:pointer;padding:6px;text-decoration:underline;">↑ Choose a different design</button>
@@ -1514,7 +1514,7 @@ async function renderCardImageBlob() {
   ctx.font = 'italic 30px "Playfair Display", Georgia, serif';
   ctx.fillStyle = '#7A9CC0';
   ctx.textAlign = 'center';
-  ctx.fillText('Written with Heartpenned  ·  heartpenned.com', W / 2, footerTop + 85);
+  ctx.fillText('Written with HeartPenned  ·  heartpenned.com', W / 2, footerTop + 85);
 
   return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
 }
@@ -5506,7 +5506,7 @@ function renderPrintPreview() {
     <div style="background:${bg};font-family:'Playfair Display',Georgia,serif;border-radius:6px;overflow:hidden;position:relative;">${frameHtml(header, 8)}
       ${ph}
       <div style="padding:1.5rem 1.75rem 1.25rem;${currentPrintFont(header) === 'cursive' ? "font-family:'Dancing Script',cursive;font-weight:500;font-size:18px;line-height:1.6;color:#1A2E55;" : 'font-size:14px;line-height:1.9;color:#1A2A3A;'}white-space:pre-wrap;">${cardText}</div>
-      <div style="text-align:right;padding:0.5rem ${header && header.frame ? '2.4rem 1.4rem' : '1.25rem 0.75rem'};font-size:11px;color:#7A9CC0;font-style:italic;letter-spacing:0.06em;font-family:'Playfair Display',Georgia,serif;">Heartpenned</div>
+      <div style="text-align:right;padding:0.5rem ${header && header.frame ? '2.4rem 1.4rem' : '1.25rem 0.75rem'};font-size:11px;color:#7A9CC0;font-style:italic;letter-spacing:0.06em;font-family:'Playfair Display',Georgia,serif;">HeartPenned</div>
     </div>`;
 }
 
@@ -5607,7 +5607,7 @@ function renderDigitalCardPreview() {
     <div style="font-family:'Playfair Display',Georgia,serif;border-radius:6px;overflow:hidden;position:relative;">${frameHtml(header, 8)}
       ${header ? header.render(w, Math.round(w / 3)) : ''}
       <div style="padding:1.25rem 1.5rem 1rem;font-size:14px;line-height:1.85;color:#1A2A3A;white-space:pre-wrap;background:${bg};">${escapeHtml(cardText)}</div>
-      <div style="text-align:right;padding:0.25rem 1rem 0.6rem;font-size:11px;color:#7A9CC0;font-style:italic;background:${bg};font-family:'Playfair Display',Georgia,serif;">Heartpenned</div>
+      <div style="text-align:right;padding:0.25rem 1rem 0.6rem;font-size:11px;color:#7A9CC0;font-style:italic;background:${bg};font-family:'Playfair Display',Georgia,serif;">HeartPenned</div>
     </div>`;
 }
 
@@ -5851,7 +5851,7 @@ function drawFoldInside(text, font) {
 function drawFoldBack() {
   const [c, ctx] = foldCanvas();
   ctx.textAlign = 'center'; ctx.fillStyle = '#8AA4C4';
-  ctx.font = 'italic 40px "Playfair Display", Georgia, serif'; ctx.fillText('Heartpenned', FOLD.W / 2, FOLD.H - 190);
+  ctx.font = 'italic 40px "Playfair Display", Georgia, serif'; ctx.fillText('HeartPenned', FOLD.W / 2, FOLD.H - 190);
   ctx.font = '28px "Playfair Display", Georgia, serif'; ctx.fillText('heartpenned.com', FOLD.W / 2, FOLD.H - 145);
   return c;
 }
@@ -6000,7 +6000,7 @@ async function downloadPDF() {
     doc.setFont('Times', 'italic');
     doc.setFontSize(10);
     doc.setTextColor('#7A9CC0');
-    doc.text('Heartpenned', margin + cardW - bodyPadX - framePad, bodyTop + bodyH - 12 - framePad, { align: 'right' });
+    doc.text('HeartPenned', margin + cardW - bodyPadX - framePad, bodyTop + bodyH - 12 - framePad, { align: 'right' });
     if (header && header.frame) drawFramePdf(doc, header.frame, margin, margin, cardW, bodyTop + bodyH - margin, cardW / 330);
     doc.save('heartpenned-card.pdf');
     showFeedbackPrompt('pdf');

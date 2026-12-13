@@ -97,11 +97,12 @@ body{background:#E8EFF8;}
 .exp.open{display:block;}
 .harder{margin-top:1.25rem;padding-top:1.25rem;border-top:0.5px solid #D0D8E8;}
 .harder-label{font-size:12px;color:#888;margin-bottom:0.6rem;}
-.text-input{width:100%;padding:12px 14px;font-size:15px;border:0.5px solid #C0CCE0 !important;border-radius:8px;background:#FFFFFF !important;color:#0A1A2A !important;font-family:'Inter',sans-serif;resize:none;line-height:1.6;transition:border-color 0.15s;color-scheme:light;}
-.text-input:focus{outline:none;border-color:#2A4A80 !important;}
-.name-input{width:100%;padding:14px 4px;font-size:26px;border:none !important;border-bottom:0.5px solid #C0CCE0 !important;background:transparent !important;color:#0A1A2A !important;font-family:'Playfair Display',serif;transition:border-color 0.15s;color-scheme:light;}
-.name-input:focus{outline:none;border-bottom-color:#2A4A80 !important;}
-.number-input{width:80px;padding:10px 12px;font-size:16px;border:0.5px solid #C0CCE0 !important;border-radius:8px;background:#FFFFFF !important;color:#0A1A2A !important;font-family:'Inter',sans-serif;color-scheme:light;}
+.text-input{width:100%;padding:12px 14px;font-size:15px;border:1px solid #9AAAC4 !important;border-radius:8px;background:#FFFFFF !important;color:#0A1A2A !important;font-family:'Inter',sans-serif;resize:none;line-height:1.6;transition:border-color 0.15s,box-shadow 0.15s,background 0.15s;color-scheme:light;}
+.text-input:focus{outline:none;border-color:#1A3A6A !important;box-shadow:0 0 0 1px #1A3A6A;background:#F3F7FC !important;}
+.name-input{width:100%;padding:14px 4px;font-size:26px;border:none !important;border-bottom:1px solid #9AAAC4 !important;background:transparent !important;color:#0A1A2A !important;font-family:'Playfair Display',serif;transition:border-color 0.15s;color-scheme:light;}
+.name-input:focus{outline:none;border-bottom-color:#1A3A6A !important;box-shadow:0 1px 0 #1A3A6A;}
+.number-input{width:80px;padding:10px 12px;font-size:16px;border:1px solid #9AAAC4 !important;border-radius:8px;background:#FFFFFF !important;color:#0A1A2A !important;font-family:'Inter',sans-serif;color-scheme:light;}
+.number-input:focus{outline:none;border-color:#1A3A6A !important;box-shadow:0 0 0 1px #1A3A6A;background:#F3F7FC !important;}
 .qnav{display:flex;justify-content:space-between;align-items:center;margin-top:1.75rem;}
 .btn-back{background:#FFFFFF !important;border:0.5px solid #C0CCE0 !important;color:#3A4A5A !important;padding:10px 20px;border-radius:8px;font-size:14px;cursor:pointer;font-family:'Inter',sans-serif;transition:all 0.15s;}
 .btn-back:hover{border-color:#2A4A80 !important;color:#1A3060 !important;background:#EEF2FA !important;}
@@ -247,18 +248,20 @@ body{background:#E8EFF8;}
   flex: 1;
   padding: 10px 12px;
   font-size: 14px;
-  border: 0.5px solid #C0CCE0 !important;
+  border: 1px solid #9AAAC4 !important;
   border-radius: 8px;
   background: #FFFFFF !important;
   color: #0A1A2A !important;
   font-family: 'Inter', sans-serif;
   outline: none;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
   color-scheme: light;
   min-width: 0;
 }
 .email-field:focus {
-  border-color: #2A4A80 !important;
+  border-color: #1A3A6A !important;
+  box-shadow: 0 0 0 1px #1A3A6A;
+  background: #F3F7FC !important;
 }
 .email-field::placeholder {
   color: #AAB4C0;

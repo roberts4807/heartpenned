@@ -401,6 +401,8 @@ body{background-color:#1A3A6A;background-image:repeating-linear-gradient(45deg,r
 #screen-card.active > .panel{max-width:1040px !important;display:grid;grid-template-columns:minmax(0,520px) minmax(300px,1fr);grid-template-rows:repeat(24,auto) 1fr;column-gap:56px;align-items:start;}
 #screen-card > .panel > *{grid-column:2;}
 #screen-card > .panel > .card-surface{grid-column:1;grid-row:1 / -1;margin-bottom:0;}
+#screen-card.active > .panel > #edit-mode{grid-column:1;grid-row:1 / -1;}
+#screen-card.editing > .panel > .card-surface{display:none;}
 #screen-card .draft-label{font-size:22px;margin:0 0 12px;}
 #screen-card #version-tabs{justify-content:flex-start !important;}
 #screen-card .rate-row{justify-content:flex-start;}
@@ -1444,6 +1446,7 @@ function resetEmailSection(){
   const editBar = document.getElementById('edit-bar');
   if(editMode) editMode.style.display='none';
   if(editBar) editBar.style.display='block';
+  document.getElementById('screen-card').classList.remove('editing');
 }
 
 function updateQ1Next(){
@@ -3089,6 +3092,7 @@ function startEditing(){if(reasonBlocked())return;
   editField.value = currentCardText;
   editMode.style.display = 'block';
   editBar.style.display = 'none';
+  document.getElementById('screen-card').classList.add('editing');
   // Show the whole card with no inner scrolling, cursor at the start.
   editField.style.height = 'auto';
   editField.style.height = (editField.scrollHeight + 4) + 'px';
@@ -3100,6 +3104,7 @@ function startEditing(){if(reasonBlocked())return;
 
 function cancelEditing(){
   document.getElementById('edit-mode').style.display = 'none';
+  document.getElementById('screen-card').classList.remove('editing');
   document.getElementById('edit-bar').style.display = 'block';
 }
 
@@ -3111,6 +3116,7 @@ function doneEditing(){
   document.getElementById('card-text').textContent = edited;
   document.getElementById('del-card-text').textContent = edited;
   document.getElementById('edit-mode').style.display = 'none';
+  document.getElementById('screen-card').classList.remove('editing');
   document.getElementById('edit-bar').style.display = 'block';
   resetEmailSection();
 }

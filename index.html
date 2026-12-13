@@ -75,6 +75,7 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 .home-foot{grid-column:1 / -1;margin-top:2.5rem;font-size:13px;}
 }
 .home-fan{display:none;margin:0;}
+.fan-card.deck-only{display:none;}
 /* Desktop home fan of sample cards (Dec 13 2026): Christmas in front, five behind; click one to bring it forward. */
 @media (min-width:1000px){
 .home-fan{display:flex;flex-direction:column;align-items:center;}
@@ -115,7 +116,9 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 .deck-dots{display:flex;justify-content:center;gap:7px;margin-top:8px;}
 .deck-dot{width:7px;height:7px;border-radius:50%;background:#C3CEDF;transition:background 0.2s;}
 .deck-dot.on{background:#1A3A6A;}
-.deck-hint{text-align:center;margin:0 0 12px;font-size:15px;font-weight:700;color:#1A3A6A;}
+.deck-hint{text-align:center;margin:0 0 14px;color:#1A3A6A;display:flex;flex-direction:column;gap:1px;}
+.dh1{font-family:'Playfair Display',serif;font-style:italic;font-size:21px;}
+.dh2{font-size:15px;font-weight:700;}
 .deck-cap{text-align:center;margin-top:12px;font-size:14px;color:#4A5568;}
 @media (prefers-reduced-motion:reduce){.deck-card{transition:none;}}
 /* Pale blue pages with white panels (every screen after home) */
@@ -476,6 +479,7 @@ body{background-color:#1A3A6A;background-image:repeating-linear-gradient(45deg,r
         <div class="fan-card" data-card="bday" role="button" tabindex="0" aria-label="Birthday card"><img src="/public/headers/birthday-balloons.png" alt="" loading="lazy" width="360" height="120"><div class="fan-text"><p>Dear Dad,</p><p>I still think about those Saturday mornings at the lake, just the two of us and a thermos of cocoa. You never once rushed me, even when I took forever to cast.</p><p>I hope today is full of the people and things you love most.</p><p>Happy birthday!</p><p>Love, Emma</p><span class="fan-sig">HeartPenned</span></div></div>
         <div class="fan-card" data-card="grad" role="button" tabindex="0" aria-label="Graduation (classic) card"><img src="/public/headers/graduation-classic.png" alt="" loading="lazy" width="360" height="120"><div class="fan-text"><p>Dear Olivia,</p><p>Congratulations on your graduation! This is a moment worth celebrating, and a milestone that deserves to be savored.</p><p>As you step into whatever comes next, may it bring new adventures, good friends and plenty to be proud of.</p><p>Congratulations, Graduate!</p><p>With love, Aunt Linda</p><div class="fan-foot"><span class="fan-note">(Classic version, no personal details)</span><span class="fan-sig">HeartPenned</span></div></div></div>
         <div class="fan-card" data-card="ty" role="button" tabindex="0" aria-label="Thank you card"><img src="/public/headers/thankyou-sunflowers.png" alt="" loading="lazy" width="360" height="120"><div class="fan-text"><p>Dear Maria,</p><p>Thank you for taking the kids all week while I was away. I came home to happy kids, a clean kitchen and a note on the fridge, and I still don&#39;t know how you did it.</p><p>Having you close by makes everything feel lighter.</p><p>With love and thanks, Priya</p><span class="fan-sig">HeartPenned</span></div></div>
+        <div class="fan-card deck-only" data-card="toy" role="button" tabindex="0" aria-label="Thinking of you card"><img src="/public/headers/thinkingofyou-window.png" alt="" loading="lazy" width="360" height="120"><div class="fan-text"><p>Dear Grace,</p><p>I was walking past the bakery on Main Street today and thought of you right away. It&#39;s been too long since our Sunday coffees.</p><p>I hope this month is treating you gently. Call me when you have a free afternoon.</p><p>Thinking of you,</p><p>Ruth</p><span class="fan-sig">HeartPenned</span></div></div>
         <div class="fan-card" data-card="xmas" role="button" tabindex="0" aria-label="Christmas card"><img src="/public/headers/christmas-fireplace.png" alt="" loading="lazy" width="360" height="120"><div class="fan-text"><p>Dear Sarah,</p><p>Every Christmas pulls me back to our first one together. I was so nervous, and you said yes. I don&#39;t think I&#39;ll ever stop being glad you did.</p><p>You believing in me even when I don&#39;t believe in myself is something I lean on and don&#39;t say nearly enough.</p><p>Merry Christmas!</p><p>Love, Logan</p><span class="fan-sig">HeartPenned</span></div></div>
       </div>
       <figcaption>
@@ -484,7 +488,7 @@ body{background-color:#1A3A6A;background-image:repeating-linear-gradient(45deg,r
       </figcaption>
     </figure>
     <figure class="home-deck" id="home-deck" aria-label="Sample cards written with HeartPenned">
-      <div class="deck-hint">Tap or swipe for more samples</div>
+      <div class="deck-hint"><span class="dh1">Sample cards</span><span class="dh2">(Tap or swipe)</span></div>
       <div class="deck-stage"></div>
       <div class="deck-dots" aria-hidden="true"></div>
       <figcaption class="deck-cap">Cards written with HeartPenned</figcaption>
@@ -6182,7 +6186,7 @@ async function downloadPDF() {
 /* Desktop home fan of sample cards: Christmas in front, four behind. Clicking a card behind swaps it with the card in front (it stays in front until another card is clicked). The Graduation card is classic: "(Classic version, no personal details)" sits at its bottom left. */
 (function(){
   var stage=document.querySelector('#home-fan .fan-stage'); if(!stage) return;
-  var cards=[].slice.call(stage.querySelectorAll('.fan-card'));
+  var cards=[].slice.call(stage.querySelectorAll('.fan-card:not(.deck-only)'));
   var BACK=[-22,-8,8,22];
   var slot={}; cards.forEach(function(c,i){ slot[c.dataset.card]=(c.dataset.card==='xmas')?'front':i; });
   var front='xmas';
@@ -6207,7 +6211,7 @@ async function downloadPDF() {
 (function(){
   var deck=document.getElementById('home-deck'); if(!deck) return;
   var stage=deck.querySelector('.deck-stage'), dotsEl=deck.querySelector('.deck-dots');
-  var ORDER=['xmas','val','bday','grad','ty'];
+  var ORDER=['xmas','val','bday','toy','grad','ty'];
   var cards=ORDER.map(function(k){
     var src=document.querySelector('#home-fan .fan-card[data-card="'+k+'"]');
     var c=src.cloneNode(true); c.className='deck-card'; c.removeAttribute('aria-pressed');

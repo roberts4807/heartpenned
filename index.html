@@ -57,6 +57,60 @@ body{font-family:'Inter',sans-serif;background:white;color-scheme:light;}
 .home-about{background:none;border:none;padding:0.5rem 1rem;margin-top:1rem;cursor:pointer;font-family:'Inter',sans-serif;display:flex;flex-direction:column;align-items:center;-webkit-tap-highlight-color:transparent;}
 .home-whatis{font-size:16px;font-weight:600;color:#1A3A6A;text-decoration:underline;text-underline-offset:4px;}
 .home-aisle{display:block;font-size:15px;font-weight:600;color:#1A2A3A;line-height:1.6;margin-top:0.75rem;max-width:290px;}
+.home-main{display:flex;flex-direction:column;align-items:center;}
+.home-foot{margin-top:2rem;font-size:12px;color:#8A9AAA;text-align:center;line-height:1.7;}
+.home-sample{display:none;margin:0;}
+/* Desktop home (Dec 13 2026): two columns, sample card on the right. Phones unchanged. */
+@media (min-width:1000px){
+.home-hero{display:grid;grid-template-columns:minmax(0,540px) 440px;column-gap:clamp(48px,6vw,96px);justify-content:center;align-items:center;align-content:center;min-height:calc(100vh - 80px);padding:1rem 3rem 1.5rem;text-align:left;}
+.home-main{align-items:flex-start;}
+.home-logo{width:88px;height:88px;}
+.home-welcome{font-size:54px;line-height:1.12;max-width:none;margin-top:2rem;}
+.home-brand{font-size:30px;}
+.home-rule{margin:1.5rem 0;}
+.home-tagline{font-size:26px;max-width:none;margin-bottom:2.5rem;}
+.home-tl2{display:block;}
+.home-about{align-items:flex-start;padding:0;margin-top:2rem;text-align:left;}
+.home-whatis{font-size:17px;}
+.home-aisle{font-size:17px;max-width:none;}
+.home-sample{display:flex;flex-direction:column;align-items:center;}
+.home-sample-card{width:440px;background:#FFF8F0;border:1px solid #D4DCEA;border-radius:16px;overflow:hidden;box-shadow:0 18px 40px rgba(26,58,106,0.16);transform:rotate(1.5deg);}
+.home-sample-head{height:148px;background:#EEF2FA;}
+.home-sample-card img{display:block;width:440px;height:148px;object-fit:cover;transition:opacity 0.9s ease;}
+.home-sample-card{transition:background 0.9s ease;}
+.home-sample.anim .home-sample-card{background:#FFFFFF;}
+.home-sample.anim .home-sample-head img{opacity:0;}
+.home-sample.anim.designed .home-sample-card{background:#FFF8F0;}
+.home-sample.anim.designed .home-sample-head img{opacity:1;}
+.home-steps{display:flex;gap:6px;margin-bottom:22px;}
+.home-steps span{white-space:nowrap;font-size:12.5px;padding:6px 11px;border-radius:999px;border:1px solid #9AAAC4;color:#4A5568;background:#FFFFFF;transition:all 0.3s;}
+.home-steps span.on{padding:5px 10px;border:2px solid #1A3A6A;color:#1A3A6A;background:#E3EBF7;font-weight:600;}
+.home-sample-q{display:none;position:absolute;inset:0;padding:30px 32px;font-family:'Inter',sans-serif;background:#FFFFFF;}
+.home-sample.asking .home-sample-q{display:block;}
+.home-q-title{font-size:19px;font-weight:600;color:#0A1A2A;margin-bottom:16px;}
+.home-q-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.home-q-chips span{font-size:14px;padding:8px 15px;border-radius:20px;border:1px solid #9AAAC4;color:#0A1A2A;background:#FFFFFF;transition:all 0.2s;}
+.home-q-chips span.sel{padding:7px 14px;border:2px solid #1A3A6A;background:#E3EBF7;color:#1A3060;}
+.home-q-box{font-size:15px;line-height:1.5;color:#0A1A2A;border:2px solid #1A3A6A;box-shadow:0 0 0 1px #1A3A6A;background:#F3F7FC;border-radius:8px;padding:11px 13px;min-height:72px;}
+.home-sample.designed .home-sample-q{background:#FFF8F0;}
+.home-q-designs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 14px;}
+.home-q-designs div{border:2px solid transparent;border-radius:10px;padding:4px;text-align:center;font-size:12.5px;color:#4A5568;transition:all 0.2s;}
+.home-q-designs img{display:block;width:100%;height:56px;object-fit:cover;border-radius:6px;margin-bottom:4px;}
+.home-q-designs div.sel{border-color:#1A3A6A;}
+.home-q-send{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;}
+.home-q-send div{border:1px solid #9AAAC4;border-radius:8px;padding:11px 12px;background:#FFFFFF;transition:all 0.2s;}
+.home-q-send div.sel{border-color:#1A3A6A;box-shadow:0 0 0 1px #1A3A6A;background:#EEF2FA;}
+.home-q-send b{display:block;font-size:14.5px;color:#0A1A2A;font-weight:600;}
+.home-q-send span{font-size:12.5px;color:#6B7689;}
+.home-q-sent{margin-top:16px;font-size:15px;font-weight:600;color:#1A3A6A;}
+.home-replay{background:none;border:none;padding:0;font:inherit;color:#2A4A80;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+.home-caret{display:inline-block;width:2px;height:1.05em;background:#1A3A6A;margin-left:1px;vertical-align:-0.15em;}
+.home-sample-text{position:relative;padding:26px 32px 20px;font-family:'Playfair Display',serif;font-size:16px;line-height:1.6;color:#22252B;display:flex;flex-direction:column;}
+.home-sample-text p{margin:0 0 12px;}
+.home-sample-sig{align-self:flex-end;font-style:italic;font-size:13px;color:#8A93A6;}
+.home-sample figcaption{margin-top:22px;font-size:14px;color:#4A5568;}
+.home-foot{grid-column:1 / -1;margin-top:2.5rem;font-size:13px;}
+}
 /* Pale blue pages with white panels (every screen after home) */
 body{background:#E8EFF8;}
 .screen:not(#screen-landing).active{display:flex;flex-direction:column;min-height:100vh;background:#E8EFF8;}
@@ -354,17 +408,35 @@ body{background:#E8EFF8;}
     <div class="nav-link" onclick="showScreen('about')">About</div>
   </div>
   <div class="hero home-hero">
+    <div class="home-main">
     <img class="home-logo" src="/public/home-logo.png" alt="HeartPenned" width="88" height="88">
     <div class="home-welcome">Welcome to HeartPenned</div>
     <div class="home-brand">Greeting Cards</div>
     <div class="home-rule" aria-hidden="true"><span class="home-rule-line left"></span><svg width="20" height="18" viewBox="0 0 24 22"><path d="M12 21s-9-5.6-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.4-9 12-9 12z" fill="#B8963E"/></svg><span class="home-rule-line right"></span></div>
-    <div class="home-tagline">A new way to find the right words for any occasion</div>
+    <div class="home-tagline">A new way to find the right words <span class="home-tl2">for any occasion</span></div>
     <button class="hero-btn" onclick="startQ()">Write my card →</button>
     <button type="button" class="home-about" onclick="showScreen('about')">
       <span class="home-whatis">What is HeartPenned?</span>
       <span class="home-aisle">You know that feeling, standing in the card aisle…</span>
     </button>
-    <div style="margin-top:2rem;font-size:12px;color:#8A9AAA;text-align:center;line-height:1.7;">
+    </div>
+    <figure class="home-sample" id="home-sample" aria-label="A sample card">
+      <div class="home-steps" aria-hidden="true"><span data-step="1">1 · Answer questions</span><span data-step="2">2 · Get a draft</span><span data-step="3">3 · Pick a design</span><span data-step="4">4 · Send it</span></div>
+      <div class="home-sample-card">
+        <div class="home-sample-head"><img src="/public/headers/christmas-fireplace.png" alt="" loading="lazy" width="440" height="148"></div>
+        <div class="home-sample-text">
+          <div class="home-sample-q" aria-hidden="true"></div>
+          <p>Dear Sarah,</p>
+          <p>Every Christmas pulls me back to our first one together. I was so nervous, and you said yes. I don't think I'll ever stop being glad you did.</p>
+          <p>You believing in me even when I don't believe in myself is something I lean on and don't say nearly enough.</p>
+          <p>Merry Christmas!</p>
+          <p>Love, Logan</p>
+          <span class="home-sample-sig">HeartPenned</span>
+        </div>
+      </div>
+      <figcaption>A sample card, written in a few minutes<span class="home-replay-wrap" hidden> · <button type="button" class="home-replay" onclick="playHomeSample()">↻ Watch it again</button></span></figcaption>
+    </figure>
+    <div class="home-foot">
       <a href="/privacy.html" style="color:#8A9AAA;text-decoration:none;">Privacy</a>
       &nbsp;·&nbsp; <a href="/terms.html" style="color:#8A9AAA;text-decoration:none;">Terms</a>
     </div>
@@ -6040,5 +6112,67 @@ async function downloadPDF() {
     </div>
   </div>
 </div>
+<script>
+/* Desktop home sample card: plays once on load (steps light up, five quick questions get answered, the card writes itself, a design gets picked, a send option gets picked, the design fades in), then rests. "Watch it again" replays. Reduced motion: finished card only. */
+(function(){
+  var timers=[], texts=null;
+  function clear(){ timers.forEach(clearTimeout); timers=[]; }
+  function later(fn,ms){ timers.push(setTimeout(fn,ms)); }
+  window.playHomeSample=function(){
+    var fig=document.getElementById('home-sample'); if(!fig) return;
+    var box=fig.querySelector('.home-sample-text'); var ps=box.querySelectorAll('p');
+    var steps=fig.querySelectorAll('.home-steps span'); var replay=fig.querySelector('.home-replay-wrap');
+    if(!texts){ texts=[].map.call(ps,function(p){return p.textContent;}); }
+    clear();
+    box.style.minHeight=box.offsetHeight+'px';
+    replay.hidden=true;
+    fig.classList.add('anim'); fig.classList.remove('designed','asking');
+    ps.forEach(function(p){ p.textContent=''; });
+    function lit(n){ steps.forEach(function(s){ s.classList.toggle('on', +s.dataset.step===n); }); }
+    lit(1);
+    var designs=[['ornament','Silver Boughs'],['garland','Holly Garland'],['wreath','Wreath'],['fireplace','Fireplace']];
+    designs.forEach(function(d){ (new Image()).src='/public/headers/christmas-'+d[0]+'.png'; });
+    var q=box.querySelector('.home-sample-q');
+    function chips(title,list,pick,at){
+      later(function(){ q.innerHTML='<div class="home-q-title">'+title+'</div><div class="home-q-chips">'+list.map(function(c){return '<span>'+c+'</span>';}).join('')+'</div>'; },at);
+      later(function(){ q.querySelectorAll('.home-q-chips span')[pick].classList.add('sel'); },at+800);
+    }
+    fig.classList.add('asking');
+    chips("What's the occasion?",['Birthday','Christmas','Anniversary','Thank you','Get well'],1,0);
+    chips("What's your relationship like?",['Loving','Friendly',"It's complicated"],0,1700);
+    chips('Tone of card',['Warm and heartfelt','Funny and playful','Sentimental','Reserved but sincere'],0,3400);
+    chips('What do you most want them to feel?',['Deeply loved','Truly seen','Celebrated','Appreciated','Joyful'],0,5100);
+    later(function(){ q.querySelectorAll('.home-q-chips span')[3].classList.add('sel'); },6300);
+    var memory='We got engaged our first Christmas together';
+    later(function(){ q.innerHTML='<div class="home-q-title">A memory with them?</div><div class="home-q-box"></div>'; },7200);
+    for(var m=1;m<=memory.length;m++){ (function(m){ later(function(){ q.querySelector('.home-q-box').textContent=memory.slice(0,m); },7600+m*35); })(m); }
+    var t=7600+memory.length*35+800, speed=20;
+    later(function(){ fig.classList.remove('asking'); q.innerHTML=''; lit(2); },t);
+    t+=300;
+    texts.forEach(function(txt,i){
+      var start=t;
+      later(function(){ ps[i].innerHTML='<span class="home-caret"></span>'; },start);
+      for(var k=1;k<=txt.length;k++){ (function(k){ later(function(){ ps[i].textContent=txt.slice(0,k); if(k<txt.length){ var c=document.createElement('span'); c.className='home-caret'; ps[i].appendChild(c); } },start+k*speed); })(k); }
+      t=start+txt.length*speed+250;
+    });
+    later(function(){ lit(3); fig.classList.add('asking'); q.innerHTML='<div class="home-q-title">Card design</div><div class="home-q-designs">'+designs.map(function(d){return '<div><img src="/public/headers/christmas-'+d[0]+'.png" alt="">'+d[1]+'</div>';}).join('')+'</div>'; },t+300);
+    later(function(){ q.querySelectorAll('.home-q-designs div')[3].classList.add('sel'); },t+1700);
+    later(function(){ fig.classList.remove('asking'); q.innerHTML=''; fig.classList.add('designed'); },t+2800);
+    var sends=[['Email it','Send as card email'],['Text it','Send via messages'],['Print at home','Folded card'],['Copy text','Paste anywhere']];
+    later(function(){ lit(4); fig.classList.add('asking'); q.innerHTML='<div class="home-q-title">How would you like to send it?</div><div class="home-q-send">'+sends.map(function(d){return '<div><b>'+d[0]+'</b><span>'+d[1]+'</span></div>';}).join('')+'</div><div class="home-q-sent"></div>'; },t+5000);
+    later(function(){ q.querySelectorAll('.home-q-send div')[0].classList.add('sel'); },t+6200);
+    later(function(){ q.querySelector('.home-q-sent').textContent='✓ Sent to Sarah'; },t+7000);
+    later(function(){ fig.classList.remove('asking'); q.innerHTML=''; },t+8600);
+    later(function(){ replay.hidden=false; },t+9000);
+  };
+  function maybePlay(){
+    if(!window.matchMedia||!matchMedia('(min-width:1000px)').matches) return;
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){ var f=document.getElementById('home-sample'); if(f){ f.querySelectorAll('.home-steps span').forEach(function(s){ s.classList.toggle('on', s.dataset.step==='4'); }); } return; }
+    var land=document.getElementById('screen-landing'); if(!land||!land.classList.contains('active')) return;
+    (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(playHomeSample);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',maybePlay); else maybePlay();
+})();
+</script>
 </body>
 </html>
